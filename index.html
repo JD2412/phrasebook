@@ -2088,12 +2088,153 @@ const EN_WORDS=new Set("i you he she we they it is are am the a an and to of in 
 function looksEnglish(t){const w=t.toLowerCase().replace(/[^a-z' ]/g," ").split(/\s+/).filter(Boolean);if(w.length<2)return false;return w.filter(x=>EN_WORDS.has(x)).length/w.length>=.4}
 
 /* ---------- the buddy's brain: topics, memory, follow-up questions ---------- */
+/* ---------- the buddy, smarter: texting spellings, typos, gentle corrections, more topics, any word ---------- */
+const BX={
+pt:{sms:{vc:"voce",vcs:"voces",ce:"voce",tb:"tambem",tbm:"tambem",pq:"porque",q:"que",oq:"o que",ta:"esta",to:"estou",tou:"estou",n:"nao",naum:"nao",nn:"nao",mto:"muito",mt:"muito",mta:"muita",blz:"beleza",cmg:"comigo",td:"tudo",tds:"todos",hj:"hoje",msm:"mesmo",agr:"agora",dps:"depois",kd:"cade",fds:"fim de semana",obg:"obrigado",vlw:"valeu",flw:"falou",sdds:"saudade",pfv:"por favor",pf:"por favor",ngm:"ninguem",qnd:"quando",cm:"como",eh:"e",eae:"e ai",oie:"oi",bom:"bom",net:"internet",qq:"qualquer",tmj:"tamo junto",mn:"mano",vdd:"verdade",slk:"se e louco",sla:"sei la",cpa:"capaz"},
+ fix:[[/\b(eu )?sou (\d+) anos\b/,"eu tenho $2 anos","Dica: idade em português é com «ter»: «Eu tenho $2 anos».","Tip: age in Portuguese uses «ter» (to have): «Eu tenho $2 anos»."],
+  [/\b(eu )?(sou|estou) (com )?(\d+)\b(?! anos)/,"eu tenho $4 anos","Dica: pra idade, diz «Eu tenho $4 anos».","Tip: for your age, say «Eu tenho $4 anos»."],
+  [/\b(eu )?gosto (?!de\b|da\b|do\b|das\b|dos\b|muito\b|mais\b|tambem\b|bastante\b|sim\b|nao\b|disso\b|demais\b)([a-z]+)/,"eu gosto de $2","Dica: em português é «gosto DE $2» (com «de»).","Tip: in Portuguese it's «gosto DE $2» (with «de»)."],
+  [/\b(eu )?sou (bem|mal|cansad[oa]|triste|feliz|com fome)\b/,"eu estou $2","Dica: pra como você está agora, usa «estar»: «Eu estou $2».","Tip: for how you feel right now, use «estar»: «Eu estou $2»."],
+  [/\b(eu )?estou fome\b/,"eu estou com fome","Dica: a gente diz «Estou com fome» (ou «Tô com fome»).","Tip: we say «Estou com fome» (or «Tô com fome»)."]],
+ stop:"eu voce ele ela a o os as um uma de da do das dos e que em no na nos nas pra para por com meu minha seu sua isso esse essa este esta muito mais mas sim nao tambem tem tenho sou estou foi ser ter vai vou como quando onde porque hoje ontem amanha ai la aqui bem so ja ainda nada tudo coisa gente cara mano tipo entao ne".split(" "),
+ topic:[["{w}? Ah, «{w}» é «{en}» em inglês. Legal! Me conta mais sobre isso.","{w}? Oh, «{w}» is «{en}» in English. Cool! Tell me more about it."],["Hmm, {w}… («{en}»). Interessante! O que mais?","Hmm, {w}… («{en}»). Interesting! What else?"]],
+ q:[["Boa pergunta! Não sei bem… E você, o que acha?","Good question! I'm not sure… What do you think?"],["Hmm, essa é difícil! Me conta o que você acha.","Hmm, that's a hard one! Tell me what you think."]],
+ pre:[
+  {id:"hungry",k:[/\b(com fome|to com fome|sono|com sono|com sede)\b/],r:[["Ai, eu também! Bora pegar um lanche? 🍫","Oh, me too! Let's grab a snack? 🍫"]],next:"food"},
+  {id:"why",k:[/^(por que|porque)\s/],r:[]},
+  {id:"ask_like",k:[/\b(voce gosta|tu gosta|gosta) (de|do|da|dos|das) ([a-z ]+)/],slot:"thing",r:[["Gosto sim! {thing} é muito bom.","I do! {thing} is really good."],["Hmm, {thing}? Não muito, mas respeito quem gosta!","Hmm, {thing}? Not really, but I respect people who do!"],["Amo {thing}! Você também?","I love {thing}! You too?"]]},
+  {id:"doing",k:[/\b(o que (voce )?(esta|estava) fazendo|fazendo o que|que (voce )?(esta|ta) fazendo)\b/],r:[["Tô aqui ouvindo música e conversando com você! E você, tá fazendo o quê?","I'm listening to music and chatting with you! What are you doing?"]]},
+  {id:"time",k:[/\b(que horas sao|que hora e|sabe as horas)\b/],r:[["Agora são {time}.","It's {etime} now."]]},
+  {id:"date",k:[/\b(que dia e hoje|qual (e )?a data|que dia (e|eh) hoje)\b/],r:[["Hoje é {date}.","Today is {edate}."]]},
+  {id:"english",k:[/\b(voce fala ingles|fala ingles|speak english)\b/],r:[["Falo um pouquinho! Mas aqui a gente treina português 😉","A little bit! But here we practice Portuguese 😉"]]},
+  {id:"joke",k:[/\b(piada|me faz rir|conta algo engracado)\b/],r:[["O que o pato disse pra pata? «Vem quá!» 😂","What did the male duck say to the female duck? «Vem quá!» (sounds like 'come here!') 😂"],["Por que o livro de matemática ficou triste? Porque tinha muitos problemas! 😅","Why was the math book sad? Because it had too many problems! 😅"]]},
+  {id:"learn",k:[/\b(nao entendi|nao entendo|repete|mais devagar|estou aprendendo|aprendendo portugues|me ajuda|nao sei falar|falo pouco)\b/],r:[["Tranquilo! Fala do seu jeito, eu entendo. Você tá indo muito bem! 💪","No worries! Say it your way, I'll understand. You're doing great! 💪"],["Sem problema! Toca numa palavra minha pra ver o que quer dizer, ou aperta 🔊 pra ouvir.","No problem! Tap any word of mine to see what it means, or press 🔊 to listen."]]},
+  {id:"compliment",k:[/\b(voce e (legal|engracada|incrivel|demais|muito legal|fofa)|gosto de voce|te amo|adoro voce|melhor amiga)\b/],r:[["Ownn, obrigada! Você também é demais! 😊","Aww, thank you! You're awesome too! 😊"]]},
+  {id:"rude",k:[/\b(idiota|burra|chata|estupida|cala a boca|feia|otaria)\b/],r:[["Ei, sem grosseria! 😅 Bora falar de outra coisa?","Hey, no rudeness! 😅 Let's talk about something else?"]],next:"like"},
+  {id:"who",k:[/\b(quem e voce|voce e um robo|voce e uma ia|voce e real|voce e de verdade)\b/],r:[["Sou a Bia, sua amiga de conversa! Vivo aqui no app e funciono até sem internet 😄","I'm Bia, your chat buddy! I live here in the app and work even without internet 😄"]]}
+ ],
+ post:[
+  {id:"weather",k:[/\b(tempo|clima|chuva|chovendo|chover|sol|frio|calor|neve|nevando|quente|nublado|vento)\b/],r:[["Aqui no Rio tá um calorão, como sempre! ☀️ Aí tá frio ou calor?","Here in Rio it's super hot, as always! ☀️ Is it cold or hot where you are?"],["Eu amo dia de sol pra ir à praia! E chuva, você curte?","I love sunny days to go to the beach! What about rain, do you like it?"]]},
+  {id:"games",k:[/\b(jogo|jogos|videogame|game|games|console|celular|computador|roblox|minecraft|fortnite|jogar online)\b/],r:[["Eu adoro jogar no celular! Qual é o seu jogo favorito?","I love playing on my phone! What's your favorite game?"],["Games são massa! Você joga com amigos?","Games are awesome! Do you play with friends?"]],next:"music"},
+  {id:"movies",k:[/\b(filme|filmes|serie|series|anime|desenho|cinema|novela|assistir|netflix)\b/],r:[["Adoro! Qual filme ou série você me recomenda?","Love it! What movie or show would you recommend?"],["Eu tô viciada numa série agora! Você assiste muita coisa?","I'm hooked on a show right now! Do you watch a lot?"]],next:"music"},
+  {id:"pets",k:[/\b(animal|animais|bicho|passaro|cavalo|peixe|coelho|tartaruga|hamster|papagaio|cachorrinho|gatinho)\b/],r:[["Que fofo! Eu queria muito ter um cachorro. Você tem algum bicho?","So cute! I really wish I had a dog. Do you have any pets?"]],next:"family"},
+  {id:"hobby",k:[/\b(desenhar|desenho|ler|livro|livros|pintar|cozinhar|tocar|violao|guitarra|piano|fotografia|escrever)\b/],r:[["Que talento! Eu queria saber tocar violão. Faz tempo que você faz isso?","What talent! I wish I could play guitar. Have you been doing it long?"],["Que legal! É seu hobby favorito?","How cool! Is that your favorite hobby?"]],next:"weekend"},
+  {id:"work",k:[/\b(trabalho|trabalhar|emprego|chefe|escritorio)\b/],r:[["Trabalho cansa, né? O que você faz?","Work is tiring, right? What do you do?"]],next:"weekend"},
+  {id:"birthday",k:[/\b(aniversario|niver|parabens|festa)\b/],r:[["Festa? Eu amo! Aqui no Brasil tem brigadeiro em todo aniversário 🎉","A party? I love it! Here in Brazil there's brigadeiro at every birthday 🎉"]],next:"food"},
+  {id:"travel",k:[/\b(viagem|aviao|pais|paises|brasil|portugal|europa|conhecer)\b/],r:[["Você já foi pro Brasil? Vem pro Rio, eu te levo na praia!","Have you been to Brazil? Come to Rio, I'll take you to the beach!"]],next:"from"},
+  {id:"bored",k:[/\b(entediad[oa]|tedio|sem nada pra fazer|nada pra fazer)\b/],r:[["Tédio? Bora conversar então! Me conta uma coisa que te deixa feliz.","Bored? Let's chat then! Tell me something that makes you happy."]]},
+    {id:"dunno",k:[/^(nao sei|sei la|sla|talvez|mais ou menos)\b/],r:[["Tudo bem! Sem pressa.","That's fine! No rush."]]},
+  {id:"yes",k:[/^(sim|claro|com certeza|uhum|aham|isso|pode ser|bora|ss)\b/],r:[["Boa! 😄","Nice! 😄"],["Show!","Awesome!"]]},
+  {id:"no",k:[/^(nao|nada|nunca|nem)\b/],r:[["Ah, tudo bem!","Oh, that's fine!"]]},
+  {id:"color",k:[/\b(cor favorita|azul|vermelho|verde|amarelo|roxo|rosa|preto|branco|laranja)\b/],r:[["Minha cor favorita é verde, que nem a bandeira do Brasil! 💚","My favorite color is green, like Brazil's flag! 💚"]]}
+ ]},
+es:{sms:{q:"que",k:"que",ke:"que",xq:"porque",pq:"porque",porq:"porque",tb:"tambien",tmb:"tambien",bn:"bien",toy:"estoy",tas:"estas",ta:"esta",tqm:"te quiero mucho",dnd:"donde",xfa:"por favor",pf:"por favor",grax:"gracias",msj:"mensaje",x:"por",d:"de",mñn:"manana",hla:"hola",ola:"hola",holi:"hola",vdd:"verdad",nse:"no se",ns:"no se",nc:"no se",ntp:"no te preocupes",kiero:"quiero",kieres:"quieres",aki:"aqui",salu2:"saludos",finde:"finde"},
+ fix:[[/\b(yo )?soy (\d+) anos?\b/,"tengo $2 anos","Consejo: la edad va con «tener»: «Tengo $2 años».","Tip: age uses «tener» (to have): «Tengo $2 años»."],
+  [/\b(yo )?tengo (\d+)$/,"tengo $2 anos","Consejo: di «Tengo $2 años».","Tip: say «Tengo $2 años»."],
+  [/\b(yo )?me gusto (?!a mi)/,"me gusta ","Consejo: se dice «me gusta» (no «me gusto»).","Tip: it's «me gusta» (not «me gusto», which means 'I like myself')."],
+  [/\byo gustan?\b/,"me gusta","Consejo: se dice «me gusta», no «yo gusta».","Tip: it's «me gusta», not «yo gusta»."],
+  [/\b(yo )?soy (bien|mal|cansad[oa]|triste|feliz|enfermo|enferma)\b/,"estoy $2","Consejo: para cómo estás ahora, usa «estar»: «Estoy $2».","Tip: for how you feel right now, use «estar»: «Estoy $2»."],
+  [/\b(yo )?estoy de (?!vacaciones|acuerdo|buen|mal|viaje|broma|fiesta)([a-z]+)/,"soy de $2","Consejo: para tu origen, usa «ser»: «Soy de $2».","Tip: for where you're from, use «ser»: «Soy de $2»."],
+  [/\b(yo )?soy hambre\b/,"tengo hambre","Consejo: se dice «Tengo hambre».","Tip: we say «Tengo hambre» (I have hunger)."]],
+ stop:"yo tu el ella la lo los las un una de del y que en por para con mi tu su eso ese esa este esta muy mas pero si no tambien tiene tengo soy estoy es fue ser estar va voy como cuando donde porque hoy ayer manana ahi alli aqui bien solo ya todavia nada todo cosa tio tia pues bueno entonces o".split(" "),
+ topic:[["¿{w}? Ah, «{w}» es «{en}» en inglés. ¡Qué interesante! Cuéntame más.","{w}? Oh, «{w}» is «{en}» in English. How interesting! Tell me more."],["Mmm, {w}… («{en}»). ¡Mola! ¿Qué más?","Hmm, {w}… («{en}»). Cool! What else?"]],
+ q:[["¡Buena pregunta! No sé bien… ¿Y tú qué piensas?","Good question! I'm not sure… What do you think?"],["Mmm, ¡qué difícil! Dime tú qué opinas.","Hmm, that's tricky! Tell me what you think."]],
+ pre:[
+  {id:"hungry",k:[/\b(tengo hambre|tengo sueno|tengo sed|sueno)\b/],r:[["¡Yo también! ¿Nos comemos algo? 🍫","Me too! Shall we eat something? 🍫"]],next:"food"},
+  {id:"why",k:[/^(por que|porque)\s/],r:[]},
+  {id:"ask_like",k:[/\b(te gusta|te gustan|a ti te gusta|tu gustas?) (el |la |los |las )?([a-z ]+)/],slot:"thing",r:[["¡Sí, me encanta {thing}!","Yes, I love {thing}!"],["Mmm, ¿{thing}? No mucho, ¡pero respeto a quien le guste!","Hmm, {thing}? Not really, but I respect people who like it!"],["¡Me flipa {thing}! ¿A ti también?","I'm crazy about {thing}! You too?"]]},
+  {id:"doing",k:[/\b(que (estas|estabas) haciendo|que haces|haciendo que)\b/],r:[["¡Estoy escuchando música y hablando contigo! ¿Y tú qué haces?","I'm listening to music and talking to you! What are you doing?"]]},
+  {id:"time",k:[/\b(que hora es|tienes hora|que horas son)\b/],r:[["Ahora son las {time}.","It's {etime} now."]]},
+  {id:"date",k:[/\b(que dia es hoy|a que estamos|que fecha es)\b/],r:[["Hoy es {date}.","Today is {edate}."]]},
+  {id:"english",k:[/\b(hablas ingles|habla ingles|speak english)\b/],r:[["¡Un poquito! Pero aquí practicamos español 😉","A little! But here we practice Spanish 😉"]]},
+  {id:"joke",k:[/\b(chiste|hazme reir|algo gracioso)\b/],r:[["¿Qué le dice un pez a otro pez? «¡Nada!» 😂","What does one fish say to another? «Nada!» (it means 'nothing' and 'swim') 😂"],["¿Por qué el libro de mates está triste? ¡Porque tiene muchos problemas! 😅","Why is the math book sad? Because it has lots of problems! 😅"]]},
+  {id:"learn",k:[/\b(no entiendo|no entendi|repite|mas despacio|estoy aprendiendo|aprendiendo espanol|ayudame|no se hablar|hablo poco)\b/],r:[["¡Tranqui! Dilo como puedas, yo te entiendo. ¡Lo haces genial! 💪","Relax! Say it however you can, I'll understand. You're doing great! 💪"],["¡Sin problema! Toca una palabra mía para ver qué significa, o pulsa 🔊 para escucharla.","No problem! Tap any word of mine to see what it means, or press 🔊 to listen."]]},
+  {id:"compliment",k:[/\b(eres (guay|genial|graciosa|increible|muy maja|maja|la mejor)|me caes bien|te quiero|mejor amiga)\b/],r:[["¡Ay, gracias! ¡Tú también eres genial! 😊","Aww, thanks! You're great too! 😊"]]},
+  {id:"rude",k:[/\b(idiota|tonta|estupida|callate|fea|pesada)\b/],r:[["¡Eh, sin insultos! 😅 ¿Hablamos de otra cosa?","Hey, no insults! 😅 Shall we talk about something else?"]],next:"like"},
+  {id:"who",k:[/\b(quien eres|eres un robot|eres una ia|eres real|eres de verdad)\b/],r:[["¡Soy Lucía, tu amiga para charlar! Vivo en la app y funciono hasta sin internet 😄","I'm Lucía, your chat buddy! I live in the app and work even without internet 😄"]]}
+ ],
+ post:[
+  {id:"weather",k:[/\b(tiempo|clima|lluvia|llueve|llover|sol|frio|calor|nieve|nieva|nublado|viento)\b/],r:[["En Madrid en verano hace un calor... ☀️ ¿Y ahí qué tiempo hace?","In Madrid in summer it's sooo hot... ☀️ What's the weather like there?"],["¡A mí me encanta cuando llueve y me quedo en casa! ¿Y a ti?","I love it when it rains and I stay home! And you?"]]},
+  {id:"games",k:[/\b(juego|juegos|videojuego|videojuegos|consola|movil|ordenador|play|roblox|minecraft|fortnite|jugar online)\b/],r:[["¡Me encantan los videojuegos! ¿Cuál es tu favorito?","I love video games! Which is your favorite?"],["¡Mola! ¿Juegas con amigos?","Cool! Do you play with friends?"]],next:"music"},
+  {id:"movies",k:[/\b(peli|pelis|pelicula|peliculas|serie|series|anime|dibujos|cine|netflix|ver)\b/],r:[["¡Me encanta! ¿Qué peli o serie me recomiendas?","Love it! What movie or show do you recommend?"],["Estoy enganchada a una serie ahora mismo. ¿Tú ves muchas?","I'm hooked on a show right now. Do you watch a lot?"]],next:"music"},
+  {id:"pets",k:[/\b(animal|animales|mascota|pajaro|caballo|pez|conejo|tortuga|hamster|loro|perrito|gatito)\b/],r:[["¡Qué mono! Yo quiero un perro. ¿Tienes mascota?","How cute! I want a dog. Do you have a pet?"]],next:"family"},
+  {id:"hobby",k:[/\b(dibujar|dibujo|leer|libro|libros|pintar|cocinar|tocar|guitarra|piano|fotos|escribir)\b/],r:[["¡Qué talento! Yo quiero aprender guitarra. ¿Desde cuándo lo haces?","What talent! I want to learn guitar. How long have you been doing it?"],["¡Qué guay! ¿Es tu hobby favorito?","How cool! Is it your favorite hobby?"]],next:"weekend"},
+  {id:"work",k:[/\b(trabajo|trabajar|curro|currar|jefe|oficina)\b/],r:[["El curro cansa, ¿eh? ¿A qué te dedicas?","Work is tiring, huh? What do you do?"]],next:"weekend"},
+  {id:"birthday",k:[/\b(cumple|cumpleanos|felicidades|fiesta)\b/],r:[["¿Fiesta? ¡Me apunto! En España te tiran de las orejas en tu cumple 🎉","A party? I'm in! In Spain they pull your ears on your birthday 🎉"]],next:"food"},
+  {id:"travel",k:[/\b(viaje|avion|pais|paises|espana|mexico|europa|conocer)\b/],r:[["¿Has estado en España? ¡Ven a Madrid, te enseño todo!","Have you been to Spain? Come to Madrid, I'll show you everything!"]],next:"from"},
+  {id:"bored",k:[/\b(aburrid[oa]|que aburrimiento|nada que hacer)\b/],r:[["¿Aburrido? ¡Pues charlamos! Cuéntame algo que te haga feliz.","Bored? Then let's chat! Tell me something that makes you happy."]]},
+    {id:"dunno",k:[/^(no se|ni idea|quiza|quizas|tal vez|mas o menos)\b/],r:[["¡Tranqui! No pasa nada.","Relax! No worries."]]},
+  {id:"yes",k:[/^(si|claro|vale|venga|por supuesto|sip|sii|obvio|dale)\b/],r:[["¡Genial! 😄","Great! 😄"],["¡Guay!","Cool!"]]},
+  {id:"no",k:[/^(no|nada|nunca|tampoco)\b/],r:[["¡Ah, vale!","Oh, okay!"]]},
+  {id:"color",k:[/\b(color favorito|azul|rojo|verde|amarillo|morado|rosa|negro|blanco|naranja)\b/],r:[["¡Mi color favorito es el morado! 💜","My favorite color is purple! 💜"]]}
+ ]},
+fr:{sms:{slt:"salut",cc:"coucou",bjr:"bonjour",bsr:"bonsoir",cv:"ca va",jsp:"je sais pas",jsuis:"je suis",chui:"je suis",chuis:"je suis",tkt:"t'inquiete",pk:"pourquoi",pq:"pourquoi",pcq:"parce que",psk:"parce que",bcp:"beaucoup",stp:"s'il te plait",svp:"s'il vous plait",koi:"quoi",kel:"quel",ki:"qui",ke:"que",tjr:"toujours",tjrs:"toujours",dac:"d'accord",dacc:"d'accord",ok:"ok",mtn:"maintenant",auj:"aujourd'hui",ajd:"aujourd'hui",jtm:"je t'aime",bg:"beau gosse",dsl:"desole",msg:"message",qd:"quand",c:"c'est",ct:"c'etait",g:"j'ai",t:"tu es",vrmt:"vraiment",grv:"grave",jpp:"j'en peux plus",osef:"on s'en fiche",wsh:"wesh"},
+ fix:[[/\bje suis (\d+) ans?\b/,"j'ai $1 ans","Petit conseil : l'âge se dit avec «avoir» : «J'ai $1 ans».","Tip: age uses «avoir» (to have): «J'ai $1 ans»."],
+  [/\bje (aime|adore|habite|ai)\b/,"j'$1","Petit conseil : «je» devient «j'» devant une voyelle : «j'$1».","Tip: «je» becomes «j'» before a vowel: «j'$1»."],
+  [/\bje appelle\b/,"je m'appelle","Petit conseil : on dit «Je m'appelle…».","Tip: we say «Je m'appelle…» (I call myself)."],
+  [/\bje suis (faim|soif|froid|chaud|peur|sommeil)\b/,"j'ai $1","Petit conseil : on dit «J'ai $1» (avec «avoir»).","Tip: we say «J'ai $1» (with «avoir», to have)."],
+  [/\bje suis bien\b/,"je vais bien","Petit conseil : pour dire comment ça va, on dit plutôt «Je vais bien».","Tip: to say how you are, we usually say «Je vais bien»."]],
+ stop:"je tu il elle on nous vous ils le la les l' un une de du des et que qui en au aux pour par avec mon ma mes ton ta ses son sa ce cet cette ca c'est tres plus mais oui non aussi a ai suis est etait etre avoir va vais comment quand ou pourquoi aujourd'hui hier demain la ici bien juste deja encore rien tout truc trop genre alors bah ben bon".split(" "),
+ topic:[["{w} ? Ah, «{w}», c'est «{en}» en anglais. Trop bien ! Raconte-moi plus.","{w}? Oh, «{w}» is «{en}» in English. Cool! Tell me more."],["Hmm, {w}… («{en}»). Intéressant ! Quoi d'autre ?","Hmm, {w}… («{en}»). Interesting! What else?"]],
+ q:[["Bonne question ! Je sais pas trop… Et toi, t'en penses quoi ?","Good question! I'm not too sure… What do you think?"],["Hmm, pas facile ! Dis-moi ce que t'en penses.","Hmm, not easy! Tell me what you think."]],
+ pre:[
+  {id:"hungry",k:[/\b(j'ai faim|j'ai soif|j'ai sommeil|la dalle)\b/],r:[["Moi aussi ! On se fait un goûter ? 🍫","Me too! Shall we have a snack? 🍫"]],next:"food"},
+  {id:"why",k:[/^(pourquoi)\s/],r:[]},
+  {id:"ask_like",k:[/\b(tu aimes|t'aimes|t aimes|tu kiffes|aimes tu|est ce que tu aimes) (le |la |les |l')?([a-z ]+)/],slot:"thing",r:[["Oui, j'adore {thing} !","Yes, I love {thing}!"],["Hmm, {thing} ? Pas trop, mais je respecte !","Hmm, {thing}? Not really, but I respect it!"],["Je kiffe trop {thing} ! Et toi ?","I really love {thing}! And you?"]]},
+  {id:"doing",k:[/\b(tu fais quoi|qu'est ce que tu fais|que fais tu|tu fais koi)\b/],r:[["J'écoute de la musique et je parle avec toi ! Et toi, tu fais quoi ?","I'm listening to music and talking to you! What about you?"]]},
+  {id:"time",k:[/\b(quelle heure|il est quelle heure|t'as l'heure)\b/],r:[["Il est {time}.","It's {etime}."]]},
+  {id:"date",k:[/\b(on est quel jour|quel jour on est|quelle date)\b/],r:[["Aujourd'hui, c'est {date}.","Today is {edate}."]]},
+  {id:"english",k:[/\b(tu parles anglais|parles tu anglais|speak english)\b/],r:[["Un petit peu ! Mais ici on s'entraîne en français 😉","A little! But here we practice French 😉"]]},
+  {id:"joke",k:[/\b(blague|fais moi rire|un truc drole)\b/],r:[["Qu'est-ce qu'un crocodile qui surveille la pharmacie ? Un Lacoste-garde ! 😂","What's a crocodile guarding the pharmacy? A 'Lacoste-garde'! (sounds like 'bodyguard') 😂"],["Pourquoi les poissons détestent l'ordinateur ? À cause du net ! 😅","Why do fish hate computers? Because of the net! 😅"]]},
+  {id:"learn",k:[/\b(je comprends pas|j'ai pas compris|je ne comprends pas|repete|plus lentement|j'apprends|j apprends|aide moi|je parle pas bien|je parle un peu)\b/],r:[["T'inquiète ! Dis-le comme tu peux, je comprends. Tu te débrouilles super bien ! 💪","Don't worry! Say it however you can, I'll understand. You're doing great! 💪"],["Pas de souci ! Touche un de mes mots pour voir ce qu'il veut dire, ou appuie sur 🔊 pour l'écouter.","No problem! Tap any of my words to see what it means, or press 🔊 to listen."]]},
+  {id:"compliment",k:[/\b(t'es (cool|drole|genial|geniale|trop bien|sympa|la meilleure)|tu es (cool|drole|genial|geniale|sympa)|je t'aime bien|je t'aime|meilleure amie)\b/],r:[["Oh, merci ! T'es trop cool aussi ! 😊","Aww, thanks! You're really cool too! 😊"]]},
+  {id:"rude",k:[/\b(idiote|bete|nulle|tais toi|moche|debile)\b/],r:[["Hé, pas d'insultes ! 😅 On parle d'autre chose ?","Hey, no insults! 😅 Shall we talk about something else?"]],next:"like"},
+  {id:"who",k:[/\b(t'es qui|tu es qui|qui es tu|t'es un robot|tu es un robot|t'es une ia|tu es une ia|t'es reelle|tu es reelle)\b/],r:[["Je suis Inès, ta copine pour discuter ! J'habite dans l'appli et je marche même sans internet 😄","I'm Inès, your chat buddy! I live in the app and I work even without internet 😄"]]}
+ ],
+ post:[
+  {id:"weather",k:[/\b(temps|meteo|pluie|pleut|pleuvoir|soleil|froid|chaud|neige|neiger|nuageux|vent)\b/],r:[["À Paris il pleut souvent… ☔ Et chez toi, il fait quel temps ?","In Paris it rains a lot… ☔ What's the weather like where you are?"],["J'adore quand il fait beau pour aller au parc ! Et toi ?","I love it when it's sunny so I can go to the park! And you?"]]},
+  {id:"games",k:[/\b(jeu|jeux|jeu video|jeux video|console|portable|ordi|ordinateur|roblox|minecraft|fortnite|jouer en ligne)\b/],r:[["J'adore les jeux vidéo ! C'est quoi ton préféré ?","I love video games! What's your favorite?"],["Trop bien ! Tu joues avec des potes ?","So cool! Do you play with friends?"]],next:"music"},
+  {id:"movies",k:[/\b(film|films|serie|series|anime|dessin anime|cinema|netflix|regarder)\b/],r:[["J'adore ! Tu me conseilles quel film ou quelle série ?","Love it! What movie or show do you recommend?"],["Je suis accro à une série en ce moment. Tu regardes beaucoup de trucs ?","I'm hooked on a show right now. Do you watch a lot of stuff?"]],next:"music"},
+  {id:"pets",k:[/\b(animal|animaux|oiseau|cheval|poisson|lapin|tortue|hamster|perroquet|chaton|chiot)\b/],r:[["Trop mignon ! Moi je voudrais un chien. T'as un animal ?","So cute! I'd like a dog. Do you have a pet?"]],next:"family"},
+  {id:"hobby",k:[/\b(dessiner|dessin|lire|livre|livres|peindre|cuisiner|jouer de|guitare|piano|photo|ecrire)\b/],r:[["Quel talent ! Moi je voudrais apprendre la guitare. Tu fais ça depuis longtemps ?","What talent! I'd like to learn guitar. Have you been doing it long?"],["Trop cool ! C'est ton hobby préféré ?","So cool! Is it your favorite hobby?"]],next:"weekend"},
+  {id:"work",k:[/\b(travail|travailler|boulot|taf|patron|bureau)\b/],r:[["Le boulot, c'est fatigant, hein ? Tu fais quoi comme travail ?","Work is tiring, huh? What do you do?"]],next:"weekend"},
+  {id:"birthday",k:[/\b(anniversaire|anniv|joyeux anniversaire|fete)\b/],r:[["Une fête ? Je viens ! En France, on mange un gros gâteau au chocolat 🎉","A party? I'm coming! In France we eat a big chocolate cake 🎉"]],next:"food"},
+  {id:"travel",k:[/\b(voyage|avion|pays|france|europe|canada|visiter)\b/],r:[["T'es déjà allé en France ? Viens à Paris, je te fais visiter !","Have you been to France? Come to Paris, I'll show you around!"]],next:"from"},
+  {id:"bored",k:[/\b(m'ennuie|je m ennuie|ennui|rien a faire)\b/],r:[["Tu t'ennuies ? Alors on discute ! Dis-moi un truc qui te rend heureux.","Bored? Then let's chat! Tell me something that makes you happy."]]},
+    {id:"dunno",k:[/^(je sais pas|je ne sais pas|aucune idee|peut etre|bof|comme ci comme ca)\b/],r:[["Pas grave ! Prends ton temps.","No big deal! Take your time."]]},
+  {id:"yes",k:[/^(oui|ouais|ouep|bien sur|carrement|grave|d'accord|ok|vas y)\b/],r:[["Génial ! 😄","Great! 😄"],["Trop bien !","Awesome!"]]},
+  {id:"no",k:[/^(non|nan|rien|jamais|pas du tout)\b/],r:[["Ah, d'accord !","Oh, okay!"]]},
+  {id:"color",k:[/\b(couleur preferee|bleu|rouge|vert|jaune|violet|rose|noir|blanc|orange)\b/],r:[["Ma couleur préférée, c'est le bleu ! 💙","My favorite color is blue! 💙"]]}
+ ]}
+};
+function bIntents(){const B=BUDDY[st.lang],X=BX[st.lang]||{pre:[],post:[]},I=B.I,bk=I.filter(i=>i.id==="back");return [...X.pre,...I.filter(i=>i.id!=="back"),...X.post,...bk]}
+const BVOC={};
+function bVocab(){if(BVOC[st.lang])return BVOC[st.lang];const v=new Set();for(const it of bIntents())for(const re of it.k){const s=re.source.replace(/\[([a-z])[a-z]*\]/g,"$1").replace(/\\[bsdw]/g," ");for(const w of s.match(/[a-z]{5,}/g)||[])v.add(w)}for(const x of Object.values((BX[st.lang]||{}).sms||{}))for(const w of x.split(" "))v.add(w);for(const k of Object.keys(COMMON[st.lang]||{}))for(const w of norm(k).split(" "))v.add(w);return BVOC[st.lang]=v}
+function bDist(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];let lo=i;for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1),(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])?(p[j-2]??9)+1:99);lo=Math.min(lo,c[j])}if(lo>max)return max+1;p=c}return p[b.length]}
+/* texting spellings → words, typos → the nearest word the buddy knows, common mistakes → a gentle tip */
+function bClean(n){const X=BX[st.lang];if(!X)return {n,tip:null};const V=bVocab();
+ let w=n.replace(/(.)\1{2,}/g,"$1$1").split(" ").map(x=>X.sms[x]??x);
+ w=w.map(x=>{if(x.length<5||V.has(x)||/\d/.test(x))return x;const max=x.length>=8?2:1;let best=null,bd=max+1;for(const v of V){if(v.length<5||Math.abs(v.length-x.length)>max||v[0]!==x[0])continue;const d=bDist(x,v,max);if(d<bd){bd=d;best=v;if(d===1&&max===1)break}}return best&&bd<=max?best:x});
+ let s=w.join(" ").replace(/\s+/g," ").trim(),tip=null;
+ for(const [re,to,tp,te] of X.fix){const g=s.match(re);if(g){const fill=(t)=>t.replace(/\$(\d)/g,(_,i)=>(g[+i]||""));tip=["💡 "+fill(tp),"💡 "+fill(te)];s=s.replace(re,to);break}}
+ return {n:s,tip}}
+/* nothing matched: find the main word, look it up, and talk about it */
+async function bTopic(text,n){const X=BX[st.lang];if(!X)return null;const isQ=/\?\s*$/.test(String(text).trim());
+ const words=n.split(" ").filter(w=>w.length>=3&&!X.stop.includes(w)&&!/^\d+$/.test(w)).sort((a,b)=>b.length-a.length);
+ if(isQ&&!words.length)return [X.q[Math.floor(Math.random()*X.q.length)]];
+ for(const w of words.slice(0,3)){let en=null;try{en=lookup(w)}catch(e){}
+  if(!en){const li={es:0,pt:1,fr:2}[st.lang];for(const [k,v] of Object.entries(LEX)){const x=Array.isArray(v)?v[li]:null;if(typeof x==="string"&&norm(x.replace(/ [mf]$/,""))===w){en=k;break}}}
+  if(!en){try{const r=await dictLook(w);if(r)en=dictShort(r)}catch(e){}}
+  if(en){en=String(en).split(/[;,(]/)[0].trim();if(!en)continue;const orig=bOrig(text,w)||w;const T=X.topic[Math.floor(Math.random()*X.topic.length)];const out=[[T[0].replace(/\{w\}/g,orig).replace(/\{en\}/g,en).replace(/^./,c=>c.toUpperCase()),T[1].replace(/\{w\}/g,orig).replace(/\{en\}/g,en)]];if(isQ)out.unshift(X.q[0]);return out.slice(0,2)}}
+ if(isQ)return [X.q[Math.floor(Math.random()*X.q.length)]];return null}
+function bNow(kind,lc){const loc=lc||{pt:"pt-BR",es:"es-ES",fr:"fr-FR"}[st.lang]||"en",d=new Date();try{return kind==="time"?d.toLocaleTimeString(loc,{hour:"2-digit",minute:"2-digit"}):d.toLocaleDateString(loc,{weekday:"long",day:"numeric",month:"long"})}catch(e){return kind==="time"?d.toTimeString().slice(0,5):d.toDateString()}}
+
 function bMem(){const B=(st.buddy??={});return (B[st.lang]??={name:"",place:"",likes:[],asked:[],last:""})}
-function bFill(t,m,sl){return t.replace(/\{,name\}/g,m.name?", "+m.name:"").replace(/\{name\}/g,m.name||"").replace(/\{place\}/g,sl.place||m.place||"").replace(/\{thing\}/g,sl.thing||"").replace(/\{n\}/g,sl.n||"")}
+function bFill(t,m,sl){return t.replace(/\{,name\}/g,m.name?", "+m.name:"").replace(/\{name\}/g,m.name||"").replace(/\{place\}/g,sl.place||m.place||"").replace(/\{thing\}/g,sl.thing||"").replace(/\{n\}/g,sl.n||"").replace(/\{time\}/g,()=>bNow("time")).replace(/\{date\}/g,()=>bNow("date")).replace(/\{etime\}/g,()=>bNow("time","en-US")).replace(/\{edate\}/g,()=>bNow("date","en-US"))}
 function bSlot(v){let w=String(v||"").trim().split(" ").slice(0,4);while(w.length&&/^(e|y|et|mas|pero|mais|muito|mucho|beaucoup|tambem|tambien|aussi|hoje|hoy|aujourd'hui|demais)$/.test(w[w.length-1]))w.pop();return w.join(" ")}
 function bOrig(text,slotNorm){const O=String(text).replace(/[^\p{L}\p{N}\s'’-]/gu," ").split(/\s+/).filter(Boolean),N=O.map(x=>norm(x)),S=norm(slotNorm).split(" ").filter(Boolean);if(!S.length)return slotNorm;
  for(let i=0;i+S.length<=N.length;i++){if(S.every((w,k)=>N[i+k]===w))return O.slice(i,i+S.length).join(" ")}return slotNorm}
-async function buddyReply(text){const B=BUDDY[st.lang],m=bMem(),n=norm(text),out=[],pick=(arr)=>arr[Math.floor(Math.random()*arr.length)];
+async function buddyReply(text){const B=BUDDY[st.lang],m=bMem(),CX=bClean(norm(text)),n=CX.n,out=[],pick=(arr)=>arr[Math.floor(Math.random()*arr.length)];
  const askNext=(topic)=>{const order=[topic,"name","from","like","food","sport","music","weekend","school"].filter(Boolean);for(const t of order){if(!B.asks[t]||m.asked.includes(t))continue;if(t==="name"&&m.name)continue;if(t==="from"&&m.place)continue;m.asked.push(t);m.last=t;out.push(B.asks[t]);return}};
  /* 0) English: "how do you say …?" (or just English) → say it in the language */
  const raw=String(text).trim(),low=raw.toLowerCase().replace(/[?!¿¡]/g,"").replace(/’/g,"'").trim();
@@ -2113,19 +2254,20 @@ async function buddyReply(text){const B=BUDDY[st.lang],m=bMem(),n=norm(text),out
  /* 2) questions about the buddy herself */
  let askedMe=null;for(const [t,re] of Object.entries(BUDDY_ASKTOPIC[st.lang]||{}))if(re.test(n)){askedMe=t;break}
  /* 3) what the learner is telling us (up to two topics per message) */
- const hits=[];for(const it of B.I){if(hits.length>=2)break;for(const re of it.k){const g=n.match(re);if(g){hits.push({it,g});break}}}
- const ids=hits.map(h=>h.it.id);if(ids.includes("howareyou")){const k=ids.indexOf("greet");if(k>=0)hits.splice(k,1)}
+ const hits=[];for(const it of bIntents()){if(hits.length>=2)break;for(const re of it.k){const g=n.match(re);if(g){hits.push({it,g});break}}}
+ const ids=hits.map(h=>h.it.id);if(ids.includes("howareyou")){const k=ids.indexOf("greet");if(k>=0)hits.splice(k,1)}if(hits.length>1)for(let k=hits.length-1;k>=0;k--)if(/^(yes|no|dunno)$/.test(hits[k].it.id))hits.splice(k,1);if(hits.some(h=>h.it.id==="why"))hits.splice(0,hits.length,hits.find(h=>h.it.id==="why"));
  if(askedMe){for(let k=hits.length-1;k>=0;k--)if(!/^(greet|thanks|laugh|bye)$/.test(hits[k].it.id))hits.splice(k,1)}
  let pend=null;
  for(const {it,g} of hits){if(it.id==="back"){const t=m.last&&B.me[m.last]?m.last:"feel";out.push(B.me[t]);continue}
   const sl={};if(it.slot){const art=(it.slot==="thing"&&g.length>3&&g[g.length-2])?g[g.length-2]:"";const v=bOrig(text,(art+bSlot(g[g.length-1])).trim());if(it.slot==="name"&&v){m.name=v.split(" ")[0].replace(/^./,c=>c.toUpperCase());}if(it.slot==="place"&&v){m.place=v.replace(/\b\w/g,c=>c.toUpperCase());sl.place=m.place}if(it.slot==="thing"&&v){sl.thing=v;if(it.id==="like_tell"&&!m.likes.includes(v))m.likes.push(v)}if(it.slot==="n")sl.n=v}
+  if(it.id==="why"){const X=BX[st.lang];out.push(pick(X.q));continue}
   if(it.r.length){const r=pick(it.r);out.push([bFill(r[0],m,sl),bFill(r[1],m,sl)])}
   if(it.next&&!askedMe&&!pend)pend=it.next}
  if(pend)askNext(pend);
  if(askedMe){out.push(B.me[askedMe]||B.me.feel);const back={pt:["E você?","And you?"],es:["¿Y tú?","And you?"],fr:["Et toi ?","And you?"]}[st.lang];out.push(back);m.last=askedMe;m.asked.includes(askedMe)||m.asked.push(askedMe)}
- if(!out.length){out.push(pick(B.un));askNext(m.last)}
+ if(!out.length){const tp=await bTopic(text,n);if(tp)out.push(...tp);else{out.push(pick(B.un));askNext(m.last)}}
  if(out.length===1&&!askedMe&&hits.length&&!hits.some(h=>h.it.next))askNext(null);
- save();return out.slice(0,3)}
+ if(CX.tip)out.push(CX.tip);save();const up=(t)=>String(t).replace(/^([¿¡«"]?)(\p{Ll})/u,(_,a,b)=>a+b.toUpperCase());return out.slice(0,CX.tip?4:3).map(x=>[up(x[0]),up(x[1])])}
 /* ---------- the buddy chat screen (uses the conversation screen's look) ---------- */
 const BD={log:null};
 function bLog(){const B=(st.bchat??={});return (B[st.lang]??=[])}
@@ -2189,7 +2331,7 @@ $("doRestore").onclick=()=>{try{const o=dec($("restoreIn").value);if(!o||typeof 
 </script>
 <script>
 /* updates: whenever the app opens or comes back to the screen, check for a newer version and refresh to it */
-const APP_VER="20261202155948";
+const APP_VER="20261202171118";
 async function checkUpdate(){try{if(navigator.onLine===false)return;const r=await fetch("version.txt",{cache:"no-store"});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==APP_VER&&sessionStorage.getItem("pcUpd")!==v){sessionStorage.setItem("pcUpd",v);try{const reg=await navigator.serviceWorker.getRegistration();if(reg)await reg.update()}catch(e){}location.reload()}}catch(e){}}
 addEventListener("load",checkUpdate);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkUpdate()});
 /* offline: a service worker keeps every file of the app on the phone */
