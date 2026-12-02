@@ -1412,14 +1412,25 @@ async function autoLyrics(x,card){if(ASR.busy)return;ASR.busy=true;const st0=car
   const c2=document.querySelector(`.mysong[data-id="${x.id}"]`);if(c2){const s2=c2.querySelector(".aistat");if(s2){s2.textContent="✓ Lyrics written! Press play: they light up line by line. Fix misheard words under ⋯ More.";setTimeout(()=>{s2.textContent=""},7000)}}}
  catch(e){if(e&&navigator.onLine===false)say2("You're offline and the lyrics AI hasn't loaded yet. Connect to the internet once and tap ✨ again.");else if(e)say2("The lyrics AI couldn't run here. Details: "+String(e.message||e).slice(0,300))}
  ASR.busy=false;btn.disabled=false;aiFree()}
-async function translateLines(x,card){const st0=card.querySelector(".aistat"),lines=(x.lyrics||"").split("\n");
- if(!sample||navigator.onLine===false){if(!(await mtIsReady())){st0.textContent="To get English lines offline, tap ⬇️ Get offline English on the first Songs card (once, on Wi-Fi).";return}
-  st0.textContent="Translating on your phone…";const out=(x.en&&x.en.length===lines.length?x.en.slice():lines.map(()=>""));
-  try{for(let k=0;k<lines.length;k+=4){const part=lines.slice(k,k+4);if(part.every((_,q)=>out[k+q]))continue;const r=await mtRun(part);r.forEach((t,q)=>out[k+q]=t);st0.textContent=`Translating on your phone: line ${Math.min(k+4,lines.length)} of ${lines.length}…`;x.en=out.slice();await msSave(x)}
-   await renderSongs();const c2=document.querySelector(`.mysong[data-id="${x.id}"]`);if(c2){const s2=c2.querySelector(".aistat");if(s2){s2.textContent="✓ English lines added (translated on your phone).";setTimeout(()=>{s2.textContent=""},6000)}}}
-  catch(e){st0.textContent="Translating stopped ("+String(e.message||e).slice(0,120)+"). Tap 🌍 again to continue where it left off."}aiFree();return}
- st0.textContent="Claude is translating each line…";try{const r=await sample.json(`Translate each line of these ${L()} song lyrics into natural, simple English for a language learner. Keep slang meaning clear. Return JSON {"en":[...]} with exactly ${lines.length} strings, one per line, same order.\n\n${lines.map((l,i)=>(i+1)+". "+l).join("\n")}`,{modelTier:"quick"});
-  if(!r||!Array.isArray(r.en)||r.en.length!==lines.length)throw 0;x.en=r.en.map(String);await msSave(x);renderSongs()}catch(e){st0.textContent="Couldn't translate just now. Try again in a moment."}}
+/* English lines: Claude (on claude.ai) → free online translator (MyMemory) → the phone's own translator (offline).
+   Lines are saved as they arrive, so an interruption never loses work. */
+async function mmTranslate(line){const r=await fetch("https://api.mymemory.translated.net/get?q="+encodeURIComponent(line.slice(0,480))+"&langpair="+st.lang+"|en");if(!r.ok)throw new Error("HTTP "+r.status);const j=await r.json();const t=j&&j.responseData&&j.responseData.translatedText;if(!t||/MYMEMORY WARNING|QUERY LENGTH LIMIT|INVALID/i.test(t))throw new Error(String(t||j&&j.responseDetails||"no translation").slice(0,80));return String(t).replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/&amp;/g,"&")}
+async function translateLines(x,card){const st0=card.querySelector(".aistat"),lines=(x.lyrics||"").split("\n").filter(l=>l.trim());const out=(x.en&&x.en.length===lines.length?x.en.slice():lines.map(()=>""));
+ const done=async(msg)=>{x.en=out.slice();await msSave(x);await renderSongs();const c2=document.querySelector(`.mysong[data-id="${x.id}"]`);if(c2){const s2=c2.querySelector(".aistat");if(s2){s2.textContent=msg;setTimeout(()=>{s2.textContent=""},6000)}}};
+ const online=navigator.onLine!==false;
+ if(sample&&online){st0.textContent="Claude is translating each line…";try{const r=await sample.json(`Translate each line of these ${L()} song lyrics into natural, simple English for a language learner. Keep slang meaning clear. Return JSON {"en":[...]} with exactly ${lines.length} strings, one per line, same order.\n\n${lines.map((l,i)=>(i+1)+". "+l).join("\n")}`,{modelTier:"quick"});if(r&&Array.isArray(r.en)&&r.en.length===lines.length){r.en.forEach((t,k)=>out[k]=String(t));await done("✓ English lines added by Claude.");return}}catch(e){}}
+ if(online){let ok=0,fail=null;st0.textContent="Translating online…";
+  for(let k=0;k<lines.length;k++){if(out[k])continue;try{out[k]=await mmTranslate(lines[k]);ok++;st0.textContent=`Translating online: line ${k+1} of ${lines.length}…`;if(ok%5===0){x.en=out.slice();await msSave(x)}}catch(e){fail=e;break}}
+  if(!fail){await done("✓ English lines added. They're saved, so they work offline too.");return}
+  x.en=out.slice();await msSave(x);if(/WARNING|LIMIT/i.test(String(fail.message))){st0.textContent="The free online translator's daily limit is reached. Trying the phone's translator…"}}
+ if(localStorage.getItem("pcMTcrash")){st0.textContent="Your phone ran out of memory with the offline translator before, so it's switched off here. Connect to the internet and tap 🌍 again to translate online.";return}
+ if(!(await mtIsReady())){st0.textContent=online?"Couldn't reach the online translator. Try again in a minute.":"You're offline. Connect to the internet and tap 🌍 again (or get ⬇️ Offline English on the first Songs card).";return}
+ st0.textContent="Translating on your phone…";try{localStorage.setItem("pcMTbusy","1")}catch(e){}
+ try{for(let k=0;k<lines.length;k+=4){const part=lines.slice(k,k+4);if(part.every((_,q)=>out[k+q]))continue;const r=await mtRun(part);r.forEach((t,q)=>out[k+q]=t);st0.textContent=`Translating on your phone: line ${Math.min(k+4,lines.length)} of ${lines.length}…`;x.en=out.slice();await msSave(x)}
+  try{localStorage.removeItem("pcMTbusy")}catch(e){}aiFree();await done("✓ English lines added (translated on your phone).")}
+ catch(e){try{localStorage.removeItem("pcMTbusy")}catch(_){}aiFree();st0.textContent="Translating stopped ("+String(e.message||e).slice(0,120)+"). Tap 🌍 again to continue where it left off."}}
+/* if the app restarted in the middle of an offline translation, the phone ran out of memory: don't try that again here */
+try{if(localStorage.getItem("pcMTbusy")){localStorage.removeItem("pcMTbusy");localStorage.setItem("pcMTcrash","1")}}catch(e){}
 async function msSave(x){try{await msPut(x)}catch(e){}}
 function songQ(x){return encodeURIComponent(x.a.replace(/\(.*?\)/g,"")+" "+x.t+" "+(st.lang==="fr"?"paroles":"letra"))}
 
