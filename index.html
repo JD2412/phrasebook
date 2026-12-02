@@ -2233,7 +2233,7 @@ async function bTopic(text,n){const X=BX[st.lang];if(!X)return null;const isQ=/\
 function bNow(kind,lc){const loc=lc||{pt:"pt-BR",es:"es-ES",fr:"fr-FR"}[st.lang]||"en",d=new Date();try{return kind==="time"?d.toLocaleTimeString(loc,{hour:"2-digit",minute:"2-digit"}):d.toLocaleDateString(loc,{weekday:"long",day:"numeric",month:"long"})}catch(e){return kind==="time"?d.toTimeString().slice(0,5):d.toDateString()}}
 
 /* ---------- the buddy as a real offline AI (optional download, runs on the phone) ---------- */
-const AIB_MODELS={smart:{id:"onnx-community/Qwen2.5-1.5B-Instruct",name:"Smart",size:"1.2 GB",bytes:1.25e9,note:"⭐ Recommended. Best Portuguese, Spanish and French. For iPhone 12 or newer."},light:{id:"onnx-community/LFM2-1.2B-ONNX",name:"Light",size:"760 MB",bytes:7.6e8,note:"Smaller and faster, but makes more mistakes (weaker Portuguese). Use it if Smart makes the app close."}};
+const AIB_MODELS={smart:{id:"onnx-community/Qwen2.5-1.5B-Instruct",ext:false,name:"Smart",size:"1.2 GB",bytes:1.25e9,note:"⭐ Recommended. Best Portuguese, Spanish and French. For iPhone 12 or newer."},light:{id:"onnx-community/LFM2-1.2B-ONNX",ext:true,name:"Light",size:"760 MB",bytes:7.6e8,note:"Smaller and faster, but makes more mistakes (weaker Portuguese). Use it if Smart makes the app close."}};
 const AIB_LANG={pt:"Brazilian Portuguese",es:"Spanish from Spain",fr:"French"};
 const AIB_SYS={
 pt:(nm,facts,lvl,kid)=>`Você é a ${nm}, uma menina brasileira de 14 anos do Rio de Janeiro. ${facts}
@@ -2349,10 +2349,36 @@ async function aiBuddyReply(text){const key=st.aiBuddy;if(!key||!AIB_MODELS[key]
 function aibPanel(){const B=BUDDY[st.lang],on=st.aiBuddy&&AIB_MODELS[st.aiBuddy],nm=B.who[1];
  const opt=(k)=>{const M=AIB_MODELS[k];return `<button class="btn ${st.aiBuddy===k?"go":""}" data-b="aib-${k}" style="text-align:left;display:block;width:100%;margin:6px 0;min-height:56px"><b>${M.name}</b> · ${M.size}${st.aiBuddy===k?" ✓":""}<div class="note" style="margin:2px 0 0">${M.note}</div></button>`};
  return `<div class="card" id="aibBox" style="margin:10px 0;padding:14px"><b>🧠 Make ${esc(nm)} a real AI</b><div class="note" style="margin:6px 0">She'll understand anything you write and answer like a real person, with no internet. Download it once over Wi-Fi; after that it lives on your phone. Small AIs still make a few mistakes. "How do you say…", word meanings and 💡 tips keep working like now.</div>${opt("smart")}${opt("light")}<div class="note" id="aibProg" style="margin:6px 0 0">${on?(LLM.ready?`✅ ${esc(nm)} is a real AI now (${LLM.device==="webgpu"?"using the graphics chip":"using the processor, slower"}).`:"Downloaded. She wakes up when you send a message."):""}${LLM.err?`<br>⚠️ ${esc(LLM.err)}`:""}</div>${on?`<button class="btn sm" data-b="aib-off" style="margin-top:8px">Turn the AI off</button>`:""}</div>`}
+/* the big model files download in 32 MB pieces: a hiccup only repeats one piece, and a stopped download resumes where it was */
+async function aibF16(){try{const a=navigator.gpu&&await navigator.gpu.requestAdapter();return !!(a&&a.features.has("shader-f16"))}catch(e){return false}}
+async function aibFetchBig(M,onp){const dt=(await aibF16())?"q4f16":"q4",base=`https://huggingface.co/${M.id}/resolve/main/`;
+ const files=[`onnx/model_${dt}.onnx`].concat(M.ext?[`onnx/model_${dt}.onnx_data`]:[]);
+ const C=await caches.open("transformers-cache"),P=await caches.open("pc-llm-parts"),PART=32*1024*1024;
+ const plan=[];let total=0,have=0;
+ for(const f of files){const u=base+f;if(await C.match(u))continue;
+  let h=null;for(let t=0;t<4&&!h;t++){try{const x=await fetch(u,{method:"HEAD"});if(x.ok)h=x}catch(e){await new Promise(r=>setTimeout(r,1500*(t+1)))}}
+  if(!h)throw new Error("couldn't reach the download server (check the Wi-Fi)");
+  const size=+(h.headers.get("content-length")||0),real=h.url||u;plan.push({u,real,size});total+=size}
+ for(const p of plan){const n=Math.max(1,Math.ceil(p.size/PART));
+  for(let i=0;i<n;i++){const key=p.u+"#part"+i;if(await P.match(key)){have+=Math.min(PART,p.size-i*PART);onp&&onp(have,total);continue}
+   const a=i*PART,b=Math.min(p.size,a+PART)-1;let ok=false,err="";
+   for(let t=0;t<6&&!ok;t++){try{const x=await fetch(p.real,{headers:p.size>PART?{Range:`bytes=${a}-${b}`}:{}});if(!(x.ok||x.status===206))throw new Error("HTTP "+x.status);const bl=await x.blob();if(p.size>PART&&bl.size!==b-a+1)throw new Error("piece cut short");await P.put(key,new Response(bl));ok=true}catch(e){err=e.message||String(e);await new Promise(r=>setTimeout(r,2000*(t+1)))}}
+   if(!ok)throw new Error(`download stopped at ${Math.round(have/total*100)}% (${err}). Tap again to continue from there`);
+   have+=b-a+1;onp&&onp(have,total)}
+  /* all pieces here: join them into the file the AI library looks for */
+  const parts=[];for(let i=0;i<n;i++)parts.push(await (await P.match(p.u+"#part"+i)).blob());
+  const blob=new Blob(parts,{type:"application/octet-stream"});
+  await C.put(p.u,new Response(blob,{headers:{"content-type":"application/octet-stream","content-length":String(blob.size)}}));
+  for(let i=0;i<n;i++)await P.delete(p.u+"#part"+i)}
+ return true}
 async function aibGet(k,first){const M=AIB_MODELS[k],nm=BUDDY[st.lang].who[1],pr=()=>$("aibProg");
  try{const est=await navigator.storage?.estimate?.();if(est&&est.quota&&est.quota-est.usage<M.bytes*1.1){pr()&&(pr().textContent=`⚠️ Not enough free space on this phone for ${M.size}. Free some space or pick the smaller one.`);return}}catch(e){}
- pr()&&(pr().textContent="Starting the download…");
- const ok=await llmLoad(k,(a,b)=>{const p=pr();if(p)p.textContent=`⬇️ Downloading ${M.name}: ${Math.round(a/b*100)}% (${Math.round(a/1e6)} of ${Math.round(b/1e6)} MB). Keep the app open.`});
+ pr()&&(pr().textContent="Starting the download…");let lock=null;try{lock=await navigator.wakeLock?.request("screen")}catch(e){}
+ try{await aibFetchBig(M,(a,b)=>{const p=pr();if(p)p.textContent=`⬇️ Downloading ${M.name}: ${Math.round(a/b*100)}% (${Math.round(a/1e6)} of ${Math.round(b/1e6)} MB). Keep the app open; the screen stays on.`})}
+ catch(e){try{lock&&lock.release()}catch(_){}const p=pr();if(p)p.textContent=`⚠️ ${e.message||e}.`;return}
+ pr()&&(pr().textContent=`✅ Downloaded. Waking ${M.name} up for the first time… (up to a minute)`);
+ const ok=await llmLoad(k,(a,b)=>{const p=pr();if(p)p.textContent=`⚙️ Getting ${M.name} ready: ${Math.round(a/b*100)}%…`});
+ try{lock&&lock.release()}catch(_){}
  if(ok){st.aiBuddy=k;save();const p=pr();if(p)p.textContent=`✅ Done! ${nm} is a real AI now, and works offline. Say something to her!`;try{chime("done")}catch(e){}}
  else if(k==="smart"){const why=LLM.err||"unknown problem";const p=pr();if(p)p.textContent=`Smart couldn't load on this phone (${why}). Trying Light instead…`;LLM.err="";await new Promise(r=>setTimeout(r,1500));return aibGet("light",why)}
  else{const p=pr();if(p)p.textContent=`⚠️ It didn't work. ${first?"Smart: "+first+" · ":""}${M.name}: ${LLM.err||"unknown problem"}. Send a screenshot of this message so it can be fixed.`}}
@@ -2461,7 +2487,7 @@ $("doRestore").onclick=()=>{try{const o=dec($("restoreIn").value);if(!o||typeof 
 </script>
 <script>
 /* updates: whenever the app opens or comes back to the screen, check for a newer version and refresh to it */
-const APP_VER="20261202193537";
+const APP_VER="20261202201452";
 async function checkUpdate(){try{if(navigator.onLine===false)return;const r=await fetch("version.txt",{cache:"no-store"});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==APP_VER&&sessionStorage.getItem("pcUpd")!==v){sessionStorage.setItem("pcUpd",v);try{const reg=await navigator.serviceWorker.getRegistration();if(reg)await reg.update()}catch(e){}location.reload()}}catch(e){}}
 addEventListener("load",checkUpdate);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkUpdate()});
 /* offline: a service worker keeps every file of the app on the phone */
