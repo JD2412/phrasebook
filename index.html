@@ -2297,7 +2297,25 @@ ${nm} : Oh là là, grosse journée ? Tu as bien dormi hier ?
 Élève : t'as un animal ?
 ${nm} : Oui, j'ai un chat qui s'appelle Mochi ! Et toi, t'as un animal ?`};
 /* Portugal-style words → how a kid from Rio says them */
-const AIB_BR=[[/\bcães\b/g,"cachorros"],[/\bcão\b/g,"cachorro"],[/\bautocarro(s?)\b/g,"ônibus"],[/\btelemóve(l|is)\b/g,(m,a)=>a==="l"?"celular":"celulares"],[/\bpequeno-almoço\b/g,"café da manhã"],[/\bcasa de banho\b/g,"banheiro"],[/\bfixe\b/g,"legal"],[/\brapariga(s?)\b/g,"menina$1"],[/\bmiúdo(s?)\b/g,"criança$1"],[/\btu és\b/gi,"você é"],[/\btu tens\b/gi,"você tem"],[/\btu gostas\b/gi,"você gosta"],[/\btu queres\b/gi,"você quer"],[/\bestás\b/g,"está"],[/\bteu\b/g,"seu"],[/\btua\b/g,"sua"],[/\bteus\b/g,"seus"],[/\btuas\b/g,"suas"],[/\bcontigo\b/g,"com você"],[/\ba fazer\b/g,"fazendo"],[/\ba jogar\b/g,"jogando"],[/\bestou a (\w+)ar\b/g,"estou $1ando"]];
+const AIB_BR=[[/\bcães\b/g,"cachorros"],[/\bcão\b/g,"cachorro"],[/\bautocarro(s?)\b/g,"ônibus"],[/\btelemóve(l|is)\b/g,(m,a)=>a==="l"?"celular":"celulares"],[/\bpequeno-almoço\b/g,"café da manhã"],[/\bcasa de banho\b/g,"banheiro"],[/\bfixe\b/g,"legal"],[/\brapariga(s?)\b/g,"menina$1"],[/\bmiúdo(s?)\b/g,"criança$1"],[/\b([Tt])u (és|tens|gostas|queres)\b/g,(m,T,v)=>(T==="T"?"Você ":"você ")+{és:"é",tens:"tem",gostas:"gosta",queres:"quer"}[v]],[/\bestás\b/g,"está"],[/\bteu\b/g,"seu"],[/\btua\b/g,"sua"],[/\bteus\b/g,"seus"],[/\btuas\b/g,"suas"],[/\bcontigo\b/g,"com você"],[/\ba fazer\b/g,"fazendo"],[/\ba jogar\b/g,"jogando"],[/\bestou a (\w+)ar\b/g,"estou $1ando"]];
+/* she is a girl: when she talks about herself, her adjectives take the feminine form */
+const AIB_FEM={pt:{me:/\b(eu|tô|to|estou|sou|fiquei|tava|estava|ando|me sinto)\b/i,you:/\b(você|vc|tu|vocês)\b/i,w:"cansado animado preocupado ocupado nervoso chateado empolgado curioso ansioso assustado entediado acostumado interessado confuso orgulhoso sozinho pronto louco apaixonado encantado cansadinho".split(" ").map(x=>[x,x.replace(/o$/,"a")])},
+ es:{me:/\b(yo|estoy|soy|estaba|era|me siento|ando)\b/i,you:/\b(tú|tu|usted|vosotros)\b/i,w:"cansado aburrido preocupado ocupado nervioso enfadado emocionado agobiado contento curioso ansioso encantado asustado interesado confundido orgulloso enamorado listo loco cabreado".split(" ").map(x=>[x,x.replace(/o$/,"a")])},
+ fr:{me:/\b(je|j'|moi)\b|j'/i,you:/\b(tu|toi|vous|t'es)\b|t'/i,w:[["fatigué","fatiguée"],["stressé","stressée"],["occupé","occupée"],["énervé","énervée"],["pressé","pressée"],["désolé","désolée"],["crevé","crevée"],["fâché","fâchée"],["étonné","étonnée"],["passionné","passionnée"],["intéressé","intéressée"],["habitué","habituée"],["perdu","perdue"],["content","contente"],["inquiet","inquiète"],["ravi","ravie"],["surpris","surprise"],["prêt","prête"],["heureux","heureuse"],["curieux","curieuse"],["nerveux","nerveuse"]]}};
+/* a sad or tired message never gets a cheerful "great!" back */
+const AIB_SAD={pt:/\b(triste|cansad|mal|chatead|entediad|doente|chorei|chorando|ruim|horrivel|perdi|morreu|brig|estressad|preocupad|com medo|sozinh)/,es:/\b(triste|cansad|mal|aburrid|enfadad|enferm|llor|fatal|perdi|murio|estresad|preocupad|miedo|sol[oa]\b)/,fr:/\b(triste|fatigu|mal|ennui|malade|pleur|nul|perdu|mort|stress|inquiet|peur|seul|creve|deg)/};
+const AIB_YAY={pt:/^(que bom|que legal|que massa|show|ótimo|otimo|legal|maravilha|que ótimo|massa)\s*[!.]+\s*/i,es:/^¡?(qué bien|que bien|qué guay|que guay|genial|mola|qué mola|estupendo|perfecto|tienes razón)\s*[!.]+\s*/i,fr:/^(trop bien|super|génial|genial|cool|tout à fait|parfait|chouette|top)\s*[!.]+\s*/i};
+const AIB_AW={pt:"Poxa! ",es:"¡Vaya! ",fr:"Oh mince ! "};
+function aibFix(t,said){const L5=st.lang,F=AIB_FEM[L5];
+ const parts0=t.match(/[^.!?…]+[.!?…]+["»”)]?\s*|[^.!?…]+$/g)||[t];
+ let parts=parts0.map(x=>{if(!F||!F.me.test(x)||F.you.test(x))return x;for(const [m,f] of F.w)x=x.replace(new RegExp("(^|[\\s,(¡¿])"+m+"(?=$|[\\s.,!?…;:)])","gi"),(_,a)=>a+f);return x});
+ if(L5==="pt")parts=parts.map(x=>x.replace(/\bobrigado\b/g,"obrigada").replace(/\bObrigado\b/g,"Obrigada"));
+ t=parts.join("");
+ if(AIB_SAD[L5]&&AIB_SAD[L5].test(norm(said))&&AIB_YAY[L5]&&AIB_YAY[L5].test(t)){t=AIB_AW[L5]+t.replace(AIB_YAY[L5],"").replace(/^(\p{L})/u,c=>c.toUpperCase())}
+ /* keep it short: her first sentence, plus her question if she asked one */
+ parts=t.match(/[^.!?…]+[.!?…]+["»”)]?\s*|[^.!?…]+$/g)||[t];
+ if(parts.length>2){const q=parts.slice(1).reverse().find(x=>/\?\s*$/.test(x.trim()));t=(parts[0]+(q||parts[1])).trim();if(/^(Poxa|¡Vaya|Oh mince)/.test(t)&&parts[0].trim().length<14&&q&&!t.includes(parts[1].trim()))t=(parts[0]+parts[1]+q).trim()}
+ return t.trim()}
 function aibBR(t){if(st.lang!=="pt")return t;for(const [re,to] of AIB_BR)t=t.replace(re,to);return t.replace(/\bTu (é|tem|gosta|quer)\b/g,"Você $1")}
 const AIB_BAD=/\b(sex|sexo|sexy|sexe|drugs?|drogas?|drogue|beer|cerveja|cerveza|biere|vodka|vinho|vino|vin|alcool|alcohol|bares|boate|discoteca|kill|matar|tuer|arma|pistola|gun|fusil|merda|mierda|merde|porra|caralho|puta|putain|joder|cono)\b/;
 const LLM={w:null,ready:false,model:null,cb:{},seq:0,loading:null,err:""};
@@ -2324,9 +2342,9 @@ async function aiBuddyReply(text){const key=st.aiBuddy;if(!key||!AIB_MODELS[key]
  const sys=(AIB_SYS[st.lang]||AIB_SYS.es)(nm,["from","age","like","food"].map(k=>me[k]&&me[k][0]).filter(Boolean).join(" "),lvlW[st.lvl]||lvlW.Beginner,kid);
  const hist=bLog().slice(-9).map(x=>({role:x.me?"user":"assistant",content:String(x.t)}));while(hist.length>1&&hist[0].role==="assistant")hist.shift();
  if(!hist.length||hist[hist.length-1].content!==text)hist.push({role:"user",content:text});
- let r=null;for(let tries=0;tries<2&&!r;tries++){const raw=await llmGen([{role:"system",content:sys},...hist],{max_new_tokens:70,do_sample:true,temperature:.5,top_p:.9,repetition_penalty:1.05});if(raw==null)return null;const c=aibBR(aibClean(raw).replace(new RegExp("^"+nm+"\\s*:\\s*"),""));if(c&&c.length>1&&!AIB_BAD.test(norm(c))&&norm(c)!==norm(text))r=c}
+ let r=null;for(let tries=0;tries<2&&!r;tries++){const raw=await llmGen([{role:"system",content:sys},...hist],{max_new_tokens:70,do_sample:true,temperature:.5,top_p:.9,repetition_penalty:1.05});if(raw==null)return null;const c=aibFix(aibBR(aibClean(raw).replace(new RegExp("^"+nm+"\\s*:\\s*"),"")),text);if(c&&c.length>1&&!AIB_BAD.test(norm(c))&&norm(c)!==norm(text))r=c}
  if(!r)return null;
- let en="";if(CL.en){const e=await llmGen([{role:"user",content:"Translate into English. Only give the translation.\n\n"+r}],{max_new_tokens:80,do_sample:false});en=aibClean(e||"")}
+ let en="";if(CL.en){const e=await llmGen([{role:"user",content:`Translate this casual text message from a teenage girl, written in ${lang}, into natural, casual English (slang like "massa", "guay", "mola", "trop bien" means "cool" / "awesome"). Only give the translation.\n\n`+r}],{max_new_tokens:80,do_sample:false});en=aibClean(e||"").replace(/^["“”']+|["“”']+$/g,"").replace(/(\w)["”](?=\s|$)/g,"$1").replace(/!"/g,"!").trim()}
  return [[r,en]]}
 function aibPanel(){const B=BUDDY[st.lang],on=st.aiBuddy&&AIB_MODELS[st.aiBuddy],nm=B.who[1];
  const opt=(k)=>{const M=AIB_MODELS[k];return `<button class="btn ${st.aiBuddy===k?"go":""}" data-b="aib-${k}" style="text-align:left;display:block;width:100%;margin:6px 0;min-height:56px"><b>${M.name}</b> · ${M.size}${st.aiBuddy===k?" ✓":""}<div class="note" style="margin:2px 0 0">${M.note}</div></button>`};
@@ -2442,7 +2460,7 @@ $("doRestore").onclick=()=>{try{const o=dec($("restoreIn").value);if(!o||typeof 
 </script>
 <script>
 /* updates: whenever the app opens or comes back to the screen, check for a newer version and refresh to it */
-const APP_VER="20261202182321";
+const APP_VER="20261202183222";
 async function checkUpdate(){try{if(navigator.onLine===false)return;const r=await fetch("version.txt",{cache:"no-store"});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==APP_VER&&sessionStorage.getItem("pcUpd")!==v){sessionStorage.setItem("pcUpd",v);try{const reg=await navigator.serviceWorker.getRegistration();if(reg)await reg.update()}catch(e){}location.reload()}}catch(e){}}
 addEventListener("load",checkUpdate);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkUpdate()});
 /* offline: a service worker keeps every file of the app on the phone */
