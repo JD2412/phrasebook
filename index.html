@@ -1921,7 +1921,7 @@ $("talkBox").addEventListener("click",async(e)=>{const t=e.target,ba=t.closest("
   if(ba==="reset"){if(t.dataset.sure!=="1"){t.dataset.sure="1";t.textContent="Tap again to start over";return}(st.bchat??={})[st.lang]=[];(st.buddy??={})[st.lang]={name:"",place:"",likes:[],asked:[],last:""};save();startBuddy();return}
   if(ba==="send"){buddySend();return}
   if(ba==="ai"){BD.ai=!BD.ai;drawBuddy();return}
-  if(ba==="aib-smart"||ba==="aib-light"){aibGet(ba.slice(4));return}
+  if(ba&&ba.startsWith("aib-")&&ba!=="aib-off"){aibGet(ba.slice(4));return}
   if(ba==="aib-off"){st.aiBuddy=null;save();llmFree();drawBuddy();return}
   const idea=t.closest("[data-idea]");if(idea){const inp=$("bIn");inp.value=idea.dataset.idea;inp.focus();return}
   if(ba==="rec"){const btn=t.closest("[data-b=rec]"),hint=$("tHint");if(TK.busy){if(REC.stopNow)REC.stopNow();return}TK.busy=true;
@@ -2233,7 +2233,7 @@ async function bTopic(text,n){const X=BX[st.lang];if(!X)return null;const isQ=/\
 function bNow(kind,lc){const loc=lc||{pt:"pt-BR",es:"es-ES",fr:"fr-FR"}[st.lang]||"en",d=new Date();try{return kind==="time"?d.toLocaleTimeString(loc,{hour:"2-digit",minute:"2-digit"}):d.toLocaleDateString(loc,{weekday:"long",day:"numeric",month:"long"})}catch(e){return kind==="time"?d.toTimeString().slice(0,5):d.toDateString()}}
 
 /* ---------- the buddy as a real offline AI (optional download, runs on the phone) ---------- */
-const AIB_MODELS={smart:{id:"onnx-community/Qwen2.5-1.5B-Instruct",ext:false,name:"Smart",size:"1.2 GB",bytes:1.25e9,note:"⭐ Recommended. Best Portuguese, Spanish and French. For iPhone 12 or newer."},light:{id:"onnx-community/LFM2-1.2B-ONNX",ext:true,name:"Light",size:"760 MB",bytes:7.6e8,note:"Smaller and faster, but makes more mistakes (weaker Portuguese). Use it if Smart makes the app close."}};
+const AIB_MODELS={wsmart:{engine:"webllm",id:"Qwen2.5-1.5B-Instruct-q4f16_1-MLC",id32:"Qwen2.5-1.5B-Instruct-q4f32_1-MLC",name:"Smart",size:"about 900 MB",bytes:9.5e8,note:"⭐ Try this first. Good Portuguese, Spanish and French."},wlight:{engine:"webllm",id:"Qwen2.5-0.5B-Instruct-q4f16_1-MLC",id32:"Qwen2.5-0.5B-Instruct-q4f32_1-MLC",name:"Light",size:"about 300 MB",bytes:3.2e8,note:"Much smaller, for phones where Smart closes the app. Makes more mistakes."}};
 const AIB_LANG={pt:"Brazilian Portuguese",es:"Spanish from Spain",fr:"French"};
 const AIB_SYS={
 pt:(nm,facts,lvl,kid)=>`Você é a ${nm}, uma menina brasileira de 14 anos do Rio de Janeiro. ${facts}
@@ -2319,15 +2319,26 @@ function aibFix(t,said){const L5=st.lang,F=AIB_FEM[L5];
 function aibBR(t){if(st.lang!=="pt")return t;for(const [re,to] of AIB_BR)t=t.replace(re,to);return t.replace(/\bTu (é|tem|gosta|quer)\b/g,"Você $1")}
 const AIB_BAD=/\b(sex|sexo|sexy|sexe|drugs?|drogas?|drogue|beer|cerveja|cerveza|biere|vodka|vinho|vino|vin|alcool|alcohol|bares|boate|discoteca|kill|matar|tuer|arma|pistola|gun|fusil|merda|mierda|merde|porra|caralho|puta|putain|joder|cono)\b/;
 const LLM={w:null,ready:false,model:null,cb:{},seq:0,loading:null,err:""};
-function llmFree(){if(LLM.w){try{LLM.w.terminate()}catch(e){}}LLM.w=null;LLM.ready=false;LLM.model=null;LLM.loading=null}
-function llmLoad(key,onp){const M=AIB_MODELS[key];try{localStorage.setItem("pcAIBusy",key)}catch(e){}if(!M)return Promise.resolve(false);if(LLM.ready&&LLM.model===M.id)return Promise.resolve(true);if(LLM.loading)return LLM.loading;
+function llmFree(){if(LLM.ww){try{LLM.ww.terminate()}catch(e){}}LLM.ww=null;LLM.wl=null;if(LLM.w){try{LLM.w.terminate()}catch(e){}}LLM.w=null;LLM.ready=false;LLM.model=null;LLM.loading=null}
+function llmLoad(key,onp){const M=AIB_MODELS[key];
+ if(M&&M.engine==="webllm"){if(LLM.ready&&LLM.model===M.id)return Promise.resolve(true);if(LLM.loading)return LLM.loading;llmFree();aiFree();LLM.err="";
+  LLM.loading=(async()=>{try{if(!navigator.gpu)throw new Error("this phone's browser has no WebGPU");const W=await import("./llm/web-llm.js");const id=(await aibF16())?M.id:M.id32;
+    LLM.ww=new Worker("llm/wl-worker.js",{type:"module"});
+    LLM.wl=await W.CreateWebWorkerMLCEngine(LLM.ww,id,{initProgressCallback:(p)=>{const t=String(p.text||"");if(/^Loading/i.test(t)){try{localStorage.setItem("pcAIBusy",key)}catch(e){}}onp&&onp(p.progress||0,1,t)}},{context_window_size:1024});
+    try{localStorage.removeItem("pcAIBusy")}catch(e){}LLM.ready=true;LLM.model=M.id;LLM.device="webgpu";return true}
+   catch(e){try{localStorage.removeItem("pcAIBusy")}catch(_){}LLM.err=String(e&&e.message||e).slice(0,200);llmFree();return false}finally{LLM.loading=null}})();
+  return LLM.loading}
+ try{localStorage.setItem("pcAIBusy",key)}catch(e){}if(!M)return Promise.resolve(false);if(LLM.ready&&LLM.model===M.id)return Promise.resolve(true);if(LLM.loading)return LLM.loading;
  if(LLM.w&&LLM.model!==M.id)llmFree();aiFree();LLM.err="";
  LLM.loading=new Promise((res)=>{try{if(!LLM.w)LLM.w=new Worker("llm/worker.js",{type:"module"})}catch(e){LLM.err="this browser can't run the AI";LLM.loading=null;return res(false)}
   LLM.w.onmessage=(e)=>{const d=e.data;if(d.type==="ready"||d.type==="error"){try{localStorage.removeItem("pcAIBusy")}catch(_){}}if(d.type==="progress"){LLM.prog=[d.loaded,d.total];onp&&onp(d.loaded,d.total)}else if(d.type==="ready"){LLM.ready=true;LLM.model=M.id;LLM.device=d.device;LLM.loading=null;res(true)}else if(d.type==="error"){LLM.err=d.msg;llmFree();res(false)}else if(d.type==="out"){const f=LLM.cb[d.id];delete LLM.cb[d.id];f&&f(d)}};
   LLM.w.onerror=(e)=>{e.preventDefault&&e.preventDefault();LLM.err="the AI stopped (the phone may be low on memory)";const cbs=LLM.cb;LLM.cb={};llmFree();for(const f of Object.values(cbs))f({error:1});res(false)};
   LLM.w.postMessage({type:"load",model:M.id})});
  return LLM.loading}
-function llmGen(msgs,opts){return new Promise((res)=>{if(!LLM.ready||!LLM.w)return res(null);const id=++LLM.seq;const t=setTimeout(()=>{delete LLM.cb[id];res(null)},window.AIB_T||90000);LLM.cb[id]=(d)=>{clearTimeout(t);res(d.error?null:d.text)};LLM.w.postMessage({type:"gen",id,msgs,opts})})}
+function llmGen(msgs,opts){opts=opts||{};
+ if(LLM.wl){const m2=[];for(const x of msgs){const l=m2[m2.length-1];if(l&&l.role===x.role&&x.role!=="system")l.content+="\n"+x.content;else m2.push({role:x.role,content:x.content})}
+  return Promise.race([LLM.wl.chat.completions.create({messages:m2,max_tokens:opts.max_new_tokens||70,temperature:opts.do_sample?(opts.temperature??.6):0,top_p:opts.top_p??1,frequency_penalty:opts.repetition_penalty?.3:0}).then(r=>r.choices[0].message.content).catch(e=>{LLM.err=String(e&&e.message||e).slice(0,200);return null}),new Promise(r=>setTimeout(()=>r(null),window.AIB_T||90000))])}
+ return new Promise((res)=>{if(!LLM.ready||!LLM.w)return res(null);const id=++LLM.seq;const t=setTimeout(()=>{delete LLM.cb[id];res(null)},window.AIB_T||90000);LLM.cb[id]=(d)=>{clearTimeout(t);res(d.error?null:d.text)};LLM.w.postMessage({type:"gen",id,msgs,opts})})}
 function aibClean(t){t=String(t||"").replace(/<think>[\s\S]*?<\/think>/g,"").replace(/^\s*(EN|English|Translation)\s*:.*$/gmi,"").replace(/\((EN|Translation)\s*:[^)]*\)/gi,"").replace(/[*_#]/g,"").replace(/\s+/g," ").trim().replace(/^["“«]\s*|\s*["”»]$/g,"");
  const s=t.match(/[^.!?…]+[.!?…]+["»”)]?\s*|[^.!?…]+$/g)||[t];let out="";for(const x of s){if(out&&(out+x).length>220)break;out+=x}return out.trim()}
 /* remember the learner's name, town and likes even when the AI answers */
@@ -2347,10 +2358,10 @@ async function aiBuddyReply(text){const key=st.aiBuddy;if(!key||!AIB_MODELS[key]
  let en="";if(CL.en){const e=await llmGen([{role:"user",content:`Translate this casual text message from a teenage girl, written in ${lang}, into natural, casual English (slang like "massa", "guay", "mola", "trop bien" means "cool" / "awesome"). Only give the translation.\n\n`+r}],{max_new_tokens:80,do_sample:false});en=aibClean(e||"").replace(/^["“”']+|["“”']+$/g,"").replace(/(\w)["”](?=\s|$)/g,"$1").replace(/!"/g,"!").trim()}
  return [[r,en]]}
 const AIB_IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-(()=>{try{const k=localStorage.getItem("pcAIBusy");if(k){localStorage.removeItem("pcAIBusy");(st.aiBad??={})[k]=1;if(st.aiBuddy===k)st.aiBuddy=null;LLM.err=k==="smart"?"Smart was too big for this phone's memory and made the app close. Use Light.":"Light was too big for this phone's memory and made the app close. Sorry, this phone can't run the offline AI; the normal buddy still works.";save()}}catch(e){}})();
+(()=>{try{const k=localStorage.getItem("pcAIBusy");if(k){localStorage.removeItem("pcAIBusy");(st.aiBad??={})[k]=1;if(st.aiBuddy===k)st.aiBuddy=null;LLM.err=k==="wsmart"?"Smart was too big for this phone's memory and made the app close. Use Light.":"Light was too big for this phone's memory and made the app close. Sorry, this phone can't run the offline AI; the normal buddy still works.";save()}}catch(e){}})();
 function aibPanel(){const B=BUDDY[st.lang],on=st.aiBuddy&&AIB_MODELS[st.aiBuddy],nm=B.who[1];
- const opt=(k)=>{const M=AIB_MODELS[k],bad=(st.aiBad||{})[k],note=bad?"❌ Too big for this phone (it made the app close).":AIB_IOS?(k==="smart"?"Too big for most iPhones: the app may close. Only for the newest iPhones with lots of memory.":"⭐ Recommended for iPhone. Smaller and faster, but makes a few more mistakes."):M.note;return `<button class="btn ${st.aiBuddy===k?"go":""}" data-b="aib-${k}" ${bad?"disabled":""} style="text-align:left;display:block;width:100%;margin:6px 0;min-height:56px"><b>${M.name}</b> · ${M.size}${st.aiBuddy===k?" ✓":""}<div class="note" style="margin:2px 0 0">${note}</div></button>`};
- return `<div class="card" id="aibBox" style="margin:10px 0;padding:14px"><b>🧠 Make ${esc(nm)} a real AI</b><div class="note" style="margin:6px 0">She'll understand anything you write and answer like a real person, with no internet. Download it once over Wi-Fi; after that it lives on your phone. Small AIs still make a few mistakes. "How do you say…", word meanings and 💡 tips keep working like now.</div>${AIB_IOS?opt("light")+opt("smart"):opt("smart")+opt("light")}<div class="note" id="aibProg" style="margin:6px 0 0">${on?(LLM.ready?`✅ ${esc(nm)} is a real AI now (${LLM.device==="webgpu"?"using the graphics chip":"using the processor, slower"}).`:"Downloaded. She wakes up when you send a message."):""}${LLM.err?`<br>⚠️ ${esc(LLM.err)}`:""}</div>${on?`<button class="btn sm" data-b="aib-off" style="margin-top:8px">Turn the AI off</button>`:""}</div>`}
+ const opt=(k)=>{const M=AIB_MODELS[k],bad=(st.aiBad||{})[k],note=bad?"❌ Too big for this phone (it made the app close).":M.note;return `<button class="btn ${st.aiBuddy===k?"go":""}" data-b="aib-${k}" ${bad?"disabled":""} style="text-align:left;display:block;width:100%;margin:6px 0;min-height:56px"><b>${M.name}</b> · ${M.size}${st.aiBuddy===k?" ✓":""}<div class="note" style="margin:2px 0 0">${note}</div></button>`};
+ return `<div class="card" id="aibBox" style="margin:10px 0;padding:14px"><b>🧠 Make ${esc(nm)} a real AI</b><div class="note" style="margin:6px 0">She'll understand anything you write and answer like a real person, with no internet. Download it once over Wi-Fi; after that it lives on your phone. Small AIs still make a few mistakes. "How do you say…", word meanings and 💡 tips keep working like now.</div>${opt("wsmart")}${opt("wlight")}<div class="note" id="aibProg" style="margin:6px 0 0">${on?(LLM.ready?`✅ ${esc(nm)} is a real AI now (${LLM.device==="webgpu"?"using the graphics chip":"using the processor, slower"}).`:"Downloaded. She wakes up when you send a message."):""}${LLM.err?`<br>⚠️ ${esc(LLM.err)}`:""}</div>${on?`<button class="btn sm" data-b="aib-off" style="margin-top:8px">Turn the AI off</button>`:""}</div>`}
 /* the big model files download in 32 MB pieces: a hiccup only repeats one piece, and a stopped download resumes where it was */
 async function aibF16(){try{const a=navigator.gpu&&await navigator.gpu.requestAdapter();return !!(a&&a.features.has("shader-f16"))}catch(e){return false}}
 async function aibFetchBig(M,onp){const dt=(await aibF16())?"q4f16":"q4",base=`https://huggingface.co/${M.id}/resolve/main/`;
@@ -2378,13 +2389,13 @@ async function aibFetchBig(M,onp){const dt=(await aibF16())?"q4f16":"q4",base=`h
 async function aibGet(k,first){const M=AIB_MODELS[k],nm=BUDDY[st.lang].who[1],pr=()=>$("aibProg");
  try{const est=await navigator.storage?.estimate?.();if(est&&est.quota&&est.quota-est.usage<M.bytes*1.1){pr()&&(pr().textContent=`⚠️ Not enough free space on this phone for ${M.size}. Free some space or pick the smaller one.`);return}}catch(e){}
  pr()&&(pr().textContent="Starting the download…");let lock=null;try{lock=await navigator.wakeLock?.request("screen")}catch(e){}
- try{await aibFetchBig(M,(a,b)=>{const p=pr();if(p)p.textContent=`⬇️ Downloading ${M.name}: ${Math.round(a/b*100)}% (${Math.round(a/1e6)} of ${Math.round(b/1e6)} MB). Keep the app open; the screen stays on.`})}
+ if(M.engine!=="webllm")try{await aibFetchBig(M,(a,b)=>{const p=pr();if(p)p.textContent=`⬇️ Downloading ${M.name}: ${Math.round(a/b*100)}% (${Math.round(a/1e6)} of ${Math.round(b/1e6)} MB). Keep the app open; the screen stays on.`})}
  catch(e){try{lock&&lock.release()}catch(_){}const p=pr();if(p)p.textContent=`⚠️ ${e.message||e}.`;return}
  pr()&&(pr().textContent=`✅ Downloaded. Waking ${M.name} up for the first time… (up to a minute)`);
- const ok=await llmLoad(k,(a,b)=>{const p=pr();if(p)p.textContent=`⚙️ Getting ${M.name} ready: ${Math.round(a/b*100)}%…`});
+ const ok=await llmLoad(k,(a,b,t)=>{const p=pr();if(p)p.textContent=/^Loading/i.test(t||"")?`⚙️ Waking ${M.name} up: ${Math.round(a/b*100)}%…`:`⬇️ Downloading ${M.name}: ${Math.round(a/b*100)}%. Keep the app open; the screen stays on. If it stops, tap again to continue.`});
  try{lock&&lock.release()}catch(_){}
  if(ok){st.aiBuddy=k;save();const p=pr();if(p)p.textContent=`✅ Done! ${nm} is a real AI now, and works offline. Say something to her!`;try{chime("done")}catch(e){}}
- else if(k==="smart"){const why=LLM.err||"unknown problem";const p=pr();if(p)p.textContent=`Smart couldn't load on this phone (${why}). Trying Light instead…`;LLM.err="";await new Promise(r=>setTimeout(r,1500));return aibGet("light",why)}
+ else if(k==="wsmart"){const why=LLM.err||"unknown problem";const p=pr();if(p)p.textContent=`Smart couldn't load on this phone (${why}). Trying Light instead…`;LLM.err="";await new Promise(r=>setTimeout(r,1500));return aibGet("wlight",why)}
  else{const p=pr();if(p)p.textContent=`⚠️ It didn't work. ${first?"Smart: "+first+" · ":""}${M.name}: ${LLM.err||"unknown problem"}. Send a screenshot of this message so it can be fixed.`}}
 
 function bMem(){const B=(st.buddy??={});return (B[st.lang]??={name:"",place:"",likes:[],asked:[],last:""})}
@@ -2491,7 +2502,7 @@ $("doRestore").onclick=()=>{try{const o=dec($("restoreIn").value);if(!o||typeof 
 </script>
 <script>
 /* updates: whenever the app opens or comes back to the screen, check for a newer version and refresh to it */
-const APP_VER="20261202210113";
+const APP_VER="20261202214100";
 async function checkUpdate(){try{if(navigator.onLine===false)return;const r=await fetch("version.txt",{cache:"no-store"});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==APP_VER&&sessionStorage.getItem("pcUpd")!==v){sessionStorage.setItem("pcUpd",v);try{const reg=await navigator.serviceWorker.getRegistration();if(reg)await reg.update()}catch(e){}location.reload()}}catch(e){}}
 addEventListener("load",checkUpdate);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkUpdate()});
 /* offline: a service worker keeps every file of the app on the phone */
