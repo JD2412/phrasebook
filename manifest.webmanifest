@@ -1,0 +1,24 @@
+{
+ "name": "Phrasebook Coach",
+ "short_name": "Phrasebook",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#141214",
+ "theme_color": "#6e1a2a",
+ "description": "Learn Spanish, Portuguese and French: lessons, animated stories, songs. Works offline.",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
+}
