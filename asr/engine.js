@@ -112,7 +112,7 @@ async function loadMT() {
   await openDB();
   await ensureWasm();
   emit({ type: "stage", s: "load" });
-  mt = await pipeline("translation", MT, { dtype: { encoder_model: "q8", decoder_model_merged: "q8" }, device: "wasm", session_options: { enableCpuMemArena: false, enableMemPattern: false } });
+  mt = await pipeline("translation", MT, { dtype: { encoder_model: "q8", decoder_model_merged: "q8" }, device: "wasm", session_options: { enableCpuMemArena: false, enableMemPattern: false, graphOptimizationLevel: "disabled" } });
   await idbPut("mt:ready", 1);
   return mt;
 }
