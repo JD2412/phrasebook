@@ -2324,7 +2324,7 @@ function llmLoad(key,onp){const M=AIB_MODELS[key];
  if(M&&M.engine==="webllm"){if(LLM.ready&&LLM.model===M.id)return Promise.resolve(true);if(LLM.loading)return LLM.loading;llmFree();aiFree();LLM.err="";
   LLM.loading=(async()=>{try{if(!navigator.gpu)throw new Error("this phone's browser has no WebGPU");const W=await import("./llm/web-llm.js");const id=(await aibF16())?M.id:M.id32;
     LLM.ww=new Worker("llm/wl-worker.js",{type:"module"});
-    LLM.wl=await W.CreateWebWorkerMLCEngine(LLM.ww,id,{initProgressCallback:(p)=>{const t=String(p.text||"");if(/^Loading/i.test(t)){try{localStorage.setItem("pcAIBusy",key)}catch(e){}}onp&&onp(p.progress||0,1,t)}},{context_window_size:1024});
+    LLM.wl=await W.CreateWebWorkerMLCEngine(LLM.ww,id,{initProgressCallback:(p)=>{const t=String(p.text||"");if(/^Loading/i.test(t)){try{localStorage.setItem("pcAIBusy",key)}catch(e){}}onp&&onp(p.progress||0,1,t)}},{context_window_size:640});
     try{localStorage.removeItem("pcAIBusy")}catch(e){}LLM.ready=true;LLM.model=M.id;LLM.device="webgpu";return true}
    catch(e){try{localStorage.removeItem("pcAIBusy")}catch(_){}LLM.err=String(e&&e.message||e).slice(0,200);llmFree();return false}finally{LLM.loading=null}})();
   return LLM.loading}
@@ -2336,8 +2336,8 @@ function llmLoad(key,onp){const M=AIB_MODELS[key];
   LLM.w.postMessage({type:"load",model:M.id})});
  return LLM.loading}
 function llmGen(msgs,opts){opts=opts||{};
- if(LLM.wl){const m2=[];for(const x of msgs){const l=m2[m2.length-1];if(l&&l.role===x.role&&x.role!=="system")l.content+="\n"+x.content;else m2.push({role:x.role,content:x.content})}
-  return Promise.race([LLM.wl.chat.completions.create({messages:m2,max_tokens:opts.max_new_tokens||70,temperature:opts.do_sample?(opts.temperature??.6):0,top_p:opts.top_p??1,frequency_penalty:opts.repetition_penalty?.3:0}).then(r=>r.choices[0].message.content).catch(e=>{LLM.err=String(e&&e.message||e).slice(0,200);return null}),new Promise(r=>setTimeout(()=>r(null),window.AIB_T||90000))])}
+ if(LLM.wl){const busy=()=>{try{localStorage.setItem("pcAIBusy",st.aiBuddy||"wsmart")}catch(e){}},done=()=>{try{localStorage.removeItem("pcAIBusy")}catch(e){}};busy();const m2=[];for(const x of msgs){const l=m2[m2.length-1];if(l&&l.role===x.role&&x.role!=="system")l.content+="\n"+x.content;else m2.push({role:x.role,content:x.content})}
+  return Promise.race([LLM.wl.chat.completions.create({messages:m2,max_tokens:opts.max_new_tokens||70,temperature:opts.do_sample?(opts.temperature??.6):0,top_p:opts.top_p??1,frequency_penalty:opts.repetition_penalty?.3:0}).then(r=>{done();return r.choices[0].message.content}).catch(e=>{done();LLM.err=String(e&&e.message||e).slice(0,200);if(/device was lost|insufficient memory|out of memory/i.test(LLM.err)){(st.aiBad??={})[st.aiBuddy]=1;st.aiBuddy=null;save();llmFree()}return null}),new Promise(r=>setTimeout(()=>r(null),window.AIB_T||90000))])}
  return new Promise((res)=>{if(!LLM.ready||!LLM.w)return res(null);const id=++LLM.seq;const t=setTimeout(()=>{delete LLM.cb[id];res(null)},window.AIB_T||90000);LLM.cb[id]=(d)=>{clearTimeout(t);res(d.error?null:d.text)};LLM.w.postMessage({type:"gen",id,msgs,opts})})}
 function aibClean(t){t=String(t||"").replace(/<think>[\s\S]*?<\/think>/g,"").replace(/^\s*(EN|English|Translation)\s*:.*$/gmi,"").replace(/\((EN|Translation)\s*:[^)]*\)/gi,"").replace(/[*_#]/g,"").replace(/\s+/g," ").trim().replace(/^["“«]\s*|\s*["”»]$/g,"");
  const s=t.match(/[^.!?…]+[.!?…]+["»”)]?\s*|[^.!?…]+$/g)||[t];let out="";for(const x of s){if(out&&(out+x).length>220)break;out+=x}return out.trim()}
@@ -2351,7 +2351,7 @@ async function aiBuddyReply(text){const key=st.aiBuddy;if(!key||!AIB_MODELS[key]
  const kid=[m.name&&`${KW[0]} ${m.name}.`,m.place&&`${KW[1]} ${m.place}.`,m.likes.length&&`${KW[2]} ${m.likes.slice(-4).join(", ")}.`].filter(Boolean).join(" ");
  const lvlW={pt:{Beginner:"iniciante",Intermediate:"intermediário",Advanced:"avançado"},es:{Beginner:"principiante",Intermediate:"intermedio",Advanced:"avanzado"},fr:{Beginner:"débutant",Intermediate:"intermédiaire",Advanced:"avancé"}}[st.lang]||{};
  const sys=(AIB_SYS[st.lang]||AIB_SYS.es)(nm,["from","age","like","food"].map(k=>me[k]&&me[k][0]).filter(Boolean).join(" "),lvlW[st.lvl]||lvlW.Beginner,kid);
- const hist=bLog().slice(-9).map(x=>({role:x.me?"user":"assistant",content:String(x.t)}));while(hist.length>1&&hist[0].role==="assistant")hist.shift();
+ const hist=bLog().slice(LLM.wl?-5:-9).map(x=>({role:x.me?"user":"assistant",content:String(x.t)}));while(hist.length>1&&hist[0].role==="assistant")hist.shift();
  if(!hist.length||hist[hist.length-1].content!==text)hist.push({role:"user",content:text});
  let r=null;for(let tries=0;tries<2&&!r;tries++){const raw=await llmGen([{role:"system",content:sys},...hist],{max_new_tokens:70,do_sample:true,temperature:.5,top_p:.9,repetition_penalty:1.05});if(raw==null)return null;const c=aibFix(aibBR(aibClean(raw).replace(new RegExp("^"+nm+"\\s*:\\s*"),"")),text);if(c&&c.length>1&&!AIB_BAD.test(norm(c))&&norm(c)!==norm(text))r=c}
  if(!r)return null;
@@ -2502,7 +2502,7 @@ $("doRestore").onclick=()=>{try{const o=dec($("restoreIn").value);if(!o||typeof 
 </script>
 <script>
 /* updates: whenever the app opens or comes back to the screen, check for a newer version and refresh to it */
-const APP_VER="20261202214100";
+const APP_VER="20261202214900";
 async function checkUpdate(){try{if(navigator.onLine===false)return;const r=await fetch("version.txt",{cache:"no-store"});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==APP_VER&&sessionStorage.getItem("pcUpd")!==v){sessionStorage.setItem("pcUpd",v);try{const reg=await navigator.serviceWorker.getRegistration();if(reg)await reg.update()}catch(e){}location.reload()}}catch(e){}}
 addEventListener("load",checkUpdate);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkUpdate()});
 /* offline: a service worker keeps every file of the app on the phone */
