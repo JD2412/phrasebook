@@ -26,13 +26,13 @@ function idbPut(k, v) { return new Promise((ok) => { if (!idb) return ok(); try 
 let got = 0;
 const TOTAL = 54458976 + 2480466 + 282683 + 21596019;
 function unb64(t) { if (Uint8Array.fromBase64) return Uint8Array.fromBase64(t.trim()); const b = atob(t.trim()), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
-async function fetchParts(urls) {
+async function fetchParts(urls, total = TOTAL) {
   const parts = [];
   for (const u of urls) {
     const r = await fetch(u);
     if (!r.ok) throw new Error("download failed: " + r.status);
     const rd = r.body.getReader(); const chunks = [];
-    for (;;) { const { done, value } = await rd.read(); if (done) break; chunks.push(value); got += value.length; emit({ type: "dl", p: Math.min(1, got / TOTAL) }); }
+    for (;;) { const { done, value } = await rd.read(); if (done) break; chunks.push(value); got += value.length; emit({ type: "dl", p: Math.min(1, got / total) }); }
     const blob = new Blob(chunks);
     parts.push(u.endsWith(".txt") ? new Blob([unb64(await blob.text())]) : blob);
   }
@@ -48,6 +48,16 @@ env.useCustomCache = true;
 env.customCache = {
   async match(key) {
     key = String(key);
+    /* other models (the offline translator) are plain files: download once, keep in IndexedDB */
+    if (!key.includes(MODEL)) {
+      const i = key.indexOf("/models/");
+      if (i < 0) return undefined;
+      const rel = key.slice(i + 8), saved = await idbGet("mt:" + rel);
+      if (saved) return new Response(saved);
+      const blob = await fetchParts([key], MT_TOTAL);
+      await idbPut("mt:" + rel, blob);
+      return new Response(blob);
+    }
     const name = Object.keys(FILES).find((f) => key.endsWith(f)) || ["config.json", "generation_config.json", "preprocessor_config.json", "tokenizer.json", "tokenizer_config.json"].find((f) => key.endsWith("/" + f));
     if (!name) return undefined;
     const saved = await idbGet(name);
@@ -62,14 +72,18 @@ env.backends.onnx.wasm.wasmPaths = { wasm: BASE + "ort.wasm", mjs: BASE + "ort.j
 env.backends.onnx.wasm.numThreads = 1;
 env.backends.onnx.wasm.proxy = false;
 
+async function ensureWasm() {
+  if (env.backends.onnx.wasm.wasmBinary) return;
+  let wb = await idbGet("ort.wasm");
+  if (!wb) { wb = await fetchParts([BASE + "ort.wasm"]); await idbPut("ort.wasm", wb); }
+  env.backends.onnx.wasm.wasmBinary = await wb.arrayBuffer();
+}
 let asr = null;
 async function load() {
   if (asr) return asr;
   try { indexedDB.deleteDatabase("pcModel"); } catch (e) {} // free the older, bigger model if a phone saved it
   await openDB();
-  let wb = await idbGet("ort.wasm");
-  if (!wb) { wb = await fetchParts([BASE + "ort.wasm"]); await idbPut("ort.wasm", wb); }
-  env.backends.onnx.wasm.wasmBinary = await wb.arrayBuffer();
+  await ensureWasm();
   emit({ type: "stage", s: "load" });
   asr = await pipeline("automatic-speech-recognition", MODEL, { dtype: { encoder_model: "q8", decoder_model_merged: "q8" }, device: "wasm", session_options: { enableCpuMemArena: false, enableMemPattern: false } });
   return asr;
@@ -87,4 +101,31 @@ export async function run(audio, language, cb) {
   emit({ type: "stage", s: "listen" });
   const out = await p(audio, { language, task: "transcribe", chunk_length_s: 30, stride_length_s: 5, return_timestamps: true });
   return { text: out.text, chunks: (out.chunks || []).map((c) => ({ t: c.timestamp, x: c.text })) };
+}
+
+/* ---------- offline translation: Portuguese / Spanish / French → English (Helsinki-NLP opus-mt-ROMANCE-en) ---------- */
+const MT = "Xenova/opus-mt-ROMANCE-en";
+const MT_TOTAL = 6120151 + 1361 + 293 + 503 + 60212803 + 52899741;
+let mt = null;
+async function loadMT() {
+  if (mt) return mt;
+  await openDB();
+  await ensureWasm();
+  emit({ type: "stage", s: "load" });
+  mt = await pipeline("translation", MT, { dtype: { encoder_model: "q8", decoder_model_merged: "q8" }, device: "wasm", session_options: { enableCpuMemArena: false, enableMemPattern: false } });
+  await idbPut("mt:ready", 1);
+  return mt;
+}
+export async function prepareMT(cb) { emit = cb || (() => {}); got = 0; await loadMT(); return true; }
+export async function translate(texts, cb) {
+  emit = cb || (() => {});
+  const p = await loadMT(), out = [];
+  for (const t of texts) {
+    const x = String(t || "").trim();
+    if (!x) { out.push(""); continue; }
+    const r = await p(x, { max_new_tokens: 80 });
+    out.push(((r && r[0] && r[0].translation_text) || "").trim());
+    emit({ type: "mtp", i: out.length, n: texts.length });
+  }
+  return out;
 }
