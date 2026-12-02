@@ -1274,9 +1274,16 @@ async function playClip(i,from=0){const run=++CL.run;try{speechSynthesis.cancel(
  const qz=el.querySelector(".quiz");if(qz)qz.hidden=true;if(c.k==="story")storyTo(el,c,from);
  for(let j=from;j<c.l.length;j++){if(run!==CL.run)return;const ln=el.querySelector(`.ln2[data-j="${j}"]`);el.querySelectorAll(".pbars .pb").forEach((s2,k)=>{s2.classList.toggle("done",k<j);s2.classList.toggle("now",k===j)});const fxp=storyLine(el,c,j,run);el.querySelectorAll(".ln2").forEach(x=>x.classList.toggle("now",x===ln));ln.scrollIntoView({block:"nearest"});await Promise.all([speakLine(c.l[j][0],ln,run),fxp])}
  if(run===CL.run){CL.pitch=1;el.querySelectorAll(".stage .ch").forEach(ch=>ch.classList.remove("talk","dim"));el.classList.remove("playing");beat(false);el.querySelectorAll(".w").forEach(w=>w.classList.remove("hit"));el.querySelectorAll(".pbars .pb").forEach(s2=>{s2.classList.add("done");s2.classList.remove("now")});setTimeout(()=>{if(run===CL.run)showQuiz(i)},700)}}
-function speakLine(text,ln,run){return new Promise(res=>{const ws=[...ln.querySelectorAll(".w")],rate=.92*(CL.speed||1);let done=false,timer=null;const fin=()=>{if(done)return;done=true;clearInterval(timer);ws.forEach(w=>w.classList.remove("hit"));setTimeout(res,350)};
+/* 0.5×: say the line one word at a time, slowly, lighting each word (works even where the phone ignores very slow rates) */
+async function speakSlow(text,ln,run){const ws=[...ln.querySelectorAll(".w")],lang=LANGS[st.lang][1];
+ for(const w of ws){if(run!==CL.run)return;ws.forEach(x=>x.classList.toggle("hit",x===w));const word=w.textContent.replace(/[^\p{L}\p{N}'’-]/gu,"");if(!word)continue;
+  await new Promise(res=>{let done=false;const fin=()=>{if(!done){done=true;res()}};setTimeout(fin,900+word.length*180);
+   try{if(tts){tts.speak(word,{language:lang,rate:.6}).then(fin,fin);return}const u=new SpeechSynthesisUtterance(word);u.lang=lang;u.rate=.6;u.pitch=CL.pitch||1;u.onend=fin;u.onerror=fin;speechSynthesis.speak(u)}catch(e){fin()}});
+  await new Promise(r=>setTimeout(r,260))}
+ ws.forEach(x=>x.classList.remove("hit"));await new Promise(r=>setTimeout(r,900))}
+function speakLine(text,ln,run){if((CL.speed||1)<=.5)return speakSlow(text,ln,run);return new Promise(res=>{const ws=[...ln.querySelectorAll(".w")],rate=.88*(CL.speed||1);let done=false,timer=null;const fin=()=>{if(done)return;done=true;clearInterval(timer);ws.forEach(w=>w.classList.remove("hit"));setTimeout(res,(CL.speed||1)<1?350/(CL.speed||1)+250:350)};
  /* fallback highlight timing: share the line's length out by word length */
- const est=Math.max(900,text.length*(62/(CL.speed||1))),tot=ws.reduce((a,w)=>a+w.textContent.length+1,0);let k=0,t0=Date.now();const lit=(n)=>ws.forEach((w,q)=>w.classList.toggle("hit",q===n));
+ const est=Math.max(900,text.length*(66/(CL.speed||1))),tot=ws.reduce((a,w)=>a+w.textContent.length+1,0);let k=0,t0=Date.now();const lit=(n)=>ws.forEach((w,q)=>w.classList.toggle("hit",q===n));
  timer=setInterval(()=>{if(run!==CL.run){clearInterval(timer);return}const el2=Date.now()-t0;let acc=0,n=0;for(;n<ws.length;n++){acc+=(ws[n].textContent.length+1)/tot*est;if(acc>el2)break}if(n!==k){k=n;lit(n)}if(el2>est+2500)fin()},60);lit(0);
  try{const u=new SpeechSynthesisUtterance(text.replace(/\(.*?\)/g,""));u.lang=LANGS[st.lang][1];u.rate=rate;u.pitch=CL.pitch||1;
   let bounded=false;u.onboundary=(e)=>{if(e.name&&e.name!=="word")return;if(!bounded){bounded=true;clearInterval(timer)}let pos=0;for(let q=0;q<ws.length;q++){const at=text.indexOf(ws[q].textContent,pos);if(at>=e.charIndex-1){lit(q);break}pos=at+ws[q].textContent.length}};
