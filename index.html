@@ -329,7 +329,8 @@ nav.tabs button{display:grid;place-items:center;gap:2px}nav.tabs svg{width:22px;
 .clip.pv.tr .ln2{display:block;font-size:21px;opacity:.55;margin-bottom:14px;animation:none}
 .clip.pv.tr .ln2.now{opacity:1}
 .clip.pv .meta{position:absolute;left:14px;right:78px;bottom:44px;z-index:2}
-.clip.pv .meta h3{font:800 18px Lexend,sans-serif;margin:0;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.clip.pv .meta h3{font:800 18px Lexend,sans-serif;margin:0;text-shadow:0 1px 8px rgba(0,0,0,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clip.pv .meta .by{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .clip.pv .meta .by{margin:2px 0 0;font-size:13px;opacity:.8}
 .clip.pv .tip{font-size:13px;opacity:.7;margin-bottom:8px}
 .clip.pv.played .tip{display:none}
@@ -1328,6 +1329,11 @@ function asrIsReady(){return new Promise(ok=>{try{const r=indexedDB.open("pcMode
 async function prepLyrics(btn){if(ASR.busy)return;ASR.busy=true;const nt=$("prepNote");btn.disabled=true;nt.textContent="Starting the download…";
  try{await asrPrep((d)=>{if(d.type==="dl")nt.textContent="Downloading the lyrics AI: "+Math.round(d.p*100)+"% (about 80 MB, use Wi-Fi)";else if(d.type==="stage")nt.textContent="Setting it up…"});nt.textContent="✓ Auto lyrics now works offline on this device.";btn.hidden=true;try{localStorage.setItem("pcAsrReady","1")}catch(e){}}
  catch(e){nt.textContent=navigator.onLine===false?"You're offline: connect to Wi-Fi once to download it.":"Couldn't set it up here. Details: "+String(e.message||e).slice(0,200);btn.disabled=false}ASR.busy=false}
+/* the AI marks music with no singing as [Música], (music), ♪…: drop those so only sung words show */
+function cleanLyr(t){return String(t||"").replace(/[\[(（][^\])）]*[\])）]/g," ").replace(/[♪♫]/g," ").replace(/\s+/g," ").trim()}
+function cleanSong(x){if(!x.lyrics)return false;const L0=x.lyrics.split("\n"),T0=x.times&&x.times.length===L0.length?x.times:null,E0=x.en&&x.en.length===L0.length?x.en:null,L1=[],T1=[],E1=[];
+ L0.forEach((l,k)=>{const c=cleanLyr(l);if(!c||(L1.length&&L1[L1.length-1]===c))return;L1.push(c);if(T0)T1.push(T0[k]);if(E0)E1.push(E0[k])});
+ const nl=L1.join("\n");if(nl===x.lyrics)return false;x.lyrics=nl;x.times=T0?T1:null;x.en=E0?E1:null;return true}
 async function songPCM(blob){const ab=await blob.arrayBuffer();const C0=window.OfflineAudioContext||window.webkitOfflineAudioContext;const ctx=new C0(1,1,16000);const buf=await new Promise((ok,no)=>{const r=ctx.decodeAudioData(ab,ok,no);if(r&&r.then)r.then(ok,no)});
  if(buf.sampleRate===16000&&buf.numberOfChannels===1)return buf.getChannelData(0);
  const n=Math.ceil(buf.duration*16000),off=new C0(1,n,16000),src=off.createBufferSource();src.buffer=buf;src.connect(off.destination);src.start();const r=await off.startRendering();return r.getChannelData(0)}
@@ -1340,9 +1346,9 @@ async function autoLyrics(x,card){if(ASR.busy)return;ASR.busy=true;const st0=car
   const lang={es:"spanish",pt:"portuguese",fr:"french"}[x.lang]||"english";const res=await runASR(pcm,lang,(d)=>{if(d.type==="dl"){bar.style.width=Math.round(d.p*100)+"%";say2("First time only: downloading the lyrics AI ("+Math.round(d.p*100)+"%). After this it works offline.")}
    else if(d.type==="stage"&&d.s==="load")say2("Starting the lyrics AI…");else if(d.type==="stage"&&d.s==="listen"){bar.style.width="100%";say2("Listening to your song and writing the words… (about as long as the song, sometimes faster)")}
    });
-  const ch=(res.chunks||[]).filter(c=>c.x&&c.x.trim());if(!ch.length){say2("I couldn't hear any words. Songs with very loud music are harder: try another one.");throw 0}
+  const ch=(res.chunks||[]).map(c=>({...c,x:cleanLyr(c.x)})).filter((c,k,A)=>c.x&&!(k&&A[k-1].x===c.x));if(!ch.length){say2("I couldn't hear any words. Songs with very loud music are harder: try another one.");throw 0}
   x.lyrics=ch.map(c=>c.x.trim()).join("\n");x.times=ch.map(c=>+(c.t&&c.t[0]||0).toFixed(1));x.en=null;x.auto=1;await msSave(x);addXP(3);await renderMySongs();
-  const c2=document.querySelector(`.mysong[data-id="${x.id}"]`);if(c2){const s2=c2.querySelector(".aistat");if(s2)s2.textContent="✓ Lyrics written! Press play: they light up line by line. Fix misheard words under ⋯ More."}}
+  const c2=document.querySelector(`.mysong[data-id="${x.id}"]`);if(c2){const s2=c2.querySelector(".aistat");if(s2){s2.textContent="✓ Lyrics written! Press play: they light up line by line. Fix misheard words under ⋯ More.";setTimeout(()=>{s2.textContent=""},7000)}}}
  catch(e){if(e&&navigator.onLine===false)say2("You're offline and the lyrics AI hasn't loaded yet. Connect to the internet once and tap ✨ again.");else if(e)say2("The lyrics AI couldn't run here. Details: "+String(e.message||e).slice(0,300))}
  ASR.busy=false;btn.disabled=false}
 async function translateLines(x,card){const st0=card.querySelector(".aistat");if(!sample){st0.textContent="Translating needs Claude: open the app on claude.ai while online. Tap any word for its meaning meanwhile.";return}
@@ -1358,14 +1364,14 @@ let _sr=0;function renderMySongs(){return renderSongs()}
 function renderSongs(){clearTimeout(_sr);return new Promise(r=>{_sr=setTimeout(async()=>{await drawSongs();r()},0)})}
 async function drawSongs(){const f=$("songFeed");if(!f)return;let all=[],ok=true;try{all=await msAll()}catch(e){ok=false}
  const keep=f.querySelector(".clip.on-screen")?.dataset.key;
- MS.list=all.filter(x=>x.lang===st.lang).sort((a,b)=>b.at-a.at);const real=SONGS[st.lang]||[],got=(st.songs??={}),on=navigator.onLine!==false;
+ MS.list=all.filter(x=>x.lang===st.lang).sort((a,b)=>b.at-a.at);for(const x of MS.list)if(cleanSong(x))await msSave(x);const real=SONGS[st.lang]||[],got=(st.songs??={}),on=navigator.onLine!==false;
  let h=`<section class="clip pv intro" data-key="intro" style="--c1:#7b5cff;--c2:#ff5e7e"><div><h2>🎵 Songs</h2><p>Swipe through ${L()} songs. Lyrics light up one line at a time: tap any word to see what it means.</p>${ok?`<label class="btn" for="songFile">➕ Add your own song</label><input type="file" id="songFile" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg">`:`<p>This browser can't store songs. Try Safari or Chrome.</p>`}<div style="margin-top:14px"><button class="btn sm" id="prepBtn" data-a="prep" style="background:rgba(255,255,255,.15);color:#fff" hidden>⬇️ Get auto lyrics for offline</button><p class="note" id="prepNote" style="margin-top:6px"></p></div><p class="note" id="msNote">${MS.list.length?`You have ${MS.list.length} song${MS.list.length>1?"s":""} here. `:""}${on?"Your songs play offline. Real songs open in YouTube or Spotify.":"📴 Offline: your songs and all the words still work."}</p></div><div class="hintup">↑ swipe</div></section>`;
  MS.list.forEach((x,n)=>{if(!MS.urls[x.id])MS.urls[x.id]=URL.createObjectURL(x.blob);const P=SPAL[n%SPAL.length],lines=(x.lyrics||"").split("\n").filter(l=>l.trim()),tm=x.times&&x.times.length===lines.length?x.times:null,en=x.en&&x.en.length===lines.length?x.en:null;
   h+=`<section class="clip pv ms mysong ${tm?"":lines.length?"tr":""} ${CL.en?"":"noen"}" data-key="ms:${esc(x.id)}" data-id="${esc(x.id)}" style="--c1:${P[0]};--c2:${P[1]}"><audio preload="metadata" src="${MS.urls[x.id]}"></audio>
    <div class="pbars"><span class="pb"><em style="width:0;transition:none"></em></span></div>
    <div class="tops"><span class="kind">🎧 My song</span><span class="cnt">${fmtT(0)}</span></div>
    <div class="scene"><div class="disc"><div class="lab">🎧</div><button class="big" data-a="play" aria-label="Play">▶</button></div></div>
-   <div class="cap">${lines.length?`<div class="tip">👆 Tap any word to see what it means</div><div class="lyr">${lines.map((l,j)=>`<div class="ln2${j===0?" now":""}" data-j="${j}"${tm?` data-t="${tm[j]}"`:""}>${wordsOf(l.trim()).map(w=>/\s/.test(w)?w:`<span class="w" data-w="${esc(w)}">${esc(w)}</span>`).join("")}${en?`<span class="en">${esc(en[j])}</span>`:""}</div>`).join("")}</div>`:`<div class="nolyr"><p class="about">No lyrics yet. An AI on your phone can listen and write them for you.</p><button class="btn" data-a="auto">✨ Auto lyrics</button></div>`}<div class="aistat"></div><div class="prog" hidden><i></i></div></div>
+   <div class="cap">${lines.length?`<div class="tip">👆 Tap any word to see what it means</div><div class="waitnote ln2 now" style="opacity:.7"${tm&&tm[0]>1?"":" hidden"}>🎵 …</div><div class="lyr">${lines.map((l,j)=>`<div class="ln2${j===0&&!(tm&&tm[0]>1)?" now":""}" data-j="${j}"${tm?` data-t="${tm[j]}"`:""}>${wordsOf(l.trim()).map(w=>/\s/.test(w)?w:`<span class="w" data-w="${esc(w)}">${esc(w)}</span>`).join("")}${en?`<span class="en">${esc(en[j])}</span>`:""}</div>`).join("")}</div>`:`<div class="nolyr"><p class="about">No lyrics yet. An AI on your phone can listen and write them for you.</p><button class="btn" data-a="auto">✨ Auto lyrics</button></div>`}<div class="aistat"></div><div class="prog" hidden><i></i></div></div>
    <div class="meta"><h3>${esc(x.name)}</h3><div class="by">Your song${x.auto?" · lyrics by AI":""}</div></div>
    <div class="side"><button data-a="play" aria-label="Play or pause">⏯</button><small>Play</small><button data-a="back" aria-label="Back 5 seconds">⏪</button><small>5 s</small><button data-a="speed" aria-label="Speed">🐢</button><small>${x.rate&&x.rate<1?x.rate+"×":"Speed"}</small><button data-a="loop" aria-label="Loop this line">🔁</button><small>Loop line</small><button data-a="en" aria-pressed="${!CL.en}" aria-label="English">EN</button><small>${CL.en?"Hide EN":"Show EN"}</small><button data-a="more" aria-label="More">⋯</button><small>More</small></div>
    <div class="hintup">↑ swipe</div></section>`});
@@ -1386,7 +1392,7 @@ async function drawSongs(){const f=$("songFeed");if(!f)return;let all=[],ok=true
  f.querySelectorAll(".mysong").forEach(c=>{const x=MS.list.find(y=>y.id===c.dataset.id),au=c.querySelector("audio");au.playbackRate=x.rate||1;try{au.preservesPitch=true;au.webkitPreservesPitch=true}catch(e){}
   au.onplay=()=>c.classList.add("playing");au.onpause=()=>c.classList.remove("playing");au.onended=()=>c.classList.remove("playing");
   au.ontimeupdate=()=>{const t=au.currentTime;c.querySelector(".pb em").style.width=(au.duration?100*t/au.duration:0)+"%";c.querySelector(".cnt").textContent=fmtT(t)+(au.duration?" / "+fmtT(au.duration):"");
-   const L3=[...c.querySelectorAll(".ln2[data-t]")];if(!L3.length)return;let k=0;L3.forEach((l,i)=>{if(t+.15>=+l.dataset.t)k=i});
+   const L3=[...c.querySelectorAll(".ln2[data-t]")];if(!L3.length)return;let k=-1;L3.forEach((l,i)=>{if(t+.15>=+l.dataset.t)k=i});const wn=c.querySelector(".waitnote");if(wn)wn.hidden=k>=0;
    if(SG.loop&&SG.loop.id===x.id){const nx=L3[SG.loop.k+1];if(nx&&t>=+nx.dataset.t-.05||t<+L3[SG.loop.k].dataset.t-.5){au.currentTime=+L3[SG.loop.k].dataset.t;return}}
    L3.forEach((l,i)=>l.classList.toggle("now",i===k))}});
  SG.obs&&SG.obs.disconnect();SG.obs=new IntersectionObserver(es=>{for(const e of es){e.target.classList.toggle("on-screen",e.isIntersecting&&e.intersectionRatio>.6);if(!e.isIntersecting){const a=e.target.querySelector("audio");if(a&&!a.paused)a.pause();closeSheet()}}},{root:f,threshold:[0,.6]});f.querySelectorAll(".clip").forEach(x=>SG.obs.observe(x));
