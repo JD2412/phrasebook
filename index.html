@@ -472,6 +472,24 @@ nav.tabs button{display:grid;place-items:center;gap:2px}nav.tabs svg{width:22px;
 .clip.pv.intro .note{color:#fff;opacity:.7;font-size:13px;margin-top:14px}
 .wsheet input.nm,.wsheet textarea{width:100%;font:16px Lexend,sans-serif;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--page);color:var(--ink);margin-bottom:10px}
 .wsheet textarea{min-height:140px}
+
+.wsheet .in{max-height:78vh;overflow-y:auto}
+.wsheet .dict{border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
+.wsheet .dhd{font:800 14px Lexend,sans-serif;margin-bottom:2px}
+.wsheet .dpos{font:700 12px Lexend,sans-serif;color:var(--soft);text-transform:uppercase;letter-spacing:.04em;margin-top:6px}
+.wsheet .dsen{margin:2px 0 0;padding-inline-start:20px;font-size:15px;line-height:1.4}
+.wsheet .dtag{display:inline-block;font-size:11px;font-weight:700;background:var(--hi);border-radius:99px;padding:0 7px;margin-inline-start:4px}
+.wsheet .dlem{font-size:14px;margin-top:8px}
+.wsheet .dsrc{font-size:11px;color:var(--soft);margin-top:8px}
+
+.dictout .dict{border-top:0;margin-top:8px;padding-top:0}
+.dictout .dhd{display:none}
+.dictout .dpos{font:700 12px Lexend,sans-serif;color:var(--soft);text-transform:uppercase;letter-spacing:.04em;margin-top:8px}
+.dictout .dsen{margin:2px 0 0;padding-inline-start:20px;line-height:1.45}
+.dictout .dtag{display:inline-block;font-size:11px;font-weight:700;background:var(--hi);border-radius:99px;padding:0 7px;margin-inline-start:4px}
+.dictout .dsrc{font-size:11px;color:var(--soft);margin-top:8px}
+.dictout .dw{display:flex;align-items:center;gap:8px;margin-top:10px}
+.dictout .dw b{font:800 24px "Baloo 2",Lexend,sans-serif}
 </style>
 </head>
 <body>
@@ -523,7 +541,8 @@ nav.tabs button{display:grid;place-items:center;gap:2px}nav.tabs svg{width:22px;
   <div class="grid">
     <div><div class="flash" id="flash" tabindex="0" role="button" aria-label="Flip card"></div>
       <div class="row"><button class="btn" id="again">Again</button><button class="btn teal" id="good">Got it</button><button class="btn sm" id="speakCard">🔊 Listen</button></div><p class="note" id="cardInfo"></p></div>
-    <div class="card"><h2 style="font-size:20px">Your words</h2><ul class="wl" id="allWords"></ul></div>
+    <div><div class="card" style="margin-bottom:14px"><h2 style="font-size:20px">📖 Look up a word</h2><div class="row" style="margin-top:8px"><input id="dictQ" style="flex:1;min-height:48px;font-size:17px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--page);color:var(--ink)" placeholder="Type any word or slang…" autocapitalize="off" autocomplete="off" spellcheck="false"><button class="btn go" id="dictGo">Search</button></div><div id="dictOut" class="dictout"></div></div>
+    <div class="card"><h2 style="font-size:20px">Your words</h2><ul class="wl" id="allWords"></ul></div></div>
   </div>
 </section>
 </main>
@@ -1205,7 +1224,7 @@ function wordSheet(i,wEl){const c=clipList()[i],w=wEl.dataset.w.replace(/[^\p{L}
   <div class="row">${m?`<button class="btn teal" data-k="save"${saved?" disabled":""}>${saved?"✓ In your Practice words":"＋ Save word"}</button>`:""}<button class="btn go" data-k="go">▶ Keep watching</button></div>`,
   (k,b)=>{if(k==="save"){if(!W.some(x=>norm(x.w)===norm(w))){W.unshift({w,m});addXP(1);save()}b.textContent="✓ Saved to Practice";b.disabled=true;el.querySelectorAll(".w").forEach(x=>{if(norm(x.dataset.w)===norm(w))x.classList.add("saved")})}
    if(k==="go"){closeSheet();playClip(i,j)}});
- if(!m)fillMeaning(w,$("wmn"),"Look at the English line below to see it in context.")}
+ fillMeaning(w,$("wmn"),"Look at the English line below to see it in context.",!!m)}
 
 const COMMON={pt:{bom:"good",boa:"good",dia:"day",eu:"I","você":"you",ele:"he",ela:"she","nós":"we",o:"the",a:"the / to",os:"the",as:"the",um:"a / one",uma:"a / one",de:"of / from",do:"of the",da:"of the",no:"in the",na:"in the",em:"in",e:"and","é":"is",que:"that / what",com:"with",por:"for / by",para:"for / to","não":"no / not","só":"only",meu:"my",minha:"my",te:"you",vou:"I'm going to",vai:"goes / will",tem:"has / there is",oi:"hi",isso:"that",mas:"but",se:"if / oneself",muito:"very / a lot",hoje:"today",aqui:"here",me:"me"},
 es:{buen:"good",bueno:"good",buena:"good",yo:"I","tú":"you","él":"he",ella:"she",el:"the",la:"the",los:"the",las:"the",un:"a / one",una:"a / one",de:"of / from",del:"of the",en:"in",y:"and",es:"is",que:"that / what",con:"with",por:"for / by",para:"for / to",no:"no / not",mi:"my",mis:"my",tu:"your",te:"you",me:"me",va:"goes / will",hay:"there is",hola:"hello",esto:"this",pero:"but",muy:"very",todo:"all",todos:"everyone",al:"to the",nos:"us",a:"to"},
@@ -1336,6 +1355,28 @@ function cleanSong(x){if(!x.lyrics)return false;const L0=x.lyrics.split("\n"),T0
  L0.forEach((l,k)=>{const c=cleanLyr(l);if(!c||(L1.length&&L1[L1.length-1]===c))return;L1.push(c);if(T0)T1.push(T0[k]);if(E0)E1.push(E0[k])});
  const nl=L1.join("\n");if(nl===x.lyrics)return false;x.lyrics=nl;x.times=T0?T1:null;x.en=E0?E1:null;return true}
 
+
+/* ---------- full dictionary (from Wiktionary, CC BY-SA): downloaded once per language, kept on the phone ---------- */
+const DICT={db:null,mem:{}};
+function dictKey(w){const k=norm(w).replace(/[^a-z0-9]/g,"")[0]||"_";return /[a-z]/.test(k)?k:"_"}
+function dictDB(){return new Promise((ok)=>{if(DICT.db)return ok(DICT.db);try{const r=indexedDB.open("pcDict",1);r.onupgradeneeded=()=>r.result.createObjectStore("s");r.onsuccess=()=>{DICT.db=r.result;ok(DICT.db)};r.onerror=()=>ok(null)}catch(e){ok(null)}})}
+async function dictGet(k){const db=await dictDB();if(!db)return null;return new Promise(ok=>{try{const q=db.transaction("s").objectStore("s").get(k);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)}catch(e){ok(null)}})}
+async function dictPut(k,v){const db=await dictDB();if(!db)return;return new Promise(ok=>{try{const t=db.transaction("s","readwrite");t.objectStore("s").put(v,k);t.oncomplete=()=>ok();t.onerror=()=>ok()}catch(e){ok()}})}
+async function dictReady(lang){return !!(await dictGet(lang+"|ready"))}
+async function dictShard(lang,k){const id=lang+"|"+k;if(DICT.mem[id])return DICT.mem[id];const v=await dictGet(id);if(v){DICT.mem={};DICT.mem[id]=v}return v}
+async function dictLook(w,lang=st.lang){const raw=String(w||"").toLowerCase().replace(/[^\p{L}\p{N}'’ -]/gu,"").replace(/’/g,"'").trim();if(!raw)return null;const sh=await dictShard(lang,dictKey(raw));if(!sh)return null;
+ let e=sh[raw];if(!e&&/^[a-z]+'/.test(raw))e=sh[raw.replace(/^[a-z]+'/,"")]||null;if(!e)return null;e=[...e].sort((x,y)=>(x[0]==="name")-(y[0]==="name"));
+ const lem=e.find(x=>x[2])?.[2];let le=null;if(lem&&lem!==raw){const s2=await dictShard(lang,dictKey(lem));le=s2&&s2[lem.toLowerCase()]}return {w:raw,e,lem,le}}
+const TAGI={slang:"🔥 slang",colloquial:"💬 casual",informal:"💬 casual",familiar:"💬 casual",vulgar:"⚠️ rude",offensive:"⚠️ offensive",derogatory:"⚠️ insulting",pejorative:"⚠️ insulting",Brazil:"🇧🇷 Brazil",Portugal:"🇵🇹 Portugal",Spain:"🇪🇸 Spain",Mexico:"🇲🇽 Mexico",Argentina:"🇦🇷 Argentina",Rioplatense:"🇦🇷 River Plate","Latin-America":"🌎 Latin America",Quebec:"🍁 Québec",Canada:"🍁 Canada",Belgium:"🇧🇪 Belgium",Switzerland:"🇨🇭 Switzerland",France:"🇫🇷 France",dated:"🕰️ old-fashioned",archaic:"🕰️ old",obsolete:"🕰️ old",humorous:"😄 joking",figuratively:"🎭 figurative",Internet:"💻 internet",formal:"🎩 formal",literary:"📜 literary"};
+function dictHTML(r){if(!r)return"";const sense=(x)=>`<li>${esc(x[0])}${(x[1]||[]).map(t=>TAGI[t]?` <span class="dtag">${TAGI[t]}</span>`:"").join("")}</li>`;
+ let h=r.e.map(it=>`<div class="dpos">${esc(it[0])}</div><ol class="dsen">${it[1].map(sense).join("")}</ol>`).join("");
+ if(r.le)h+=`<div class="dlem">From <b>${esc(r.lem)}</b>:</div>`+r.le.slice(0,2).map(it=>`<div class="dpos">${esc(it[0])}</div><ol class="dsen">${it[1].slice(0,3).map(sense).join("")}</ol>`).join("");
+ return `<div class="dict"><div class="dhd">📖 Dictionary</div>${h}<div class="dsrc">From Wiktionary (CC BY-SA)</div></div>`}
+function dictShort(r){if(!r)return null;const a=r.le&&r.le[0]?r.le[0][1][0][0]:null,b=r.e[0][1][0][0];return a&&/ of /.test(b)?a:b}
+async function prepDict(btn){const nt=$("dictNote"),lang=st.lang;btn.disabled=true;
+ try{const ks="abcdefghijklmnopqrstuvwxyz_".split("");let n=0;for(const k of ks){nt.textContent=`Downloading the ${L()} dictionary: ${Math.round(100*n/ks.length)}%`;const r=await fetch(`dict/${lang}/${k}.json`);if(r.status===404){n++;continue}if(!r.ok)throw new Error("HTTP "+r.status);await dictPut(lang+"|"+k,await r.json());n++}
+  await dictPut(lang+"|ready",1);nt.textContent=`✓ The full ${L()} dictionary is on your phone, slang included.`;btn.hidden=true}
+ catch(e){nt.textContent=navigator.onLine===false?"You're offline: connect once to download it.":/claude/.test(location.hostname)?"The full dictionary is in the Home Screen app.":"Couldn't download it. Details: "+String(e.message||e).slice(0,150);btn.disabled=false}}
 /* ---------- offline translator (on-device): words and lines → English ---------- */
 async function aiCall(msg,onMsg){if(!ASR.noWorker){try{const w=asrWorker();return await new Promise((ok,no)=>{ASR.cb=(d)=>{if(d.type==="done")ok(d);else if(d.type==="error")no(new Error(d.msg));else onMsg&&onMsg(d)};w.postMessage({id:0,...msg})})}catch(e){if(/worker/.test(String(e.message))){ASR.noWorker=true;try{ASR.w&&ASR.w.terminate()}catch(_){}ASR.w=null}else throw e}}
  const m=await import("./asr/engine.js");if(msg.mt==="prep"){await m.prepareMT(onMsg);return {ready:true}}if(msg.mt==="tr")return {out:await m.translate(msg.texts,onMsg)};throw new Error("?")}
@@ -1345,7 +1386,7 @@ function mtIsReady(){return new Promise(ok=>{try{const r=indexedDB.open("pcModel
 const MTC=(()=>{try{return JSON.parse(localStorage.getItem("pcMT")||"{}")}catch(e){return {}}})();
 async function mtWord(w){const k=st.lang+"|"+norm(w);if(MTC[k])return MTC[k];if(!(await mtIsReady()))return null;const [t]=await mtRun([w]);const v=String(t||"").replace(/[.!?]+$/,"").trim();if(v){MTC[k]=v;try{localStorage.setItem("pcMT",JSON.stringify(MTC))}catch(e){}}return v||null}
 /* fill a word card's meaning with the offline translator when the built-in dictionary doesn't know the word */
-async function fillMeaning(w,el,fallback){if(!el)return;el.textContent="Translating…";try{const v=await mtWord(w);if(v){el.innerHTML=esc(v)+' <small style="opacity:.6">· translated on your phone</small>';return}}catch(e){}el.textContent=fallback}
+async function fillMeaning(w,el,fallback,onlyDict){if(!el)return;try{const r=await dictLook(w);if(r){if(!onlyDict)el.textContent=dictShort(r);el.insertAdjacentHTML("afterend",dictHTML(r));return}}catch(e){}if(onlyDict)return;el.textContent="Translating…";try{const v=await mtWord(w);if(v){el.innerHTML=esc(v)+' <small style="opacity:.6">· translated on your phone</small>';return}}catch(e){}el.textContent=fallback}
 async function prepMT(btn){const nt=$("mtNote");btn.disabled=true;nt.textContent="Starting the download…";
  try{await aiCall({mt:"prep"},(d)=>{if(d.type==="dl")nt.textContent="Downloading the translator: "+Math.round(d.p*100)+"% (about 115 MB, use Wi-Fi)";else if(d.type==="stage")nt.textContent="Setting it up…"});nt.textContent="✓ Offline English is ready: tap any word, or get English lines, with no internet.";btn.hidden=true}
  catch(e){nt.textContent=navigator.onLine===false?"You're offline: connect to Wi-Fi once to download it.":/claude/.test(location.hostname)?"The offline translator is in the Home Screen app. Here, Claude translates for you instead.":"Couldn't set it up. Details: "+String(e.message||e).slice(0,200);btn.disabled=false}}
@@ -1385,7 +1426,7 @@ function renderSongs(){clearTimeout(_sr);return new Promise(r=>{_sr=setTimeout(a
 async function drawSongs(){const f=$("songFeed");if(!f)return;let all=[],ok=true;try{all=await msAll()}catch(e){ok=false}
  const keep=f.querySelector(".clip.on-screen")?.dataset.key;
  MS.list=all.filter(x=>x.lang===st.lang).sort((a,b)=>b.at-a.at);for(const x of MS.list)if(cleanSong(x))await msSave(x);const real=SONGS[st.lang]||[],got=(st.songs??={}),on=navigator.onLine!==false;
- let h=`<section class="clip pv intro" data-key="intro" style="--c1:#7b5cff;--c2:#ff5e7e"><div><h2>🎵 Songs</h2><p>Swipe through ${L()} songs. Lyrics light up one line at a time: tap any word to see what it means.</p>${ok?`<label class="btn" for="songFile">➕ Add your own song</label><input type="file" id="songFile" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg">`:`<p>This browser can't store songs. Try Safari or Chrome.</p>`}<div style="margin-top:14px"><button class="btn sm" id="prepBtn" data-a="prep" style="background:rgba(255,255,255,.15);color:#fff" hidden>⬇️ Get auto lyrics for offline</button><p class="note" id="prepNote" style="margin-top:6px"></p><button class="btn sm" id="mtBtn" style="background:rgba(255,255,255,.15);color:#fff;margin-top:6px" hidden>⬇️ Get offline English</button><p class="note" id="mtNote" style="margin-top:6px"></p></div><p class="note" id="msNote">${MS.list.length?`You have ${MS.list.length} song${MS.list.length>1?"s":""} here. `:""}${on?"Your songs play offline. Real songs open in YouTube or Spotify.":"📴 Offline: your songs and all the words still work."}</p></div><div class="hintup">↑ swipe</div></section>`;
+ let h=`<section class="clip pv intro" data-key="intro" style="--c1:#7b5cff;--c2:#ff5e7e"><div><h2>🎵 Songs</h2><p>Swipe through ${L()} songs. Lyrics light up one line at a time: tap any word to see what it means.</p>${ok?`<label class="btn" for="songFile">➕ Add your own song</label><input type="file" id="songFile" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg">`:`<p>This browser can't store songs. Try Safari or Chrome.</p>`}<div style="margin-top:14px"><button class="btn sm" id="prepBtn" data-a="prep" style="background:rgba(255,255,255,.15);color:#fff" hidden>⬇️ Get auto lyrics for offline</button><p class="note" id="prepNote" style="margin-top:6px"></p><button class="btn sm" id="dictBtn" style="background:rgba(255,255,255,.15);color:#fff;margin-top:6px" hidden>⬇️ Get the full dictionary</button><p class="note" id="dictNote" style="margin-top:6px"></p><button class="btn sm" id="mtBtn" style="background:rgba(255,255,255,.15);color:#fff;margin-top:6px" hidden>⬇️ Get offline English</button><p class="note" id="mtNote" style="margin-top:6px"></p></div><p class="note" id="msNote">${MS.list.length?`You have ${MS.list.length} song${MS.list.length>1?"s":""} here. `:""}${on?"Your songs play offline. Real songs open in YouTube or Spotify.":"📴 Offline: your songs and all the words still work."}</p></div><div class="hintup">↑ swipe</div></section>`;
  MS.list.forEach((x,n)=>{if(!MS.urls[x.id])MS.urls[x.id]=URL.createObjectURL(x.blob);const P=SPAL[n%SPAL.length],lines=(x.lyrics||"").split("\n").filter(l=>l.trim()),tm=x.times&&x.times.length===lines.length?x.times:null,en=x.en&&x.en.length===lines.length?x.en:null;
   h+=`<section class="clip pv ms mysong ${tm?"":lines.length?"tr":""} ${CL.en?"":"noen"}" data-key="ms:${esc(x.id)}" data-id="${esc(x.id)}" style="--c1:${P[0]};--c2:${P[1]}"><audio preload="metadata" src="${MS.urls[x.id]}"></audio>
    <div class="pbars"><span class="pb"><em style="width:0;transition:none"></em></span></div>
@@ -1406,6 +1447,7 @@ async function drawSongs(){const f=$("songFeed");if(!f)return;let all=[],ok=true
    ${n<real.length-1?`<div class="hintup">↑ swipe</div>`:""}</section>`});
  f.innerHTML=h;
  asrIsReady().then(r=>{const b=$("prepBtn"),n=$("prepNote");if(!b||!n)return;if(r){n.textContent="✓ Auto lyrics works offline on this device."}else{b.hidden=false;n.textContent="Download the lyrics AI once (about 80 MB) so auto lyrics works with no internet."}});
+ dictReady(st.lang).then(r=>{const b=$("dictBtn"),n=$("dictNote");if(!b||!n)return;if(r)n.textContent=`✓ Full ${L()} dictionary on your phone (slang included).`;else{b.hidden=false;n.textContent=`Get every ${L()} word with its English meanings, slang included (from Wiktionary).`}});
  mtIsReady().then(r=>{const b=$("mtBtn"),n=$("mtNote");if(!b||!n)return;if(r)n.textContent="✓ Offline English is ready: tap any word, or get English lines.";else{b.hidden=false;n.textContent="Download the translator once (about 115 MB) to translate words and lines with no internet."}});
  const fi=$("songFile");if(fi)fi.onchange=async()=>{const file=fi.files[0];if(!file)return;const nt=$("msNote");if(file.size>60*1048576){nt.textContent="That file is too big (over 60 MB).";return}nt.textContent="Saving your song…";
   const o={id:"s"+Date.now(),lang:st.lang,name:file.name.replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").trim()||"My song",blob:file,lyrics:"",at:Date.now(),rate:1};
@@ -1422,7 +1464,7 @@ function songWordSheet(x,c,wEl){const w=wEl.dataset.w.replace(/[^\p{L}\p{N}'’-
  const m=lookup(w),W=(st.words??={})[st.lang]??=[],saved=W.some(v=>norm(v.w)===norm(w)),line=ln.querySelector(".en")?ln.childNodes:null,text=[...ln.querySelectorAll(".w")].map(v=>v.textContent).join(" "),en=ln.querySelector(".en")?.textContent||"";
  openSheet(`<div class="wd"><b>${esc(w)}</b><button class="say" data-say="${esc(w)}" data-slow="1" aria-label="Listen">🔊</button></div><div class="mn" id="wmn">${m?esc(m):"…"}</div><div class="ctx">${markIn(text,w)}${en?`<small>${esc(en)}</small>`:""}</div><div class="row"><button class="btn teal" data-k="save"${saved?" disabled":""}>${saved?"✓ In your Practice words":"＋ Save word"}</button><button class="btn go" data-k="go">▶ Keep listening</button></div>`,
   (k,b)=>{if(k==="save"){const mm=m||($("wmn")?.textContent||"").replace(/ ·.*$/,"");if(!W.some(v=>norm(v.w)===norm(w))){W.unshift({w,m:mm});addXP(1);save()}b.textContent="✓ Saved to Practice";b.disabled=true}if(k==="go"){closeSheet();if(au)au.play().catch(()=>{})}});
- if(!m)fillMeaning(w,$("wmn"),en?"See the English line below for the meaning here.":"Not in the app's dictionary. Tap ⬇️ Get offline English on the first Songs card to translate any word.")}
+ fillMeaning(w,$("wmn"),en?"See the English line below for the meaning here.":"Not found. On the first Songs card, get the full dictionary or offline English.",!!m)}
 
 /* ---------- find the real lyrics online (LRCLIB, a free open lyrics library). Saved with the song, so they work offline after ---------- */
 function parseLRC(t){const out=[];for(const raw of String(t||"").split(/\r?\n/)){const ms=[...raw.matchAll(/\[(\d+):(\d+(?:[.:]\d+)?)\]/g)];const txt=raw.replace(/\[[^\]]*\]/g,"").trim();if(!ms.length||!txt)continue;for(const m of ms)out.push([+m[1]*60+parseFloat(m[2].replace(":",".")),txt])}return out.sort((a,b)=>a[0]-b[0])}
@@ -1448,7 +1490,7 @@ function songMore(x,c){const has=!!(x.lyrics||"").trim();
    if(k==="tr"){closeSheet();translateLines(x,c);return}
    if(k==="del"){if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Tap again to delete";return}closeSheet();await msDel(x.id);try{URL.revokeObjectURL(MS.urls[x.id])}catch(_){}delete MS.urls[x.id];renderSongs()}})}
 $("songFeed").addEventListener("click",(e)=>{const c=e.target.closest(".clip");if(!c)return;
- if(c.classList.contains("intro")){if(e.target.closest("#prepBtn"))prepLyrics(e.target.closest("#prepBtn"));if(e.target.closest("#mtBtn"))prepMT(e.target.closest("#mtBtn"));return}
+ if(c.classList.contains("intro")){if(e.target.closest("#prepBtn"))prepLyrics(e.target.closest("#prepBtn"));if(e.target.closest("#mtBtn"))prepMT(e.target.closest("#mtBtn"));if(e.target.closest("#dictBtn"))prepDict(e.target.closest("#dictBtn"));return}
  if(c.classList.contains("mysong")){const x=MS.list.find(y=>y.id===c.dataset.id);if(!x)return;const au=c.querySelector("audio");
   const w=e.target.closest(".w");if(w){songWordSheet(x,c,w);return}
   const a=e.target.closest("[data-a]")?.dataset.a;if(!a){closeSheet();return}
@@ -1472,6 +1514,13 @@ $("songFeed").addEventListener("click",(e)=>{const c=e.target.closest(".clip");i
    (kk)=>{if(kk!=="heard")return;const H=(got[k]??=[]);if(H.includes(j))got[k]=H.filter(v=>v!==j);else{H.push(j);addXP(2);if(x.w.every((_,q)=>got[k].includes(q))&&!got[k+"!"]){got[k+"!"]=1;addXP(10);try{chime("done");confetti()}catch(_){}}}save();
     const H2=got[k]||[];ch.setAttribute("aria-pressed",H2.includes(j));c.querySelectorAll(".pb").forEach((pb,q)=>pb.classList.toggle("done",H2.includes(q)));c.querySelector(".cnt").textContent=x.w.filter((_,q)=>H2.includes(q)).length+" / "+x.w.length+" caught";closeSheet()})};draw()}});
 addEventListener("online",renderSongs);addEventListener("offline",renderSongs);
+/* dictionary search in Practice: built-in words first, then the full dictionary, then the offline translator */
+async function dictSearch(){const q=$("dictQ").value.trim(),out=$("dictOut");if(!q)return;out.innerHTML='<p class="note">Looking it up…</p>';
+ const r=await dictLook(q).catch(()=>null),m=lookup(q);let h=`<div class="dw"><b>${esc(q)}</b><button class="say" data-say="${esc(q)}" data-slow="1" aria-label="Listen">🔊</button><button class="btn sm teal" id="dictSave">＋ Save</button></div>`;
+ if(m)h+=`<p style="margin:6px 0 0;font-size:18px">${esc(m)}</p>`;if(r)h+=dictHTML(r);
+ if(!m&&!r){let v=null;try{v=await mtWord(q)}catch(e){}h+=v?`<p style="margin:6px 0 0;font-size:18px">${esc(v)} <small class="note">· translated on your phone</small></p>`:`<p class="note">Not found. ${(await dictReady(st.lang))?"Check the spelling, or try the word without endings.":"Get the full dictionary on the first card of the 🎵 Songs tab (once, with internet)."}</p>`;if(v)h=h.replace("</div>",`</div><span hidden id="dictMean">${esc(v)}</span>`)}
+ out.innerHTML=h;const sv=$("dictSave");if(sv)sv.onclick=()=>{const mm=m||(r?dictShort(r):$("dictMean")?.textContent);if(!mm){sv.textContent="No meaning to save";return}const W=(st.words??={})[st.lang]??=[];if(!W.some(v=>norm(v.w)===norm(q))){W.unshift({w:q,m:mm});addXP(1);save()}sv.textContent="✓ Saved";sv.disabled=true}}
+$("dictGo").onclick=dictSearch;$("dictQ").onkeydown=(e)=>{if(e.key==="Enter")dictSearch()};
 $("wsheet").addEventListener("click",(e)=>{const b=e.target.closest("[data-k]");if(b&&$("wsheet")._on)$("wsheet")._on(b.dataset.k,b)});
 langs();renderPath();renderChat();
 
