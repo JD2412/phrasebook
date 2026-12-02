@@ -528,6 +528,38 @@ nav.tabs button{display:grid;place-items:center;gap:2px}nav.tabs svg{width:22px;
 .wsheet .rec.on{animation:pulse 1s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(1.08);box-shadow:0 0 0 14px rgba(192,57,43,.15)}}
 .wsheet .score{font:800 40px "Baloo 2",Lexend,sans-serif;text-align:center}
+
+/* ---------- offline conversations ---------- */
+#v-talk .tw{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:12px;min-height:calc(100vh - 180px)}
+#v-talk .thead{display:flex;align-items:center;gap:10px}
+#v-talk .thead h2{flex:1;font:800 22px "Baloo 2",Lexend,sans-serif;margin:0}
+#v-talk .who{display:flex;align-items:center;gap:12px}
+#v-talk .who .av{font-size:54px;line-height:1;width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(150deg,var(--cover2),var(--stamp))}
+#v-talk .who.talking .av{animation:talk .3s ease-in-out infinite alternate}
+#v-talk .log{display:flex;flex-direction:column;gap:10px}
+#v-talk .b{max-width:86%;border-radius:18px;padding:10px 14px;line-height:1.4}
+#v-talk .b.p{align-self:flex-start;background:var(--page);border:1px solid var(--line);border-bottom-left-radius:4px}
+#v-talk .b.me{align-self:flex-end;background:var(--stamp);color:#fff;border-bottom-right-radius:4px}
+#v-talk .b .tx{font-size:18px;font-weight:600}
+#v-talk .b .tx .w{cursor:pointer;border-radius:6px}
+#v-talk .b .tx .w:hover{background:var(--hi)}
+#v-talk .b .tr{font-size:14px;color:var(--soft);margin-top:4px}
+#v-talk .b.me .tr{color:rgba(255,255,255,.85)}
+#v-talk .b .sc{font-size:13px;font-weight:700;margin-top:4px}
+#v-talk.noen .tr{display:none}
+#v-talk .ans{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom));background:var(--bg);padding:10px 0 4px;display:grid;gap:8px}
+#v-talk .opt{border:1px solid var(--line);background:var(--page);color:var(--ink);border-radius:16px;padding:10px 14px;text-align:start;font:600 17px Lexend,sans-serif;cursor:pointer}
+#v-talk .opt small{display:block;font-weight:400;font-size:13px;color:var(--soft)}
+#v-talk.noen .opt small{display:none}
+#v-talk .opt.pick{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--page))}
+#v-talk .mic{display:flex;align-items:center;justify-content:center;gap:12px}
+#v-talk .mic .rec2{width:70px;height:70px;border-radius:50%;border:0;background:var(--bad);color:#fff;font-size:30px;cursor:pointer;box-shadow:0 6px 18px rgba(192,57,43,.35)}
+#v-talk .mic .rec2.on{animation:pulse 1s ease-in-out infinite}
+#v-talk .hint{font-size:14px;color:var(--soft);text-align:center}
+.tlist{display:grid;gap:8px}
+.tlist button{display:flex;align-items:center;gap:12px;text-align:start;border:1px solid var(--line);background:var(--page);color:var(--ink);border-radius:16px;padding:10px 14px;cursor:pointer;font:inherit}
+.tlist button .e{font-size:30px}.tlist button b{display:block}.tlist button small{color:var(--soft)}
+.tlist button .done{margin-inline-start:auto;color:var(--good);font-weight:700}
 </style>
 </head>
 <body>
@@ -575,12 +607,13 @@ nav.tabs button{display:grid;place-items:center;gap:2px}nav.tabs svg{width:22px;
 </section>
 <section class="view" id="v-clips"><div class="feed" id="feed"></div></section>
 <section class="view" id="v-songs"><div class="feed" id="songFeed"></div></section>
+<section class="view" id="v-talk"><div class="tw" id="talkBox"></div></section>
 <section class="view" id="v-native"><div class="nwrap" id="nativeBox"></div></section>
 <section class="view" id="v-cards">
   <div class="grid">
     <div><div class="flash" id="flash" tabindex="0" role="button" aria-label="Flip card"></div>
       <div class="row"><button class="btn" id="again">Again</button><button class="btn teal" id="good">Got it</button><button class="btn sm" id="speakCard">🔊 Listen</button></div><p class="note" id="cardInfo"></p></div>
-    <div><button class="card nhub" id="nativeOpen"><h2>🗣️ Speak like a native</h2><p>Pick your accent (Brazil, Spain, Mexico, Argentina, France, Québec), train the tricky sounds, learn real slang, and get scored when you speak.</p></button><div class="card" style="margin-bottom:14px"><h2 style="font-size:20px">📖 Look up a word</h2><div class="row" style="margin-top:8px"><input id="dictQ" style="flex:1;min-height:48px;font-size:17px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--page);color:var(--ink)" placeholder="Type any word or slang…" autocapitalize="off" autocomplete="off" spellcheck="false"><button class="btn go" id="dictGo">Search</button></div><div id="dictOut" class="dictout"></div></div>
+    <div><button class="card nhub" id="nativeOpen"><h2>🗣️ Speak like a native</h2><p>Real conversations you answer out loud, your accent (Brazil, Spain, Mexico, Argentina, France, Québec), tricky sounds, real slang, and speaking scores.</p></button><div class="card" style="margin-bottom:14px"><h2 style="font-size:20px">📖 Look up a word</h2><div class="row" style="margin-top:8px"><input id="dictQ" style="flex:1;min-height:48px;font-size:17px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--page);color:var(--ink)" placeholder="Type any word or slang…" autocapitalize="off" autocomplete="off" spellcheck="false"><button class="btn go" id="dictGo">Search</button></div><div id="dictOut" class="dictout"></div></div>
     <div class="card"><h2 style="font-size:20px">Your words</h2><ul class="wl" id="allWords"></ul></div></div>
   </div>
 </section>
@@ -1744,12 +1777,159 @@ function openSpeak(target,en,opts={}){const words=wordsOf(target);
    const t=$("spkT");if(t)t.innerHTML=marked}
   catch(e){draw("idle",`<p class="note" style="color:var(--bad)">Couldn't check it here. Details: ${esc(String(e.message||e).slice(0,160))}</p>`)}};
  draw("idle")}
+/* ---------- OFFLINE CONVERSATIONS: the partner speaks, you answer out loud (or tap). Each node: [partner line, English, [[your answer, English, next node index | -1 = end], ...]]. ---------- */
+const TALKS={
+pt:[
+ {id:"pt1",t:"Na praia",en:"Meeting someone at the beach",lvl:"A1",e:"🏖️",who:["👧🏽","Carol",1.3],n:[
+  ["Oi! Tudo bem? Nunca te vi aqui. Qual é o seu nome?","Hi! How's it going? I've never seen you here. What's your name?",[["Oi! Tudo bem. Meu nome é Alex.","Hi! I'm good. My name is Alex.",1],["E aí! Eu sou o Alex, e você?","Hey! I'm Alex, and you?",1]]],
+  ["Prazer! Eu sou a Carol. Você é daqui?","Nice to meet you! I'm Carol. Are you from here?",[["Não, eu sou do Canadá. Tô de férias.","No, I'm from Canada. I'm on vacation.",2],["Não, sou de fora. Cheguei ontem.","No, I'm not from here. I arrived yesterday.",2]]],
+  ["Que legal! E está gostando do Rio?","How cool! And are you enjoying Rio?",[["Tô adorando! A praia é linda.","I'm loving it! The beach is beautiful.",3],["Muito! Mas tá muito calor, né?","A lot! But it's really hot, right?",3]]],
+  ["Pois é! Ei, você joga vôlei? A gente tá precisando de mais um.","Yeah! Hey, do you play volleyball? We need one more person.",[["Jogo sim! Bora!","I do! Let's go!",4],["Jogo mal, mas topo!","I play badly, but I'm in!",4],["Agora não, obrigado. Tô cansado.","Not now, thanks. I'm tired.",5]]],
+  ["Maneiro! Vem, o pessoal é gente boa.","Awesome! Come on, the group is really nice.",[["Valeu pelo convite!","Thanks for the invite!",-1],["Beleza, vamos nessa!","Cool, let's do this!",-1]]],
+  ["Tranquilo! Se mudar de ideia, a gente fica aqui até o pôr do sol.","No problem! If you change your mind, we're here until sunset.",[["Valeu! Até mais tarde.","Thanks! See you later.",-1],["Beleza, talvez mais tarde!","Cool, maybe later!",-1]]]]},
+ {id:"pt2",t:"Na lanchonete",en:"Ordering at a snack bar",lvl:"A1",e:"🍔",who:["👨🏾","Seu Tonho",.85],n:[
+  ["Boa tarde! O que vai ser?","Good afternoon! What'll it be?",[["Boa tarde! Eu quero um pastel de queijo, por favor.","Good afternoon! I want a cheese pastel, please.",1],["Oi! Me vê um misto quente, por favor.","Hi! Can I get a ham and cheese toastie, please.",1]]],
+  ["Beleza. E pra beber?","Okay. And to drink?",[["Um suco de laranja, por favor.","An orange juice, please.",2],["Tem guaraná?","Do you have guaraná?",3]]],
+  ["Suco de laranja natural, já sai. Mais alguma coisa?","Fresh orange juice, coming right up. Anything else?",[["Não, só isso. Quanto fica?","No, that's all. How much is it?",4],["Um pão de queijo também!","A cheese bread too!",4]]],
+  ["Tem sim, bem gelado! Mais alguma coisa?","Yes, nice and cold! Anything else?",[["Não, só isso. Quanto fica?","No, that's all. How much is it?",4],["Um pão de queijo também!","A cheese bread too!",4]]],
+  ["Fica vinte e dois reais. Vai ser no Pix ou no cartão?","That's twenty-two reais. Pix or card?",[["No cartão, por favor.","By card, please.",5],["Pode ser no Pix?","Can it be by Pix?",5]]],
+  ["Prontinho! Bom apetite!","All done! Enjoy your meal!",[["Obrigado! Boa tarde!","Thanks! Good afternoon!",-1],["Valeu, seu Tonho!","Thanks, Mr. Tonho!",-1]]]]},
+ {id:"pt3",t:"Planos pro fim de semana",en:"Making weekend plans",lvl:"A2",e:"📅",who:["🧑🏻","Pedro",.95],n:[
+  ["E aí, o que você vai fazer no sábado?","Hey, what are you doing on Saturday?",[["Nada ainda. Por quê?","Nothing yet. Why?",1],["Acho que vou ficar em casa. E você?","I think I'll stay home. And you?",1]]],
+  ["A galera vai num show no centro. Quer ir com a gente?","The gang is going to a concert downtown. Want to come with us?",[["Quero! Que horas começa?","Yes! What time does it start?",2],["Ah, não sei… quanto custa o ingresso?","Hmm, I don't know… how much is the ticket?",3],["Não vai dar, vou viajar com a minha família.","I can't make it, I'm traveling with my family.",5]]],
+  ["Começa às oito, mas a gente vai se encontrar às sete na praça.","It starts at eight, but we're meeting at seven in the square.",[["Fechado! Te vejo lá.","Deal! See you there.",4],["Pode ser às sete e meia? Eu saio tarde do curso.","Can it be at seven thirty? I get out of class late.",4]]],
+  ["É de graça! É um show na rua, com várias bandas.","It's free! It's a street concert with lots of bands.",[["Sério? Então eu vou!","Seriously? Then I'm going!",2],["Que massa! A que horas?","Awesome! What time?",2]]],
+  ["Combinado! Vou te mandar a localização no zap.","Deal! I'll send you the location on WhatsApp.",[["Valeu! Até sábado!","Thanks! See you Saturday!",-1],["Beleza, tô animado!","Cool, I'm excited!",-1]]],
+  ["Poxa, que pena! Fica pra próxima então.","Aw, that's a shame! Next time then.",[["Com certeza! Divirtam-se!","Definitely! Have fun!",-1],["Me manda fotos!","Send me photos!",-1]]]]},
+ {id:"pt4",t:"Perdido na cidade",en:"Asking for directions",lvl:"A2",e:"🗺️",who:["👩🏽","Dona Lúcia",1.15],n:[
+  ["Pois não? Posso ajudar?","Yes? Can I help you?",[["Com licença, onde fica a estação de metrô?","Excuse me, where is the subway station?",1],["Oi! Eu tô perdido. Sabe onde é o museu?","Hi! I'm lost. Do you know where the museum is?",3]]],
+  ["É perto! Vai reto até a padaria e vira à direita.","It's close! Go straight to the bakery and turn right.",[["Reto até a padaria e depois à direita?","Straight to the bakery and then right?",2],["É longe daqui a pé?","Is it far from here on foot?",2]]],
+  ["Isso! Uns cinco minutos a pé. Você vai ver a placa azul.","That's it! About five minutes on foot. You'll see the blue sign.",[["Muito obrigado! A senhora é muito gentil.","Thank you so much! You're very kind.",4],["Valeu! Tenha um bom dia!","Thanks! Have a nice day!",4]]],
+  ["O museu? É meio longe. Melhor pegar o ônibus 410 ali na esquina.","The museum? It's a bit far. Better to take bus 410 there on the corner.",[["Quanto tempo leva de ônibus?","How long does it take by bus?",5],["Obrigado! Onde eu compro a passagem?","Thank you! Where do I buy the ticket?",5]]],
+  ["De nada, meu filho! Boa viagem!","You're welcome, dear! Have a good trip!",[["Obrigado, tchau!","Thanks, bye!",-1]]],
+  ["Uns quinze minutos. E você paga dentro do ônibus mesmo, no cartão.","About fifteen minutes. And you pay right on the bus, by card.",[["Perfeito, muito obrigado!","Perfect, thank you so much!",-1],["Ah, que fácil! Valeu!","Oh, that's easy! Thanks!",-1]]]]},
+ {id:"pt5",t:"Desentendimento",en:"Sorting out a misunderstanding",lvl:"B1",e:"🤝",who:["👩🏾","Júlia",1.25],n:[
+  ["Ei… você tá chateado comigo? Você não respondeu minhas mensagens ontem.","Hey… are you upset with me? You didn't answer my messages yesterday.",[["Não, que isso! Meu celular ficou sem bateria.","No, not at all! My phone ran out of battery.",1],["Um pouco, pra ser sincero. Você não foi no meu aniversário.","A bit, to be honest. You didn't come to my birthday.",2]]],
+  ["Ufa! Achei que você estivesse bravo comigo.","Phew! I thought you were mad at me.",[["Imagina! A gente tá de boa.","Not at all! We're good.",4],["Nunca! Você é minha melhor amiga.","Never! You're my best friend.",4]]],
+  ["Ai, eu sei… desculpa mesmo. Minha avó passou mal e eu tive que ir pro hospital.","Oh, I know… I'm really sorry. My grandma got sick and I had to go to the hospital.",[["Nossa, eu não sabia! Ela tá bem?","Wow, I didn't know! Is she okay?",3],["Por que você não me avisou?","Why didn't you tell me?",3]]],
+  ["Ela tá melhor, graças a Deus. Eu fiquei tão nervosa que esqueci de avisar todo mundo.","She's better, thank God. I was so nervous I forgot to tell everyone.",[["Entendo. Que bom que ela tá melhor.","I understand. I'm glad she's better.",4],["Tudo bem, eu teria feito o mesmo.","It's okay, I would have done the same.",4]]],
+  ["Valeu por entender. Bora tomar um açaí pra comemorar que tá tudo bem?","Thanks for understanding. Shall we get an açaí to celebrate that everything's okay?",[["Bora! Você paga, hein?","Let's go! You're paying, okay?",-1],["Claro! Saudade de conversar com você.","Of course! I missed talking to you.",-1]]]]}
+],
+es:[
+ {id:"es1",t:"En la playa",en:"Meeting someone at the beach",lvl:"A1",e:"🏖️",who:["👧🏽","Lucía",1.3],n:[
+  ["¡Hola! ¿Qué tal? Nunca te he visto por aquí. ¿Cómo te llamas?","Hi! How's it going? I've never seen you around here. What's your name?",[["¡Hola! Muy bien. Me llamo Alex.","Hi! Very well. My name is Alex.",1],["¡Hola! Soy Alex, ¿y tú?","Hi! I'm Alex, and you?",1]]],
+  ["¡Encantada! Yo soy Lucía. ¿Eres de aquí?","Nice to meet you! I'm Lucía. Are you from here?",[["No, soy de Canadá. Estoy de vacaciones.","No, I'm from Canada. I'm on vacation.",2],["No, llegué ayer.","No, I arrived yesterday.",2]]],
+  ["¡Qué guay! ¿Y te gusta la ciudad?","How cool! And do you like the city?",[["¡Me encanta! La playa es preciosa.","I love it! The beach is beautiful.",3],["Mucho, pero hace mucho calor, ¿no?","A lot, but it's really hot, isn't it?",3]]],
+  ["¡Ya ves! Oye, ¿juegas al voleibol? Nos falta uno.","Tell me about it! Hey, do you play volleyball? We're one short.",[["¡Sí! ¡Vamos!","Yes! Let's go!",4],["Juego fatal, pero me apunto.","I play terribly, but I'm in.",4],["Ahora no, gracias. Estoy cansado.","Not now, thanks. I'm tired.",5]]],
+  ["¡Genial! Ven, la gente es muy maja.","Great! Come on, everyone is really nice.",[["¡Gracias por invitarme!","Thanks for inviting me!",-1],["¡Vale, vamos!","Okay, let's go!",-1]]],
+  ["¡Tranquilo! Si cambias de idea, estamos aquí hasta el atardecer.","No problem! If you change your mind, we're here until sunset.",[["¡Gracias! Hasta luego.","Thanks! See you later.",-1],["Vale, ¡quizás más tarde!","Okay, maybe later!",-1]]]]},
+ {id:"es2",t:"En el bar de tapas",en:"Ordering tapas",lvl:"A1",e:"🍤",who:["👨🏾","Manolo",.85],n:[
+  ["¡Buenas! ¿Qué os pongo?","Hi there! What can I get you?",[["Hola, una ración de patatas bravas, por favor.","Hi, a portion of patatas bravas, please.",1],["Buenas, ¿qué tapas tienen hoy?","Hi, what tapas do you have today?",2]]],
+  ["Muy bien. ¿Y para beber?","Very good. And to drink?",[["Un agua con gas, por favor.","A sparkling water, please.",3],["Un refresco de limón, por favor.","A lemon soda, please.",3]]],
+  ["Hoy tenemos tortilla, croquetas y calamares.","Today we have tortilla, croquetas and calamari.",[["Pues unas croquetas, por favor.","Then some croquetas, please.",1],["¡Tortilla, por favor! Me encanta.","Tortilla, please! I love it.",1]]],
+  ["Marchando. ¿Algo más?","Coming right up. Anything else?",[["No, nada más. ¿Cuánto es?","No, nothing else. How much is it?",4],["Sí, la cuenta cuando pueda, por favor.","Yes, the bill when you can, please.",4]]],
+  ["Son nueve euros con cincuenta. ¿Con tarjeta o en efectivo?","That's nine euros fifty. Card or cash?",[["Con tarjeta, por favor.","By card, please.",5],["En efectivo. Aquí tiene.","Cash. Here you go.",5]]],
+  ["¡Perfecto! ¡Que aproveche!","Perfect! Enjoy!",[["¡Gracias, igualmente!","Thanks, you too!",-1],["¡Muchas gracias! Hasta luego.","Thank you so much! See you.",-1]]]]},
+ {id:"es3",t:"Planes para el finde",en:"Making weekend plans",lvl:"A2",e:"📅",who:["🧑🏻","Pablo",.95],n:[
+  ["Oye, ¿qué haces el sábado?","Hey, what are you doing on Saturday?",[["Nada todavía. ¿Por qué?","Nothing yet. Why?",1],["Creo que me quedo en casa. ¿Y tú?","I think I'm staying home. And you?",1]]],
+  ["Vamos a un concierto en el centro. ¿Te vienes?","We're going to a concert downtown. Want to come?",[["¡Sí! ¿A qué hora empieza?","Yes! What time does it start?",2],["Mmm, no sé… ¿cuánto cuesta la entrada?","Hmm, I don't know… how much is the ticket?",3],["No puedo, me voy de viaje con mi familia.","I can't, I'm going on a trip with my family.",5]]],
+  ["Empieza a las ocho, pero quedamos a las siete en la plaza.","It starts at eight, but we're meeting at seven in the square.",[["¡Hecho! Nos vemos allí.","Done! See you there.",4],["¿Puede ser a las siete y media? Salgo tarde de clase.","Can it be at seven thirty? I get out of class late.",4]]],
+  ["¡Es gratis! Es un concierto en la calle con varios grupos.","It's free! It's a street concert with several bands.",[["¿En serio? ¡Entonces voy!","Really? Then I'm going!",2],["¡Qué guay! ¿A qué hora?","How cool! What time?",2]]],
+  ["¡Genial! Te mando la ubicación por WhatsApp.","Great! I'll send you the location on WhatsApp.",[["¡Gracias! ¡Hasta el sábado!","Thanks! See you Saturday!",-1],["¡Vale, qué ganas!","Okay, can't wait!",-1]]],
+  ["¡Vaya, qué pena! Otra vez será.","Oh, what a shame! Another time.",[["¡Claro! ¡Pasadlo bien!","Sure! Have fun!",-1],["¡Mándame fotos!","Send me photos!",-1]]]]},
+ {id:"es4",t:"Perdido en la ciudad",en:"Asking for directions",lvl:"A2",e:"🗺️",who:["👩🏽","Señora Carmen",1.15],n:[
+  ["¿Sí? ¿Te puedo ayudar?","Yes? Can I help you?",[["Perdone, ¿dónde está la estación de metro?","Excuse me, where is the subway station?",1],["Hola, estoy perdido. ¿Sabe dónde está el museo?","Hi, I'm lost. Do you know where the museum is?",3]]],
+  ["¡Está cerca! Sigue recto hasta la panadería y gira a la derecha.","It's close! Go straight to the bakery and turn right.",[["¿Recto hasta la panadería y luego a la derecha?","Straight to the bakery and then right?",2],["¿Está lejos andando?","Is it far on foot?",2]]],
+  ["¡Eso es! Unos cinco minutos andando. Verás el cartel azul.","That's it! About five minutes on foot. You'll see the blue sign.",[["¡Muchas gracias! Es usted muy amable.","Thank you so much! You're very kind.",4],["¡Gracias! ¡Que tenga un buen día!","Thanks! Have a nice day!",4]]],
+  ["¿El museo? Está un poco lejos. Mejor coge el autobús 27 en la esquina.","The museum? It's a bit far. Better take bus 27 on the corner.",[["¿Cuánto se tarda en autobús?","How long does it take by bus?",5],["Gracias. ¿Dónde compro el billete?","Thanks. Where do I buy the ticket?",5]]],
+  ["¡De nada, cariño! ¡Buen viaje!","You're welcome, dear! Have a good trip!",[["¡Gracias, adiós!","Thanks, bye!",-1]]],
+  ["Unos quince minutos. Y pagas en el mismo autobús, con tarjeta.","About fifteen minutes. And you pay right on the bus, by card.",[["¡Perfecto, muchas gracias!","Perfect, thank you so much!",-1],["¡Qué fácil! ¡Gracias!","How easy! Thanks!",-1]]]]},
+ {id:"es5",t:"Un malentendido",en:"Sorting out a misunderstanding",lvl:"B1",e:"🤝",who:["👩🏾","Marta",1.25],n:[
+  ["Oye… ¿estás enfadado conmigo? Ayer no contestaste mis mensajes.","Hey… are you mad at me? You didn't answer my messages yesterday.",[["¡Qué va! Se me quedó el móvil sin batería.","Not at all! My phone ran out of battery.",1],["Un poco, la verdad. No viniste a mi cumpleaños.","A bit, to be honest. You didn't come to my birthday.",2]]],
+  ["¡Uf! Pensaba que estabas enfadado conmigo.","Phew! I thought you were mad at me.",[["¡Que no! Estamos bien.","No way! We're good.",4],["¡Nunca! Eres mi mejor amiga.","Never! You're my best friend.",4]]],
+  ["Ay, lo sé… lo siento mucho. Mi abuela se puso mala y tuve que ir al hospital.","Oh, I know… I'm so sorry. My grandma got sick and I had to go to the hospital.",[["¡Vaya, no lo sabía! ¿Está bien?","Oh, I didn't know! Is she okay?",3],["¿Por qué no me avisaste?","Why didn't you tell me?",3]]],
+  ["Está mejor, gracias a Dios. Estaba tan nerviosa que se me olvidó avisar a todos.","She's better, thank God. I was so nervous I forgot to tell everyone.",[["Lo entiendo. Me alegro de que esté mejor.","I understand. I'm glad she's better.",4],["No pasa nada, yo habría hecho lo mismo.","It's okay, I would have done the same.",4]]],
+  ["Gracias por entenderlo. ¿Vamos a por un helado para celebrar que todo está bien?","Thanks for understanding. Shall we get an ice cream to celebrate that everything's fine?",[["¡Vamos! Invitas tú, ¿eh?","Let's go! You're paying, okay?",-1],["¡Claro! Echaba de menos hablar contigo.","Of course! I missed talking to you.",-1]]]]}
+],
+fr:[
+ {id:"fr1",t:"À la plage",en:"Meeting someone at the beach",lvl:"A1",e:"🏖️",who:["👧🏽","Inès",1.3],n:[
+  ["Salut ! Ça va ? Je ne t'ai jamais vu ici. Tu t'appelles comment ?","Hi! How's it going? I've never seen you here. What's your name?",[["Salut ! Ça va bien. Je m'appelle Alex.","Hi! I'm good. My name is Alex.",1],["Salut ! Moi, c'est Alex. Et toi ?","Hi! I'm Alex. And you?",1]]],
+  ["Enchantée ! Moi, c'est Inès. Tu es d'ici ?","Nice to meet you! I'm Inès. Are you from here?",[["Non, je viens du Canada. Je suis en vacances.","No, I'm from Canada. I'm on vacation.",2],["Non, je suis arrivé hier.","No, I arrived yesterday.",2]]],
+  ["Trop bien ! Et la ville te plaît ?","So cool! And do you like the city?",[["J'adore ! La plage est magnifique.","I love it! The beach is beautiful.",3],["Beaucoup, mais il fait super chaud, non ?","A lot, but it's super hot, isn't it?",3]]],
+  ["Grave ! Dis, tu joues au volley ? Il nous manque quelqu'un.","Totally! Hey, do you play volleyball? We're missing someone.",[["Oui ! On y va !","Yes! Let's go!",4],["Je joue mal, mais je suis partant !","I play badly, but I'm in!",4],["Pas maintenant, merci. Je suis fatigué.","Not now, thanks. I'm tired.",5]]],
+  ["Génial ! Viens, la bande est super sympa.","Great! Come on, the group is really nice.",[["Merci de m'inviter !","Thanks for inviting me!",-1],["D'accord, c'est parti !","Okay, let's go!",-1]]],
+  ["Pas de souci ! Si tu changes d'avis, on est là jusqu'au coucher du soleil.","No worries! If you change your mind, we're here until sunset.",[["Merci ! À plus tard.","Thanks! See you later.",-1],["D'accord, peut-être tout à l'heure !","Okay, maybe later!",-1]]]]},
+ {id:"fr2",t:"À la boulangerie",en:"At the bakery",lvl:"A1",e:"🥖",who:["👨🏾","Monsieur Paul",.85],n:[
+  ["Bonjour ! Qu'est-ce que je vous sers ?","Hello! What can I get you?",[["Bonjour, une baguette, s'il vous plaît.","Hello, a baguette, please.",1],["Bonjour, vous avez des croissants ?","Hello, do you have croissants?",2]]],
+  ["Une baguette. Avec ceci ?","One baguette. Anything else?",[["Deux pains au chocolat, s'il vous plaît.","Two pains au chocolat, please.",3],["C'est tout, merci.","That's all, thanks.",3]]],
+  ["Oui, ils sortent du four ! Combien en voulez-vous ?","Yes, they're fresh out of the oven! How many would you like?",[["Deux, s'il vous plaît.","Two, please.",1],["Un seul, merci.","Just one, thanks.",1]]],
+  ["Ça fera quatre euros vingt, s'il vous plaît.","That'll be four euros twenty, please.",[["Je peux payer par carte ?","Can I pay by card?",4],["Voilà, en espèces.","Here you go, in cash.",4]]],
+  ["Bien sûr ! Merci, bonne journée !","Of course! Thank you, have a nice day!",[["Merci, à vous aussi !","Thanks, you too!",-1],["Merci, au revoir !","Thank you, goodbye!",-1]]]]},
+ {id:"fr3",t:"Des plans pour le week-end",en:"Making weekend plans",lvl:"A2",e:"📅",who:["🧑🏻","Lucas",.95],n:[
+  ["Eh, tu fais quoi samedi ?","Hey, what are you doing Saturday?",[["Rien pour l'instant. Pourquoi ?","Nothing for now. Why?",1],["Je pense rester à la maison. Et toi ?","I think I'll stay home. And you?",1]]],
+  ["On va à un concert au centre-ville. Tu viens avec nous ?","We're going to a concert downtown. Are you coming with us?",[["Oui ! Ça commence à quelle heure ?","Yes! What time does it start?",2],["Bof, je sais pas… c'est combien l'entrée ?","Meh, I don't know… how much is the ticket?",3],["Je peux pas, je pars en voyage avec ma famille.","I can't, I'm going on a trip with my family.",5]]],
+  ["Ça commence à vingt heures, mais on se retrouve à dix-neuf heures sur la place.","It starts at eight, but we're meeting at seven in the square.",[["Ça marche ! On se voit là-bas.","Deal! See you there.",4],["On peut dire dix-neuf heures trente ? Je finis tard les cours.","Can we say seven thirty? I finish class late.",4]]],
+  ["C'est gratuit ! C'est un concert dans la rue, avec plein de groupes.","It's free! It's a street concert with lots of bands.",[["Sérieux ? Alors je viens !","Seriously? Then I'm coming!",2],["Trop bien ! À quelle heure ?","Awesome! What time?",2]]],
+  ["Super ! Je t'envoie l'adresse par message.","Great! I'll text you the address.",[["Merci ! À samedi !","Thanks! See you Saturday!",-1],["Cool, j'ai trop hâte !","Cool, I can't wait!",-1]]],
+  ["Oh, dommage ! Ce sera pour la prochaine fois.","Oh, too bad! Next time then.",[["Carrément ! Amusez-vous bien !","Definitely! Have fun!",-1],["Envoie-moi des photos !","Send me photos!",-1]]]]},
+ {id:"fr4",t:"Perdu en ville",en:"Asking for directions",lvl:"A2",e:"🗺️",who:["👩🏽","Madame Rose",1.15],n:[
+  ["Oui ? Je peux vous aider ?","Yes? Can I help you?",[["Excusez-moi, où est la station de métro ?","Excuse me, where is the subway station?",1],["Bonjour, je suis perdu. Vous savez où est le musée ?","Hello, I'm lost. Do you know where the museum is?",3]]],
+  ["C'est tout près ! Allez tout droit jusqu'à la boulangerie et tournez à droite.","It's very close! Go straight to the bakery and turn right.",[["Tout droit jusqu'à la boulangerie, puis à droite ?","Straight to the bakery, then right?",2],["C'est loin à pied ?","Is it far on foot?",2]]],
+  ["C'est ça ! Cinq minutes à pied. Vous verrez le panneau bleu.","That's it! Five minutes on foot. You'll see the blue sign.",[["Merci beaucoup ! Vous êtes très gentille.","Thank you so much! You're very kind.",4],["Merci ! Bonne journée !","Thanks! Have a nice day!",4]]],
+  ["Le musée ? C'est un peu loin. Prenez plutôt le bus 38, au coin de la rue.","The museum? It's a bit far. Better take bus 38 at the corner.",[["Ça prend combien de temps en bus ?","How long does it take by bus?",5],["Merci. Où est-ce que j'achète le ticket ?","Thanks. Where do I buy the ticket?",5]]],
+  ["Je vous en prie ! Bonne visite !","You're welcome! Enjoy your visit!",[["Merci, au revoir !","Thanks, goodbye!",-1]]],
+  ["Une quinzaine de minutes. Et vous payez directement dans le bus, par carte.","About fifteen minutes. And you pay right on the bus, by card.",[["Parfait, merci beaucoup !","Perfect, thank you so much!",-1],["Ah, c'est facile ! Merci !","Oh, that's easy! Thanks!",-1]]]]},
+ {id:"fr5",t:"Un malentendu",en:"Sorting out a misunderstanding",lvl:"B1",e:"🤝",who:["👩🏾","Chloé",1.25],n:[
+  ["Dis… t'es fâché contre moi ? Tu n'as pas répondu à mes messages hier.","Hey… are you mad at me? You didn't answer my messages yesterday.",[["Mais non ! Mon téléphone n'avait plus de batterie.","Not at all! My phone was out of battery.",1],["Un peu, pour être honnête. T'es pas venue à mon anniversaire.","A bit, to be honest. You didn't come to my birthday.",2]]],
+  ["Ouf ! Je croyais que tu m'en voulais.","Phew! I thought you were mad at me.",[["Pas du tout ! Tout va bien entre nous.","Not at all! We're all good.",4],["Jamais ! T'es ma meilleure amie.","Never! You're my best friend.",4]]],
+  ["Je sais… je suis vraiment désolée. Ma grand-mère a fait un malaise et j'ai dû aller à l'hôpital.","I know… I'm really sorry. My grandma was taken ill and I had to go to the hospital.",[["Oh, je savais pas ! Elle va bien ?","Oh, I didn't know! Is she okay?",3],["Pourquoi tu m'as pas prévenu ?","Why didn't you tell me?",3]]],
+  ["Elle va mieux, heureusement. J'étais tellement stressée que j'ai oublié de prévenir tout le monde.","She's better, luckily. I was so stressed that I forgot to tell everyone.",[["Je comprends. Je suis content qu'elle aille mieux.","I understand. I'm glad she's better.",4],["C'est pas grave, j'aurais fait pareil.","It's okay, I would've done the same.",4]]],
+  ["Merci de comprendre. On va boire un chocolat chaud pour fêter ça ?","Thanks for understanding. Shall we get a hot chocolate to celebrate?",[["Allez ! C'est toi qui paies, hein ?","Come on! You're paying, okay?",-1],["Bien sûr ! Ça m'a manqué de te parler.","Of course! I missed talking to you.",-1]]]]}
+]};
+
+/* recording + transcribing, shared */
+async function recordOnce(maxMs,onStart){if(!navigator.mediaDevices||!window.MediaRecorder)throw new Error("nomic");const stream=await navigator.mediaDevices.getUserMedia({audio:true});const ch=[];const mr=new MediaRecorder(stream);mr.ondataavailable=(e)=>{if(e.data&&e.data.size)ch.push(e.data)};
+ return await new Promise((ok)=>{mr.onstop=()=>{try{stream.getTracks().forEach(t=>t.stop())}catch(e){}ok(new Blob(ch,{type:mr.mimeType||"audio/mp4"}))};mr.start();REC.stopNow=()=>{if(mr.state==="recording")mr.stop()};onStart&&onStart();setTimeout(()=>{if(mr.state==="recording")mr.stop()},maxMs)})}
+async function hearIt(blob,onMsg){const pcm=await songPCM(blob);const res=await runASR(pcm,{es:"spanish",pt:"portuguese",fr:"french"}[st.lang],onMsg||(()=>{}));return cleanLyr(res.text||(res.chunks||[]).map(c=>c.x).join(" "))}
+function sayP(text,pitch){try{if(tts){tts.speak(String(text),{language:VL(),rate:.9}).catch(()=>{});return}const u=new SpeechSynthesisUtterance(String(text));u.lang=VL();u.rate=.88*(CL.speed||1);u.pitch=pitch||1;speechSynthesis.cancel();speechSynthesis.speak(u);return u}catch(e){}}
+/* ---------- offline conversations ---------- */
+const TK={c:null,i:0,log:[],xp:0,busy:false};
+function talkList(){const L3=TALKS[st.lang]||[],D2=(st.talks??={});return `<div class="tlist">${L3.map(t=>`<button data-talk="${t.id}"><span class="e">${t.e}</span><span><b>${esc(t.t)}</b><small>${esc(t.en)} · ${t.lvl}</small></span>${D2[t.id]?`<span class="done">✓ ${D2[t.id]}×</span>`:""}</button>`).join("")}</div>`}
+function startTalk(id){const c=(TALKS[st.lang]||[]).find(t=>t.id===id);if(!c)return;TK.c=c;TK.i=0;TK.log=[];TK.xp=0;tab("talk");drawTalk();partnerSays()}
+function wordsHTML(t){return wordsOf(t).map(w=>/\s/.test(w)?w:`<span class="w" data-w="${esc(w)}">${esc(w)}</span>`).join("")}
+function drawTalk(){const c=TK.c,box=$("talkBox");if(!c||!box)return;const nd=TK.i>=0?c.n[TK.i]:null;$("v-talk").classList.toggle("noen",!CL.en);
+ box.innerHTML=`<div class="thead"><button class="btn sm" data-t="back">← Back</button><h2>${c.e} ${esc(c.t)}</h2><button class="btn sm" data-t="en">${CL.en?"Hide EN":"Show EN"}</button></div>
+ <div class="who" id="tWho"><div class="av">${c.who[0]}</div><div><b>${esc(c.who[1])}</b><div class="note" style="margin:0">${esc(c.en)} · ${c.lvl} · ${accent().flag} ${esc(accent().name)}</div></div></div>
+ <div class="log">${TK.log.map(m=>`<div class="b ${m.me?"me":"p"}"><div class="tx">${m.me?esc(m.t):wordsHTML(m.t)}</div><div class="tr">${esc(m.en)}</div>${m.sc!=null?`<div class="sc">${m.sc>=80?"🔥":m.sc>=50?"👍":"🗣️"} ${m.heard?`You said: “${esc(m.heard)}” · ${m.sc}%`:"Tapped"}</div>`:""}${m.me?"":`<button class="mini" data-say="${esc(m.t)}" aria-label="Listen" style="margin-top:6px">🔊</button>`}</div>`).join("")}</div>
+ ${nd?`<div class="ans"><div class="mic"><button class="rec2" data-t="rec" aria-label="Say your answer">🎙️</button><div class="hint" id="tHint">Say one of these answers out loud<br>(or tap one)</div></div>${nd[2].map((o,k)=>`<button class="opt" data-opt="${k}">${esc(o[0])}<small>${esc(o[1])}</small></button>`).join("")}</div>`:
+ `<div class="card" style="text-align:center"><h3 style="font:800 22px 'Baloo 2',Lexend,sans-serif;margin:0">🎉 Conversation complete!</h3><p>+${TK.xp} XP · Play again and pick different answers to see other endings.</p><div class="row" style="justify-content:center"><button class="btn go" data-t="again">↻ Play again</button><button class="btn" data-t="list">More conversations</button></div></div>`}`;
+ const lg=box.querySelector(".log");if(lg&&lg.lastElementChild)lg.lastElementChild.scrollIntoView({block:"nearest"});window.scrollTo(0,document.body.scrollHeight)}
+function partnerSays(){const c=TK.c,nd=c.n[TK.i];if(!nd)return;TK.log.push({me:false,t:nd[0],en:nd[1]});drawTalk();const who=$("tWho");who&&who.classList.add("talking");const u=sayP(nd[0],c.who[2]);const stop=()=>{const w=$("tWho");w&&w.classList.remove("talking")};if(u){u.onend=stop;u.onerror=stop}setTimeout(stop,nd[0].length*90+800)}
+async function answer(k,heard,sc){const c=TK.c,nd=c.n[TK.i],o=nd[2][k];TK.log.push({me:true,t:o[0],en:o[1],heard,sc});const xp=heard?(sc>=80?3:sc>=50?2:1):1;TK.xp+=xp;addXP(xp);
+ if(o[2]===-1){TK.i=-1;(st.talks??={})[c.id]=((st.talks[c.id])||0)+1;addXP(5);TK.xp+=5;save();drawTalk();try{chime("done");confetti()}catch(e){}return}
+ TK.i=o[2];drawTalk();setTimeout(partnerSays,500)}
+$("talkBox").addEventListener("click",async(e)=>{const t=e.target,act=t.closest("[data-t]")?.dataset.t;
+ if(act==="back"||act==="list"){try{speechSynthesis.cancel()}catch(_){}renderNative();tab("native");return}
+ if(act==="en"){CL.en=!CL.en;drawTalk();return}
+ if(act==="again"){startTalk(TK.c.id);return}
+ const w=t.closest(".w");if(w){const word=w.dataset.w.replace(/[^\p{L}\p{N}'’-]/gu,""),m=lookup(word);say(word,true);openSheet(`<div class="wd"><b>${esc(word)}</b><button class="say" data-say="${esc(word)}" data-slow="1" aria-label="Listen">🔊</button></div><div class="mn" id="wmn">${m?esc(m):"…"}</div><div class="row"><button class="btn go" data-k="x">OK</button></div>`,()=>closeSheet());fillMeaning(word,$("wmn"),"See the English under the line.",!!m);return}
+ const op=t.closest("[data-opt]");if(op&&!TK.busy){op.classList.add("pick");setTimeout(()=>answer(+op.dataset.opt,null,null),250);return}
+ if(act==="rec"){const btn=t.closest("[data-t=rec]"),hint=$("tHint");if(TK.busy){if(btn.classList.contains("on")&&REC.stopNow)REC.stopNow();return}TK.busy=true;
+  try{const nd=TK.c.n[TK.i];const longest=Math.max(...nd[2].map(o=>wordsOf(o[0]).length));
+   const blob=await recordOnce(Math.max(4500,longest*900+2500),()=>{btn.classList.add("on");btn.textContent="⏹";hint.textContent="Listening… tap to stop"});
+   btn.classList.remove("on");btn.textContent="⏳";hint.textContent="Checking what you said…";
+   const heard=await hearIt(blob,(d)=>{if(d.type==="dl")hint.textContent="First time: downloading the listening AI ("+Math.round(d.p*100)+"%)…"});
+   let best=-1,bs=0;nd[2].forEach((o,k)=>{const ok=matchWords(o[0],heard),f=ok.length?ok.filter(Boolean).length/ok.length:0;if(f>bs){bs=f;best=k}});
+   TK.busy=false;if(best<0||bs<.35){btn.textContent="🎙️";hint.innerHTML=`We heard “${esc(heard||"…")}”. Try again, or tap an answer.`;return}
+   const sc=Math.round(bs*100);if(sc>=80)try{chime("good")}catch(_){}answer(best,heard,sc)}
+  catch(err){TK.busy=false;btn.classList.remove("on");btn.textContent="🎙️";hint.textContent=/claude/.test(location.hostname)?"The microphone works in the Home Screen app. Here, tap an answer.":String(err.message)==="nomic"?"This browser can't record. Tap an answer instead.":"Couldn't use the microphone (allow it in Settings → Apps → Safari → Microphone). Tap an answer instead."}}});
 /* ---------- the "Speak like a native" screen ---------- */
 const EAR={};
 function renderNative(){const box=$("nativeBox");if(!box)return;const A=ACCENTS[st.lang]||[],a=accent(),S=SOUNDS[st.lang]||[];
  const row=(t,ex,say1,speak)=>`<div class="ni"><div><b>${esc(t)}</b>${ex?`<div class="ex">${esc(ex)}</div>`:""}</div><div class="acts">${say1?`<button class="mini" data-say="${esc(say1)}" data-slow="1" aria-label="Listen">🔊</button>`:""}${speak?`<button class="mini" data-speak="${esc(speak)}" data-en="${esc(ex||"")}" aria-label="Say it">🎙️</button>`:""}</div></div>`;
  box.innerHTML=`<div class="ntop"><button class="btn sm" id="nativeBack">← Back</button><h2>🗣️ Speak like a native</h2></div>
  <div class="card"><h3>🌍 Your accent</h3><div class="regs">${A.map(x=>`<button class="chip" data-acc="${x.id}" aria-pressed="${x.id===a.id}">${x.flag} ${esc(x.name)}</button>`).join("")}</div><p style="margin:10px 0 0">${esc(a.intro)}</p><p class="note" style="margin:6px 0 0">The app's voice now uses this accent where your phone has it.</p></div>
+ <div class="card"><h3>🎭 Conversations (offline)</h3><p class="note" style="margin:0 0 10px">The other person talks, you answer out loud and get scored. Your choices change the conversation.</p>${talkList()}</div>
  <div class="card"><h3>👄 How it sounds</h3><div class="nl">${a.sound.map(x=>row(x[0],x[1],(x[1].split(/[,→]/)[0]||"").replace(/["“”]/g,"").trim())).join("")}</div></div>
  <div class="card"><h3>🎯 Sounds trainer</h3><p class="note" style="margin:0 0 10px">Hear each sound, say it, and play the ear game: which word did you hear?</p><div class="nl">${S.map((x,i)=>`<div class="snd"><div class="ntop"><span class="big">${esc(x.s)}</span><b style="flex:1">${esc(x.name)}</b></div><p style="margin:6px 0">${esc(x.tip)}</p><div class="ws">${x.words.map(w=>`<button class="chip" data-say="${esc(w)}" data-slow="1">${esc(w)}</button>`).join("")}</div><div class="row"><button class="btn sm" data-speak="${esc(x.words.slice(0,3).join(", "))}" data-en="">🎙️ Say these</button><button class="btn sm teal" data-ear="${i}">👂 Ear game</button></div><div class="ear" id="ear${i}"></div></div>`).join("")}</div></div>
  <div class="card"><h3>🔥 Slang ${a.flag}</h3><div class="nl">${a.slang.map(x=>row(x[0],x[1],x[0])).join("")}</div></div>
@@ -1761,6 +1941,7 @@ function renderNative(){const box=$("nativeBox");if(!box)return;const A=ACCENTS[
 function earRound(i){const S=SOUNDS[st.lang][i],pr=S.pairs[Math.floor(Math.random()*S.pairs.length)],pick=Math.random()<.5?0:1,el=$("ear"+i);EAR[i]={pr,pick};
  el.innerHTML=`<span class="note" style="width:100%">Listen… which word was it?</span>${pr.map((w,k)=>`<button class="btn sm" data-earpick="${i}|${k}">${esc(w)}</button>`).join("")}<button class="mini" data-earagain="${i}" aria-label="Hear again">🔁</button>`;say(pr[pick],true)}
 $("nativeBox").addEventListener("click",(e)=>{const t=e.target;
+ const tk=t.closest("[data-talk]");if(tk){startTalk(tk.dataset.talk);return}
  if(t.closest("#nativeBack")){tab("cards");return}
  const ac=t.closest("[data-acc]");if(ac){(st.accent??={})[st.lang]=ac.dataset.acc;save();renderNative();say(accent().slang[0][0]);return}
  const sp=t.closest("[data-speak]");if(sp){openSpeak(sp.dataset.speak,sp.dataset.en||"",{sub:accent().name});return}
