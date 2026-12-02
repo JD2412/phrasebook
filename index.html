@@ -1549,7 +1549,7 @@ $("songFeed").addEventListener("click",(e)=>{const c=e.target.closest(".clip");i
   const a=e.target.closest("[data-a]")?.dataset.a;if(!a){closeSheet();return}
   if(a==="play"){if(au.paused){document.querySelectorAll("#songFeed audio").forEach(o=>{if(o!==au)o.pause()});au.play().catch(()=>{})}else au.pause();return}
   if(a==="back"){au.currentTime=Math.max(0,au.currentTime-5);return}
-  if(a==="speed"){const R=[1,.85,.7];x.rate=R[(R.indexOf(x.rate||1)+1)%R.length];au.playbackRate=x.rate;e.target.closest("button").nextElementSibling.textContent=x.rate<1?x.rate+"×":"Speed";msSave(x);return}
+  if(a==="speed"){const R=[1,.85,.75,.5];x.rate=R[(R.indexOf(x.rate||1)+1)%R.length];au.playbackRate=x.rate;e.target.closest("button").nextElementSibling.textContent=x.rate<1?String(x.rate).replace(/^0/,"0")+"×":"Speed";const st0=c.querySelector(".aistat");if(st0){st0.textContent=x.rate<1?`🐢 Speed ${x.rate}× (tap again for slower)`:"Normal speed";clearTimeout(st0._t);st0._t=setTimeout(()=>{st0.textContent=""},1800)}msSave(x);return}
   if(a==="loop"){const b=e.target.closest("button"),L3=[...c.querySelectorAll(".ln2[data-t]")];if(SG.loop&&SG.loop.id===x.id){SG.loop=null;b.setAttribute("aria-pressed","false");b.nextElementSibling.textContent="Loop line";return}
    if(!L3.length){openSheet(`<div class="mn">Looping a line needs timed lyrics. Tap ⋯ More → ✨ Auto lyrics first.</div><div class="row"><button class="btn go" data-k="x">OK</button></div>`,()=>closeSheet());return}
    const k=Math.max(0,L3.findIndex(l=>l.classList.contains("now")));SG.loop={id:x.id,k};b.setAttribute("aria-pressed","true");b.nextElementSibling.textContent="Looping";au.currentTime=+L3[k].dataset.t;au.play().catch(()=>{});return}
