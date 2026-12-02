@@ -1,5 +1,5 @@
-/* Phrasebook Coach offline worker: version 4ee6515ae9 */
-const V="pc-4ee6515ae9",CORE=["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "asr/worker.js", "asr/engine.js", "asr/transformers.min.js", "asr/ort.js", "asr/ort.wasm"],FONTS="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Lexend:wght@400;500;600;700&display=swap";
+/* Phrasebook Coach offline worker: version 24f6de5337 */
+const V="pc-24f6de5337",CORE=["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "asr/worker.js", "asr/engine.js", "asr/transformers.min.js", "asr/ort.js", "asr/ort.wasm"],FONTS="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Lexend:wght@400;500;600;700&display=swap";
 self.addEventListener("install",(e)=>{e.waitUntil((async()=>{const c=await caches.open(V);await c.addAll(CORE);
  try{const r=await fetch(FONTS);const css=await r.clone().text();await c.put(FONTS,r);const urls=[...css.matchAll(/url\((https:[^)]+)\)/g)].map(m=>m[1]);await Promise.all(urls.map(u=>fetch(u,{mode:"cors"}).then(x=>c.put(u,x)).catch(()=>{})))}catch(err){}
  self.skipWaiting()})())});
