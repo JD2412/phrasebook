@@ -499,6 +499,35 @@ nav.tabs button{display:grid;place-items:center;gap:2px}nav.tabs svg{width:22px;
 .dictout .dsrc{font-size:11px;color:var(--soft);margin-top:8px}
 .dictout .dw{display:flex;align-items:center;gap:8px;margin-top:10px}
 .dictout .dw b{font:800 24px "Baloo 2",Lexend,sans-serif}
+
+/* ---------- speak like a native ---------- */
+.nhub{background:linear-gradient(135deg,var(--cover2),var(--stamp));color:#fff;border:0;margin-bottom:14px;cursor:pointer;text-align:start;width:100%;font:inherit;display:block}
+.nhub h2{font:800 22px "Baloo 2",Lexend,sans-serif;margin:0 0 4px}
+.nhub p{margin:0;opacity:.92}
+#v-native .nwrap{max-width:820px;margin:0 auto;display:grid;gap:14px}
+#v-native .ntop{display:flex;align-items:center;gap:10px}
+#v-native .ntop h2{font:800 26px "Baloo 2",Lexend,sans-serif;margin:0;flex:1}
+#v-native .regs{display:flex;flex-wrap:wrap;gap:8px}
+#v-native .regs .chip[aria-pressed=true]{background:var(--stamp);color:#fff;border-color:var(--stamp)}
+#v-native h3{font:800 19px "Baloo 2",Lexend,sans-serif;margin:0 0 8px}
+#v-native .nl{display:grid;gap:8px}
+#v-native .ni{display:flex;align-items:flex-start;gap:10px;border-top:1px solid var(--line);padding-top:8px}
+#v-native .ni:first-child{border-top:0;padding-top:0}
+#v-native .ni b{font-weight:700}
+#v-native .ni .ex{color:var(--soft);font-size:14px}
+#v-native .ni .acts{margin-inline-start:auto;display:flex;gap:6px;flex:none}
+#v-native .mini{border:1px solid var(--line);background:var(--page);color:var(--ink);border-radius:99px;min-width:40px;height:40px;cursor:pointer;font-size:16px}
+#v-native .snd{border:1px solid var(--line);border-radius:16px;padding:12px}
+#v-native .snd .big{font:800 30px "Baloo 2",Lexend,sans-serif;color:var(--stamp)}
+#v-native .snd .ws{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+#v-native .ear{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+#v-native .ear .btn.right{background:var(--good);color:#fff}#v-native .ear .btn.wrong{background:var(--bad);color:#fff}
+.wsheet .spk-t{font:800 26px/1.25 "Baloo 2",Lexend,sans-serif;margin:4px 0}
+.wsheet .spk-t .ok{color:var(--good)}.wsheet .spk-t .no{color:var(--bad);text-decoration:underline wavy}
+.wsheet .rec{width:84px;height:84px;border-radius:50%;border:0;background:var(--bad);color:#fff;font-size:34px;cursor:pointer;box-shadow:0 8px 24px rgba(192,57,43,.35);display:block;margin:10px auto}
+.wsheet .rec.on{animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.08);box-shadow:0 0 0 14px rgba(192,57,43,.15)}}
+.wsheet .score{font:800 40px "Baloo 2",Lexend,sans-serif;text-align:center}
 </style>
 </head>
 <body>
@@ -546,11 +575,12 @@ nav.tabs button{display:grid;place-items:center;gap:2px}nav.tabs svg{width:22px;
 </section>
 <section class="view" id="v-clips"><div class="feed" id="feed"></div></section>
 <section class="view" id="v-songs"><div class="feed" id="songFeed"></div></section>
+<section class="view" id="v-native"><div class="nwrap" id="nativeBox"></div></section>
 <section class="view" id="v-cards">
   <div class="grid">
     <div><div class="flash" id="flash" tabindex="0" role="button" aria-label="Flip card"></div>
       <div class="row"><button class="btn" id="again">Again</button><button class="btn teal" id="good">Got it</button><button class="btn sm" id="speakCard">🔊 Listen</button></div><p class="note" id="cardInfo"></p></div>
-    <div><div class="card" style="margin-bottom:14px"><h2 style="font-size:20px">📖 Look up a word</h2><div class="row" style="margin-top:8px"><input id="dictQ" style="flex:1;min-height:48px;font-size:17px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--page);color:var(--ink)" placeholder="Type any word or slang…" autocapitalize="off" autocomplete="off" spellcheck="false"><button class="btn go" id="dictGo">Search</button></div><div id="dictOut" class="dictout"></div></div>
+    <div><button class="card nhub" id="nativeOpen"><h2>🗣️ Speak like a native</h2><p>Pick your accent (Brazil, Spain, Mexico, Argentina, France, Québec), train the tricky sounds, learn real slang, and get scored when you speak.</p></button><div class="card" style="margin-bottom:14px"><h2 style="font-size:20px">📖 Look up a word</h2><div class="row" style="margin-top:8px"><input id="dictQ" style="flex:1;min-height:48px;font-size:17px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--page);color:var(--ink)" placeholder="Type any word or slang…" autocapitalize="off" autocomplete="off" spellcheck="false"><button class="btn go" id="dictGo">Search</button></div><div id="dictOut" class="dictout"></div></div>
     <div class="card"><h2 style="font-size:20px">Your words</h2><ul class="wl" id="allWords"></ul></div></div>
   </div>
 </section>
@@ -876,7 +906,7 @@ function scoreSay(target,heard){const a=norm(target).split(" ").filter(Boolean),
  const shown=String(target).split(/\s+/).filter(w=>norm(w));return {pct:Math.round(got.reduce((x,y)=>x+y,0)/a.length*100),marks:shown.map((w,k)=>[w,got[k]>=.8?"ok":got[k]>=.5?"close":"miss"])}}
 /* capabilities: Claude (sample), voice (tts, else the browser's voice), dictation */
 let sample=null,tts=null,dict=null;
-function say(text,slow){const lang=LANGS[st.lang][1];if(tts){tts.speak(String(text),{language:lang,rate:slow?.7:.95}).catch(()=>{});return}try{const u=new SpeechSynthesisUtterance(String(text));u.lang=lang;u.rate=slow?.6:.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function say(text,slow){const lang=VL();if(tts){tts.speak(String(text),{language:lang,rate:slow?.7:.95}).catch(()=>{});return}try{const u=new SpeechSynthesisUtterance(String(text));u.lang=lang;u.rate=slow?.6:.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 document.addEventListener("click",(e)=>{const b=e.target.closest("[data-say]");if(b){say(b.dataset.say,b.dataset.slow==="1")}});
 function addXP(n){st.xp+=n;{const d0=new Date().toDateString();if(!st.xpDay||st.xpDay.d!==d0)st.xpDay={d:d0,x:0};st.xpDay.x+=n}const d=new Date().toDateString();if(!st.days.includes(d))st.days.push(d);save()}
 
@@ -1275,7 +1305,7 @@ async function playClip(i,from=0){const run=++CL.run;try{speechSynthesis.cancel(
  for(let j=from;j<c.l.length;j++){if(run!==CL.run)return;const ln=el.querySelector(`.ln2[data-j="${j}"]`);el.querySelectorAll(".pbars .pb").forEach((s2,k)=>{s2.classList.toggle("done",k<j);s2.classList.toggle("now",k===j)});const fxp=storyLine(el,c,j,run);el.querySelectorAll(".ln2").forEach(x=>x.classList.toggle("now",x===ln));ln.scrollIntoView({block:"nearest"});await Promise.all([speakLine(c.l[j][0],ln,run),fxp])}
  if(run===CL.run){CL.pitch=1;el.querySelectorAll(".stage .ch").forEach(ch=>ch.classList.remove("talk","dim"));el.classList.remove("playing");beat(false);el.querySelectorAll(".w").forEach(w=>w.classList.remove("hit"));el.querySelectorAll(".pbars .pb").forEach(s2=>{s2.classList.add("done");s2.classList.remove("now")});setTimeout(()=>{if(run===CL.run)showQuiz(i)},700)}}
 /* 0.5×: say the line one word at a time, slowly, lighting each word (works even where the phone ignores very slow rates) */
-async function speakSlow(text,ln,run){const ws=[...ln.querySelectorAll(".w")],lang=LANGS[st.lang][1];
+async function speakSlow(text,ln,run){const ws=[...ln.querySelectorAll(".w")],lang=VL();
  for(const w of ws){if(run!==CL.run)return;ws.forEach(x=>x.classList.toggle("hit",x===w));const word=w.textContent.replace(/[^\p{L}\p{N}'’-]/gu,"");if(!word)continue;
   await new Promise(res=>{let done=false;const fin=()=>{if(!done){done=true;res()}};setTimeout(fin,900+word.length*180);
    try{if(tts){tts.speak(word,{language:lang,rate:.6}).then(fin,fin);return}const u=new SpeechSynthesisUtterance(word);u.lang=lang;u.rate=.6;u.pitch=CL.pitch||1;u.onend=fin;u.onerror=fin;speechSynthesis.speak(u)}catch(e){fin()}});
@@ -1285,9 +1315,9 @@ function speakLine(text,ln,run){if((CL.speed||1)<=.5)return speakSlow(text,ln,ru
  /* fallback highlight timing: share the line's length out by word length */
  const est=Math.max(900,text.length*(66/(CL.speed||1))),tot=ws.reduce((a,w)=>a+w.textContent.length+1,0);let k=0,t0=Date.now();const lit=(n)=>ws.forEach((w,q)=>w.classList.toggle("hit",q===n));
  timer=setInterval(()=>{if(run!==CL.run){clearInterval(timer);return}const el2=Date.now()-t0;let acc=0,n=0;for(;n<ws.length;n++){acc+=(ws[n].textContent.length+1)/tot*est;if(acc>el2)break}if(n!==k){k=n;lit(n)}if(el2>est+2500)fin()},60);lit(0);
- try{const u=new SpeechSynthesisUtterance(text.replace(/\(.*?\)/g,""));u.lang=LANGS[st.lang][1];u.rate=rate;u.pitch=CL.pitch||1;
+ try{const u=new SpeechSynthesisUtterance(text.replace(/\(.*?\)/g,""));u.lang=VL();u.rate=rate;u.pitch=CL.pitch||1;
   let bounded=false;u.onboundary=(e)=>{if(e.name&&e.name!=="word")return;if(!bounded){bounded=true;clearInterval(timer)}let pos=0;for(let q=0;q<ws.length;q++){const at=text.indexOf(ws[q].textContent,pos);if(at>=e.charIndex-1){lit(q);break}pos=at+ws[q].textContent.length}};
-  u.onend=fin;u.onerror=fin;speechSynthesis.speak(u)}catch(e){if(tts){tts.speak(text,{language:LANGS[st.lang][1],rate}).then(fin,fin)}else setTimeout(fin,est)}})}
+  u.onend=fin;u.onerror=fin;speechSynthesis.speak(u)}catch(e){if(tts){tts.speak(text,{language:VL(),rate}).then(fin,fin)}else setTimeout(fin,est)}})}
 $("feed").addEventListener("click",(e)=>{const clip=e.target.closest(".clip");if(!clip)return;const i=+clip.dataset.i,c=clipList()[i];
  if(e.target.closest(".tapstart")){CL.unlocked=true;e.target.closest(".tapstart").remove();CL.i=i;playClip(i);return}
  const gs=e.target.closest("[data-gsave]");if(gs){const [w,m]=gs.dataset.gsave.split("|");const W=(st.words??={})[st.lang]??=[];if(!W.some(x=>x.w===w)){W.unshift({w,m});addXP(1);save()}gs.textContent="✓ Saved to Practice";return}
@@ -1301,7 +1331,7 @@ $("feed").addEventListener("click",(e)=>{const clip=e.target.closest(".clip");if
   const now=clip.querySelector(".lyr .ln2.now");CL.unlocked=true;playClip(i,now?+now.dataset.j:0)}
  if(act==="en"){CL.en=!CL.en;$("feed").querySelectorAll(".clip").forEach(x=>x.classList.toggle("noen",!CL.en));$("feed").querySelectorAll('[data-a="en"]').forEach(b=>{b.setAttribute("aria-pressed",!CL.en);b.nextElementSibling.textContent=CL.en?"Hide EN":"Show EN"})}
  if(act==="save"){const W=(st.words??={})[st.lang]??=[];let n=0;for(const [k,v] of Object.entries(c.g||{}))if(!W.some(x=>x.w===k)){W.push({w:k,m:v});n++}save();addXP(n?3:0);a.nextElementSibling.textContent=n?`+${n} saved`:"Saved"}
- if(act==="shadow"){CL.run++;try{speechSynthesis.cancel()}catch(e){}beat(false);play({u:-5,l:-1,title:"Say it: "+c.t,items:c.l.filter(l=>l[0].split(" ").length>1).map(l=>({type:"shadow",t:l[0],en:l[1]}))})}});
+ if(act==="shadow"){CL.run++;try{speechSynthesis.cancel()}catch(e){}beat(false);clip.classList.remove("playing");const now=clip.querySelector(".lyr .ln2.now");let j=now?+now.dataset.j:0;const go=()=>openSpeak(c.l[j][0],c.l[j][1],{sub:c.t+" · line "+(j+1)+" of "+c.l.length,next:j<c.l.length-1?()=>{j++;go()}:null});go()}});
 /* PRACTICE: flashcards from words you've learned in the course and chats */
 let card=null,flipped=false;
 function deck(){const out=[];for(let u=0;u<C().length;u++){if(done()[key(u,0)])out.push(...C()[u].w.slice(0,5));if(done()[key(u,1)])out.push(...C()[u].w.slice(5))}let list=out.map(r=>({w:tgt(r),m:r[0]}));if(list.length<5)list=C()[0].w.map(r=>({w:tgt(r),m:r[0]}));for(const x of (st.words&&st.words[st.lang]||[]))if(!list.some(y=>y.w===x.w))list.push(x);return list}
@@ -1312,7 +1342,7 @@ $("good").onclick=()=>{if(!card)return;const k=st.lang+"|"+card.w;st.cards[k]=Ma
 $("again").onclick=()=>{if(!card)return;st.cards[st.lang+"|"+card.w]=0;save();nextCard()};$("speakCard").onclick=()=>card&&say(card.w);
 /* NAV + LANGUAGE */
 function langs(){$("langs").innerHTML=Object.entries(LANGS).map(([k,[n,,,f]])=>`<button class="lb" data-lang="${k}" aria-pressed="${k===st.lang}">${f} ${esc(n.replace(" (Brazil)",""))}</button>`).join("")}
-$("langs").onclick=(e)=>{const b=e.target.closest("[data-lang]");if(!b)return;st.lang=b.dataset.lang;st.focus=null;save();langs();renderPath();renderChat();if($("v-clips").classList.contains("on")){CL.run++;buildFeed()}if($("v-cards").classList.contains("on"))nextCard();if($("v-songs").classList.contains("on")){renderSongs();renderMySongs()}};
+$("langs").onclick=(e)=>{const b=e.target.closest("[data-lang]");if(!b)return;st.lang=b.dataset.lang;st.focus=null;save();langs();renderPath();renderChat();if($("v-clips").classList.contains("on")){CL.run++;buildFeed()}if($("v-cards").classList.contains("on"))nextCard();if($("v-songs").classList.contains("on")){renderSongs();renderMySongs()}if($("v-native").classList.contains("on"))renderNative()};
 $("lvl").value=st.lvl;$("lvl").onchange=()=>{st.lvl=$("lvl").value;save();renderPath()};
 function tab(v){closeSheet();if(v!=="clips"){CL.run++;try{speechSynthesis.cancel()}catch(e){}beat(false)}else{buildFeed();CL.i=-1;setTimeout(()=>{if(CL.unlocked){CL.i=0;playClip(0)}},200)}document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));if(v==="cards")nextCard();if(v==="songs"){renderSongs();renderMySongs()}if(v==="learn")renderPath();if(v==="coach")opener();window.scrollTo(0,0)}
 document.querySelector("nav.tabs").onclick=(e)=>{const b=e.target.closest("button");if(b)tab(b.dataset.v)};
@@ -1531,8 +1561,8 @@ async function drawSongs(){const f=$("songFeed");if(!f)return;let all=[],ok=true
  if(keep){const k2=[...f.querySelectorAll(".clip")].find(c=>c.dataset.key===keep);if(k2)k2.scrollIntoView()}}
 function songWordSheet(x,c,wEl){const w=wEl.dataset.w.replace(/[^\p{L}\p{N}'’-]/gu,""),ln=wEl.closest(".ln2"),au=c.querySelector("audio");if(au&&!au.paused)au.pause();say(w,true);
  const m=lookup(w),W=(st.words??={})[st.lang]??=[],saved=W.some(v=>norm(v.w)===norm(w)),line=ln.querySelector(".en")?ln.childNodes:null,text=[...ln.querySelectorAll(".w")].map(v=>v.textContent).join(" "),en=ln.querySelector(".en")?.textContent||"";
- openSheet(`<div class="wd"><b>${esc(w)}</b><button class="say" data-say="${esc(w)}" data-slow="1" aria-label="Listen">🔊</button></div><div class="mn" id="wmn">${m?esc(m):"…"}</div><div class="ctx">${markIn(text,w)}${en?`<small>${esc(en)}</small>`:""}</div><div class="row"><button class="btn teal" data-k="save"${saved?" disabled":""}>${saved?"✓ In your Practice words":"＋ Save word"}</button><button class="btn go" data-k="go">▶ Keep listening</button></div>`,
-  (k,b)=>{if(k==="save"){const mm=m||($("wmn")?.textContent||"").replace(/ ·.*$/,"");if(!W.some(v=>norm(v.w)===norm(w))){W.unshift({w,m:mm});addXP(1);save()}b.textContent="✓ Saved to Practice";b.disabled=true}if(k==="go"){closeSheet();if(au)au.play().catch(()=>{})}});
+ openSheet(`<div class="wd"><b>${esc(w)}</b><button class="say" data-say="${esc(w)}" data-slow="1" aria-label="Listen">🔊</button></div><div class="mn" id="wmn">${m?esc(m):"…"}</div><div class="ctx">${markIn(text,w)}${en?`<small>${esc(en)}</small>`:""}</div><div class="row"><button class="btn teal" data-k="save"${saved?" disabled":""}>${saved?"✓ In your Practice words":"＋ Save word"}</button><button class="btn sm" data-k="sayline">🎙️ Say this line</button><button class="btn go" data-k="go">▶ Keep listening</button></div>`,
+  (k,b)=>{if(k==="save"){const mm=m||($("wmn")?.textContent||"").replace(/ ·.*$/,"");if(!W.some(v=>norm(v.w)===norm(w))){W.unshift({w,m:mm});addXP(1);save()}b.textContent="✓ Saved to Practice";b.disabled=true}if(k==="go"){closeSheet();if(au)au.play().catch(()=>{})}if(k==="sayline")openSpeak(text,en)});
  fillMeaning(w,$("wmn"),en?"See the English line below for the meaning here.":"Not found. On the first Songs card, get the full dictionary or offline English.",!!m)}
 
 /* ---------- find the real lyrics online (LRCLIB, a free open lyrics library). Saved with the song, so they work offline after ---------- */
@@ -1591,6 +1621,153 @@ async function dictSearch(){const q=$("dictQ").value.trim(),out=$("dictOut");if(
  if(!m&&!r){let v=null;try{v=await mtWord(q)}catch(e){}h+=v?`<p style="margin:6px 0 0;font-size:18px">${esc(v)} <small class="note">· translated on your phone</small></p>`:`<p class="note">Not found. ${(await dictReady(st.lang))?"Check the spelling, or try the word without endings.":"Get the full dictionary on the first card of the 🎵 Songs tab (once, with internet)."}</p>`;if(v)h=h.replace("</div>",`</div><span hidden id="dictMean">${esc(v)}</span>`)}
  out.innerHTML=h;const sv=$("dictSave");if(sv)sv.onclick=()=>{const mm=m||(r?dictShort(r):$("dictMean")?.textContent);if(!mm){sv.textContent="No meaning to save";return}const W=(st.words??={})[st.lang]??=[];if(!W.some(v=>norm(v.w)===norm(q))){W.unshift({w:q,m:mm});addXP(1);save()}sv.textContent="✓ Saved";sv.disabled=true}}
 $("dictGo").onclick=dictSearch;$("dictQ").onkeydown=(e)=>{if(e.key==="Enter")dictSearch()};
+/* ---------- SPEAK LIKE A NATIVE: regions (voice + how people really talk) and the sounds trainer ---------- */
+const ACCENTS={
+pt:[
+ {id:"br",name:"Brazil",flag:"🇧🇷",voice:"pt-BR",
+  intro:"Brazilian Portuguese is musical and open. Words flow into each other, and people use \"a gente\" for \"we\" and \"você\" (or \"cê\") for \"you\".",
+  sound:[["t and d before i sound like \"tch\" and \"dj\"","tia → \"tchia\", dia → \"djia\", noite → \"noitchi\""],["final e sounds like i, final o like u","leite → \"leitchi\", carro → \"cahu\""],["r at the start or rr sounds like an English h","Rio → \"Hiu\", carro → \"cahu\""],["final l sounds like u","Brasil → \"Brasiu\", legal → \"legau\""],["nasal vowels hum through your nose","pão, mãe, bem, sim"]],
+  grammar:[["\"a gente\" = we (with he/she verb)","A gente vai = We're going"],["você / cê = you","Cê vai? = Are you going?"],["pra = para","Vou pra casa = I'm going home"],["ir + verb for the future","Vou comer = I'll eat"]],
+  regions:[["Rio de Janeiro","s and z before a consonant sound like \"sh\": \"meshmo\", \"doish\". Slang: maneiro (cool), mermão (bro)."],["São Paulo","r in the middle can sound like English r: \"porta\". Slang: meu (dude), mano (bro), da hora (awesome)."],["Northeast","Open vowels, t and d stay hard: \"tia\" not \"tchia\". Slang: oxente! / vixe! (wow!), arretado (awesome)."],["South","Uses \"tu\" instead of você. Slang: bah! (wow), tchê (buddy), guri / guria (boy / girl)."]],
+  slang:[["beleza","cool / all good / okay"],["massa","awesome"],["legal","cool, nice"],["mano","bro"],["cara","dude, guy"],["valeu","thanks"],["tô de boa","I'm chilling"],["sei lá","dunno"],["que isso!","no way! / come on!"],["bora","let's go"],["rolê","outing, hangout"],["zoar","to tease, to mess around"],["treta","drama, a fight"],["top","great"]],
+  fillers:[["né?","right? (at the end of anything)"],["tipo","like"],["então","so…"],["aí","and then"],["sabe?","you know?"],["nossa!","wow!"],["enfim","anyway"]],
+  short:[["estou → tô","Tô cansado"],["está → tá","Tá bom"],["você → cê","Cê vem?"],["para → pra","Pra onde?"],["para a → pra","Vou pra praia"],["não é? → né?","Legal, né?"],["estava → tava","Tava em casa"],["deixa eu ver → xô ver","Xô ver…"]],
+  text:[["kkkk","hahaha"],["vc","você"],["tb / tbm","também (also)"],["blz","beleza (ok)"],["vlw","valeu (thanks)"],["pq","porque / por que"],["msm","mesmo (really / same)"],["tmj","tamo junto (I got you)"],["sdds","saudades (miss you)"],["fds","fim de semana (weekend)"]]}
+],
+es:[
+ {id:"es",name:"Spain",flag:"🇪🇸",voice:"es-ES",
+  intro:"Spanish from Spain is fast and crisp. People use \"vosotros\" for \"you all\" and the famous \"th\" sound.",
+  sound:[["z and c (before e, i) sound like English \"th\"","gracias → \"grathias\", zapato → \"thapato\""],["j and g (before e, i) are a strong rasp in the throat","jamón, gente, ajo"],["final s is clear","¿Cómo estás?"],["final d is soft or disappears","Madrid → \"Madri\", cansado → \"cansao\""]],
+  grammar:[["vosotros = you all (friends)","¿Vosotros venís? = Are you all coming?"],["present perfect for today","Hoy he comido paella = Today I ate paella"],["vale = okay","Vale, nos vemos"],["tío / tía = dude","¿Qué pasa, tío?"]],
+  regions:[["Madrid","Clear \"th\" for z/c and strong j. Slang: mola (it's cool), guay (cool), quedar (to meet up)."],["Andalusia","Drops many s and d sounds: \"pescado\" → \"pecao\". Fast and very friendly."],["Canary Islands","Sounds closer to Latin America: no \"th\" sound, \"ustedes\" for \"you all\"."]],
+  slang:[["guay","cool"],["mola","it's cool (me mola = I like it)"],["tío / tía","dude, girl"],["vale","okay"],["flipar","to be amazed"],["currar","to work"],["pasta","money"],["quedar","to meet up"],["mogollón","loads"],["chaval","kid, young guy"],["qué fuerte","no way / that's crazy"],["ni de coña","no way"]],
+  fillers:[["o sea","I mean / like"],["pues","well…"],["vale","okay"],["bueno","well / anyway"],["¿sabes?","you know?"],["en plan","like (en plan, muy raro)"],["¿no?","right?"]],
+  short:[["para → pa'","Voy pa' casa"],["nada → na'","No pasa na'"],["-ado → -ao","cansado → cansao"],["¿qué tal? → ¿qué pasa?","¿Qué pasa, tío?"],["está bien → vale","Vale, guay"]],
+  text:[["jaja / jajaja","hahaha"],["xq / pq","porque"],["q","que"],["tb","también"],["dnd","dónde"],["tqm","te quiero mucho"],["porfa","por favor"],["finde","fin de semana (weekend)"]]},
+ {id:"mx",name:"Mexico",flag:"🇲🇽",voice:"es-MX",
+  intro:"Mexican Spanish is clear and melodic, with lots of friendly slang. No \"th\" sound and \"ustedes\" for \"you all\".",
+  sound:[["z and c sound like s","gracias → \"grasias\""],["clear, even vowels","every vowel said fully: \"¿qué onda?\""],["sing-song intonation, rising at the end of phrases","¿Neta? ¿En serio?"],["x can sound like h, s or sh","México → \"Méhico\", Xochimilco → \"Sochimilco\""]],
+  grammar:[["ustedes = you all","¿Ustedes vienen?"],["preterite for today","Hoy comí tacos"],["diminutives everywhere","ahorita (right now… or later!), cafecito"],["¿mande? = pardon?","¿Mande? No te oí"]],
+  regions:[["Mexico City","Fast, sing-song, lots of \"güey\" between friends."],["North (Monterrey)","Stronger \"ch\" like \"sh\": \"mushacho\". Slang: plebe (friends)."],["Yucatán","Influenced by Maya; very soft and calm rhythm."]],
+  slang:[["¿qué onda?","what's up?"],["chido","cool"],["padre","cool, awesome"],["neta","really, for real"],["güey","dude (casual, only with friends)"],["chamba","job"],["lana","money"],["¡órale!","wow! / okay, let's go!"],["fresa","posh, preppy"],["cuate","buddy"],["no manches","no way!"],["ahorita","right now (or later…)"]],
+  fillers:[["este…","um…"],["o sea","I mean"],["¿no?","right?"],["pues","well"],["¿verdad?","right?"],["bueno","well"]],
+  short:[["para → pa'","Vámonos pa' la casa"],["¿qué onda? → ¿qué onda, güey?","casual greeting"],["está bien → ta' bien","Ta' bien"],["mira → mira nomás","look at that!"]],
+  text:[["jaja","haha"],["xq","porque"],["q","que"],["ntc","ni te creas (just kidding)"],["alv","no way! (rude, careful)"],["tqm","te quiero mucho"],["bn","bien"]]},
+ {id:"ar",name:"Argentina",flag:"🇦🇷",voice:"es-AR",
+  intro:"Argentine Spanish sounds almost Italian. \"Vos\" replaces \"tú\", and ll and y sound like \"sh\".",
+  sound:[["ll and y sound like \"sh\" (or \"zh\")","calle → \"cashe\", yo → \"sho\""],["Italian-like melody, long stressed vowels","¿Viste? ¡Qué lindo!"],["final s often sounds like h","mismo → \"mihmo\""]],
+  grammar:[["vos instead of tú","vos sos (you are), vos tenés (you have)"],["commands with vos","vení (come), mirá (look), decime (tell me)"],["che = hey","Che, ¿vamos?"],["ustedes = you all","¿Ustedes vienen?"]],
+  regions:[["Buenos Aires","\"sh\" for ll and y, fast and expressive. Slang: boludo (dude), bárbaro (great)."],["Córdoba","Stretches the syllable before the stress: \"Córdoooba\". Very funny accent."]],
+  slang:[["che","hey, buddy"],["boludo","dude (friends only)"],["re","very (re lindo = super nice)"],["bárbaro","great"],["laburo","job"],["mina","girl"],["pibe","kid, guy"],["copado","cool"],["quilombo","a mess"],["posta","for real"],["mango","peso, money"]],
+  fillers:[["¿viste?","you know? / see?"],["che","hey"],["dale","okay, sure"],["bueno","well"],["tipo","like"]],
+  short:[["tú eres → vos sos","Vos sos genial"],["está bien → dale","Dale, nos vemos"],["mira → mirá","Mirá esto"]],
+  text:[["jaja","haha"],["xq","porque"],["q","que"],["tmb","también"],["bld","boludo (dude)"]]}
+],
+fr:[
+ {id:"fr",name:"France",flag:"🇫🇷",voice:"fr-FR",
+  intro:"French from France is smooth and linked: words run together (liaison), and lots of letters at the end are silent.",
+  sound:[["u: say \"ee\" with rounded lips","tu, rue, salut"],["r in the back of the throat (like a soft gargle)","Paris, rouge, merci"],["nasal vowels: an/en, on, in","enfant, bon, vin"],["final letters are usually silent","petit → \"peti\", vous → \"vou\""],["liaison: link a final letter to the next vowel","les amis → \"lé-z-ami\""]],
+  grammar:[["on = we (spoken)","On y va = Let's go"],["drop the \"ne\" when speaking","Je sais pas = I don't know"],["questions with rising tone","Tu viens ? = Are you coming?"],["tu with friends, vous with adults","Vous allez bien ?"]],
+  regions:[["Paris","Fast, lots of verlan (backwards slang): meuf (femme), relou (lourd), chelou (louche)."],["South (Marseille)","Sings, says the final e: \"une bell-e journée\". Slang: fada (crazy), dégun (nobody)."],["Belgium / Switzerland","Septante (70), nonante (90). Belgium: \"une fois\" at the end of sentences."]],
+  slang:[["ouf","crazy (fou backwards)"],["meuf","girl (femme backwards)"],["kiffer","to love, to like"],["relou","annoying"],["chelou","weird"],["grave","totally"],["trop","so, really (trop bien)"],["bouffer","to eat"],["le boulot","work, job"],["un pote","a buddy"],["la thune","money"],["c'est chaud","it's tough / it's intense"]],
+  fillers:[["genre","like"],["du coup","so"],["en fait","actually"],["bref","anyway"],["bah","well…"],["hein ?","huh? / right?"],["quoi","(at the end) you know"]],
+  short:[["je ne sais pas → chais pas","Chais pas, moi"],["tu es → t'es","T'es où ?"],["il y a → y a","Y a personne"],["je suis → chuis","Chuis crevé"],["ce n'est pas → c'est pas","C'est pas grave"],["il faut → faut","Faut y aller"]],
+  text:[["mdr","LOL (mort de rire)"],["ptdr","ROFL"],["jsp","je sais pas"],["slt","salut"],["stp","s'il te plaît"],["bcp","beaucoup"],["tkt","t'inquiète (don't worry)"],["dsl","désolé (sorry)"],["cc","coucou (hi)"]]},
+ {id:"ca",name:"Québec",flag:"🍁",voice:"fr-CA",
+  intro:"Québec French keeps old French sounds and adds its own words. It sounds relaxed and very expressive.",
+  sound:[["t and d before i and u become \"ts\" and \"dz\"","tu → \"tsu\", dire → \"dzire\""],["short i, u, ou sound more open","petite → \"petsɪte\""],["long vowels can sound like two sounds","père → \"paère\""],["ending -oi can sound like \"oé\"","moi → \"moé\", toi → \"toé\""]],
+  grammar:[["tu-tu questions","Tu viens-tu ? = Are you coming?"],["on = we","On s'en va = We're leaving"],["\"pantoute\" = not at all","Pas pantoute !"],["\"là\" at the end","C'est bon, là"]],
+  regions:[["Montréal","Mix of French and English words: \"c'est cute\", \"checker\"."],["Québec City","Slightly more traditional sounds."]],
+  slang:[["char","car"],["blonde / chum","girlfriend / boyfriend"],["c'est le fun","it's fun"],["pantoute","not at all"],["tiguidou","great, all good"],["jaser","to chat"],["magasiner","to go shopping"],["dépanneur","corner store"],["ben là !","come on!"],["capoter","to freak out (with joy or fear)"],["niaiseux","silly"]],
+  fillers:[["là","(everywhere) like, now"],["genre","like"],["faque","so (ça fait que)"],["tsé","you know (tu sais)"],["ben","well"]],
+  short:[["tu sais → tsé","Tsé, c'est ça"],["ça fait que → faque","Faque on y va"],["je suis → chu","Chu fatigué"],["il y a → y'a","Y'a du monde"]],
+  text:[["lol","lol"],["jsp","je sais pas"],["tk","en tout cas (anyway)"],["bcp","beaucoup"],["slt","salut"]]}
+]};
+
+/* sounds that don't exist in English: mouth tip, example words, and pairs that sound almost the same */
+const SOUNDS={
+pt:[
+ {s:"ão",name:"The nasal \"ão\"",tip:"Say \"ow\" (like in \"now\") but let the air hum through your nose. Don't close your mouth at the end.",words:["pão","mão","não","coração","São Paulo"],pairs:[["pão","pau"],["mão","mau"],["avô","avó"]]},
+ {s:"rr",name:"r at the start and rr",tip:"In Brazil it's like a breathy English \"h\": Rio = \"Hiu\", carro = \"cahu\". Just one r between vowels is a quick tap.",words:["Rio","carro","rua","cachorro","rato"],pairs:[["caro","carro"],["era","erra"],["muro","murro"]]},
+ {s:"ti/di",name:"\"tch\" and \"dj\" (ti, di, te, de at the end)",tip:"Before an i sound, t becomes \"tch\" and d becomes \"dj\": tia = \"tchia\", dia = \"djia\", noite = \"noitchi\".",words:["tia","dia","noite","tarde","cidade"],pairs:[["tia","dia"],["leite","leito"],["parte","parto"]]},
+ {s:"lh",name:"lh (like \"lli\" in million)",tip:"Press the middle of your tongue against the roof of your mouth: filho = \"fi-lyo\".",words:["filho","mulher","trabalho","olho","melhor"],pairs:[["filho","fio"],["olha","ola"],["malha","mala"]]},
+ {s:"nh",name:"nh (like \"ny\" in canyon)",tip:"Like the Spanish ñ: banho = \"ba-nyo\".",words:["banho","amanhã","vinho","sonho","Espanha"],pairs:[["sonho","sono"],["pinho","pino"],["manha","mana"]]},
+ {s:"e/é",name:"Open é and closed ê",tip:"é is open like \"eh\" in bed; ê is closed like \"ay\" without the y. The meaning can change!",words:["café","pé","você","três","avô"],pairs:[["avô","avó"],["vovô","vovó"],["é","e"]]}
+],
+es:[
+ {s:"rr",name:"The rolled rr",tip:"Let the tip of your tongue flutter behind your top teeth. Try saying \"butter\" fast and keep the t going. One r between vowels = one quick tap.",words:["perro","carro","rojo","arriba","guitarra"],pairs:[["pero","perro"],["caro","carro"],["cero","cerro"]]},
+ {s:"j",name:"j and g (before e, i)",tip:"A rasp from the back of the throat, like clearing it gently or the ch in Scottish \"loch\".",words:["jamón","gente","ajo","joven","México"],pairs:[["jota","gota"],["hijo","hilo"],["caja","casa"]]},
+ {s:"ñ",name:"ñ (like \"ny\" in canyon)",tip:"One smooth sound: año = \"a-nyo\". Careful: ano without ñ means something very different!",words:["año","niño","España","mañana","señor"],pairs:[["año","ano"],["pena","peña"],["mono","moño"]]},
+ {s:"z/c",name:"z and c (Spain: \"th\" / Latin America: \"s\")",tip:"In Spain put your tongue between your teeth: gracias = \"grathias\". In Latin America just say s.",words:["gracias","zapato","cielo","cerveza","plaza"],pairs:[["casa","caza"],["coser","cocer"],["sumo","zumo"]]},
+ {s:"vowels",name:"Pure vowels a e i o u",tip:"Spanish vowels are short and never glide: \"no\" is not \"noh-oo\". Keep your mouth still on each vowel.",words:["casa","mesa","libro","todo","luna"],pairs:[["peso","piso"],["masa","mesa"],["tos","tus"]]},
+ {s:"b/v",name:"b and v sound the same",tip:"Between vowels both are soft: lips almost touch but air still passes: \"uva\", \"Cuba\".",words:["vaca","bebé","uva","cabeza","nueve"],pairs:[["vaca","baca"],["tubo","tuvo"],["votar","botar"]]}
+],
+fr:[
+ {s:"u",name:"u (tu, rue)",tip:"Say \"ee\" and, without moving your tongue, round your lips like for \"oo\". That's the French u.",words:["tu","rue","salut","musique","voiture"],pairs:[["tu","tout"],["rue","roue"],["dessus","dessous"]]},
+ {s:"r",name:"The French r",tip:"Made at the back of the throat, like a soft gargle. Keep the tip of your tongue down behind your bottom teeth.",words:["rouge","Paris","merci","très","froid"],pairs:[["rat","la"],["roue","loue"],["gros","go"]]},
+ {s:"an/on/in",name:"Nasal vowels an, on, in",tip:"Don't say the n! Let the vowel hum through your nose. an = open, on = round, in = smile-ish.",words:["enfant","bon","vin","maman","pain"],pairs:[["vent","vont"],["bon","banc"],["vin","vent"]]},
+ {s:"eu",name:"eu / œu",tip:"Say \"eh\" with rounded lips: deux, peu. Open version in sœur, heure.",words:["deux","peu","heure","sœur","bleu"],pairs:[["deux","doux"],["peur","pour"],["jeune","jeûne"]]},
+ {s:"silent",name:"Silent endings and liaison",tip:"Most final consonants are silent (petit = \"peti\"), but before a vowel they link: les amis = \"lé-zami\".",words:["petit","vous avez","les amis","grand homme","ils ont"],pairs:[["ils ont","ils sont"],["les eaux","les os"],["deux ans","deux cents"]]},
+ {s:"ou/u",name:"ou vs u",tip:"ou = lips round like \"oo\"; u = lips round but tongue forward like \"ee\". Changes the meaning!",words:["tout","tu","vous","vu","nous"],pairs:[["tout","tu"],["vous","vu"],["pour","pur"]]}
+]};
+
+function accent(){const L2=ACCENTS[st.lang]||[];const id=(st.accent||{})[st.lang];return L2.find(a=>a.id===id)||L2[0]}
+function VL(){const a=accent();return (a&&a.voice)||LANGS[st.lang][1]}
+/* ---------- speak and get scored: record, the phone's AI writes what it heard, compare word by word ---------- */
+function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(!m||!n)return m+n;let p=[...Array(n+1).keys()];for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+function sameW(a,b){return a===b||(a.length>3&&b.length>3&&lev(a,b)<=1)}
+function matchWords(target,heard){const T=norm(target).split(" ").filter(Boolean),H=norm(heard).split(" ").filter(Boolean);const D=[...Array(T.length+1)].map(()=>Array(H.length+1).fill(0));
+ for(let i=T.length-1;i>=0;i--)for(let j=H.length-1;j>=0;j--)D[i][j]=sameW(T[i],H[j])?1+D[i+1][j+1]:Math.max(D[i+1][j],D[i][j+1]);
+ const ok=T.map(()=>false);let i=0,j=0;while(i<T.length&&j<H.length){if(sameW(T[i],H[j])){ok[i]=true;i++;j++}else if(D[i+1][j]>=D[i][j+1])i++;else j++}return ok}
+const REC={mr:null,chunks:[],stream:null,url:null,timer:null};
+function openSpeak(target,en,opts={}){const words=wordsOf(target);
+ const draw=(state,extra="")=>{openSheet(`<div class="note" style="margin:0">🎙️ Say it like a local${opts.sub?" · "+esc(opts.sub):""}</div><div class="spk-t" id="spkT">${esc(target)}</div>${en?`<div class="note" style="margin:0 0 6px">${esc(en)}</div>`:""}
+  <div class="row" style="justify-content:center"><button class="btn sm" data-k="hear">🔊 Hear it</button><button class="btn sm" data-k="slow">🐢 Slowly</button></div>
+  ${state==="idle"?`<button class="rec" data-k="rec" aria-label="Record">🎙️</button><p class="note" style="text-align:center;margin:0">Tap the mic, say the line, tap again to stop.</p>`:""}
+  ${state==="rec"?`<button class="rec on" data-k="stop" aria-label="Stop">⏹</button><p class="note" style="text-align:center;margin:0">Listening… tap to stop</p>`:""}
+  ${state==="wait"?`<p style="text-align:center;font-weight:600" id="spkW">Checking what you said…</p>`:""}
+  ${extra}${opts.next?`<div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn sm" data-k="next">Next ▶</button></div>`:""}`,onK)};
+ const onK=async(k,b)=>{
+  if(k==="hear"){say(target);return}if(k==="slow"){say(target,true);return}
+  if(k==="mine"){if(REC.url){const a=new Audio(REC.url);a.play().catch(()=>{})}return}
+  if(k==="again"){draw("idle");return}
+  if(k==="next"){opts.next();return}
+  if(k==="rec"){try{if(!navigator.mediaDevices||!window.MediaRecorder)throw new Error("nomic");REC.stream=await navigator.mediaDevices.getUserMedia({audio:true});REC.chunks=[];REC.mr=new MediaRecorder(REC.stream);REC.mr.ondataavailable=(e)=>{if(e.data&&e.data.size)REC.chunks.push(e.data)};REC.mr.onstop=finish;REC.mr.start();draw("rec");clearTimeout(REC.timer);REC.timer=setTimeout(()=>{if(REC.mr&&REC.mr.state==="recording")REC.mr.stop()},Math.max(4000,words.length*900+2500))}
+   catch(e){draw("idle",`<p class="note" style="color:var(--bad)">${/claude/.test(location.hostname)?"The microphone can't be used on claude.ai. Open the Home Screen app to speak and get scored.":"The app couldn't use the microphone. On iPhone: Settings → Apps → Safari → Microphone → Allow, then try again."}</p>`)}return}
+  if(k==="stop"){clearTimeout(REC.timer);if(REC.mr&&REC.mr.state==="recording")REC.mr.stop();return}};
+ const finish=async()=>{try{REC.stream&&REC.stream.getTracks().forEach(t=>t.stop())}catch(e){}const blob=new Blob(REC.chunks,{type:(REC.mr&&REC.mr.mimeType)||"audio/mp4"});try{if(REC.url)URL.revokeObjectURL(REC.url)}catch(e){}REC.url=URL.createObjectURL(blob);draw("wait");
+  try{const pcm=await songPCM(blob);const lang={es:"spanish",pt:"portuguese",fr:"french"}[st.lang];const res=await runASR(pcm,lang,(d)=>{const w=$("spkW");if(!w)return;if(d.type==="dl")w.textContent="First time: downloading the listening AI ("+Math.round(d.p*100)+"%)…";else if(d.type==="stage"&&d.s==="listen")w.textContent="Checking what you said…"});
+   const heard=cleanLyr(res.text||(res.chunks||[]).map(c=>c.x).join(" ")),ok=matchWords(target,heard),n=ok.filter(Boolean).length,sc=ok.length?Math.round(100*n/ok.length):0;let wi=0;
+   const marked=words.map(w=>/\s/.test(w)||!norm(w)?esc(w):`<span class="${ok[wi++]?"ok":"no"}">${esc(w)}</span>`).join("");
+   if(sc>=80){addXP(3);try{chime("good")}catch(e){}}
+   draw("done",`<div class="score">${sc>=90?"🔥":sc>=70?"👍":"💪"} ${sc}%</div><p class="note" style="text-align:center;margin:0 0 6px">${sc>=90?"You sound like a local!":sc>=70?"Nice! Fix the red words.":"Keep going: listen again, then try once more."}</p><p class="note" style="margin:0 0 8px">We heard: “${esc(heard||"…")}”</p><div class="row" style="justify-content:center"><button class="btn sm" data-k="mine">▶ Your voice</button><button class="btn sm" data-k="hear">🔊 Native</button><button class="btn go" data-k="again">🔁 Try again</button></div>`);
+   const t=$("spkT");if(t)t.innerHTML=marked}
+  catch(e){draw("idle",`<p class="note" style="color:var(--bad)">Couldn't check it here. Details: ${esc(String(e.message||e).slice(0,160))}</p>`)}};
+ draw("idle")}
+/* ---------- the "Speak like a native" screen ---------- */
+const EAR={};
+function renderNative(){const box=$("nativeBox");if(!box)return;const A=ACCENTS[st.lang]||[],a=accent(),S=SOUNDS[st.lang]||[];
+ const row=(t,ex,say1,speak)=>`<div class="ni"><div><b>${esc(t)}</b>${ex?`<div class="ex">${esc(ex)}</div>`:""}</div><div class="acts">${say1?`<button class="mini" data-say="${esc(say1)}" data-slow="1" aria-label="Listen">🔊</button>`:""}${speak?`<button class="mini" data-speak="${esc(speak)}" data-en="${esc(ex||"")}" aria-label="Say it">🎙️</button>`:""}</div></div>`;
+ box.innerHTML=`<div class="ntop"><button class="btn sm" id="nativeBack">← Back</button><h2>🗣️ Speak like a native</h2></div>
+ <div class="card"><h3>🌍 Your accent</h3><div class="regs">${A.map(x=>`<button class="chip" data-acc="${x.id}" aria-pressed="${x.id===a.id}">${x.flag} ${esc(x.name)}</button>`).join("")}</div><p style="margin:10px 0 0">${esc(a.intro)}</p><p class="note" style="margin:6px 0 0">The app's voice now uses this accent where your phone has it.</p></div>
+ <div class="card"><h3>👄 How it sounds</h3><div class="nl">${a.sound.map(x=>row(x[0],x[1],(x[1].split(/[,→]/)[0]||"").replace(/["“”]/g,"").trim())).join("")}</div></div>
+ <div class="card"><h3>🎯 Sounds trainer</h3><p class="note" style="margin:0 0 10px">Hear each sound, say it, and play the ear game: which word did you hear?</p><div class="nl">${S.map((x,i)=>`<div class="snd"><div class="ntop"><span class="big">${esc(x.s)}</span><b style="flex:1">${esc(x.name)}</b></div><p style="margin:6px 0">${esc(x.tip)}</p><div class="ws">${x.words.map(w=>`<button class="chip" data-say="${esc(w)}" data-slow="1">${esc(w)}</button>`).join("")}</div><div class="row"><button class="btn sm" data-speak="${esc(x.words.slice(0,3).join(", "))}" data-en="">🎙️ Say these</button><button class="btn sm teal" data-ear="${i}">👂 Ear game</button></div><div class="ear" id="ear${i}"></div></div>`).join("")}</div></div>
+ <div class="card"><h3>🔥 Slang ${a.flag}</h3><div class="nl">${a.slang.map(x=>row(x[0],x[1],x[0])).join("")}</div></div>
+ <div class="card"><h3>💬 Fillers natives use all the time</h3><div class="nl">${a.fillers.map(x=>row(x[0],x[1],x[0])).join("")}</div></div>
+ <div class="card"><h3>⚡ How people really say it</h3><p class="note" style="margin:0 0 8px">When people talk fast, words get squashed. Say the examples out loud.</p><div class="nl">${a.short.map(x=>row(x[0],x[1],x[1],x[1])).join("")}</div></div>
+ <div class="card"><h3>🧠 Grammar natives use</h3><div class="nl">${a.grammar.map(x=>row(x[0],x[1],(x[1].split("=")[0]||"").trim(),(x[1].split("=")[0]||"").trim())).join("")}</div></div>
+ ${a.regions&&a.regions.length?`<div class="card"><h3>🗺️ Around the country</h3><div class="nl">${a.regions.map(x=>row(x[0],x[1])).join("")}</div></div>`:""}
+ <div class="card"><h3>📱 Texting slang</h3><div class="nl">${a.text.map(x=>row(x[0],x[1])).join("")}</div></div>`}
+function earRound(i){const S=SOUNDS[st.lang][i],pr=S.pairs[Math.floor(Math.random()*S.pairs.length)],pick=Math.random()<.5?0:1,el=$("ear"+i);EAR[i]={pr,pick};
+ el.innerHTML=`<span class="note" style="width:100%">Listen… which word was it?</span>${pr.map((w,k)=>`<button class="btn sm" data-earpick="${i}|${k}">${esc(w)}</button>`).join("")}<button class="mini" data-earagain="${i}" aria-label="Hear again">🔁</button>`;say(pr[pick],true)}
+$("nativeBox").addEventListener("click",(e)=>{const t=e.target;
+ if(t.closest("#nativeBack")){tab("cards");return}
+ const ac=t.closest("[data-acc]");if(ac){(st.accent??={})[st.lang]=ac.dataset.acc;save();renderNative();say(accent().slang[0][0]);return}
+ const sp=t.closest("[data-speak]");if(sp){openSpeak(sp.dataset.speak,sp.dataset.en||"",{sub:accent().name});return}
+ const er=t.closest("[data-ear]");if(er){earRound(+er.dataset.ear);return}
+ const ea=t.closest("[data-earagain]");if(ea){const R=EAR[+ea.dataset.earagain];if(R)say(R.pr[R.pick],true);return}
+ const ep=t.closest("[data-earpick]");if(ep){const [i,k]=ep.dataset.earpick.split("|").map(Number),R=EAR[i];if(!R||R.done)return;R.done=1;const right=k===R.pick;ep.classList.add(right?"right":"wrong");if(!right)$("ear"+i).querySelector(`[data-earpick="${i}|${R.pick}"]`).classList.add("right");if(right){addXP(1);try{chime("good")}catch(_){}}setTimeout(()=>earRound(i),1300)}});
+$("nativeOpen").onclick=()=>{renderNative();tab("native")};
 $("wsheet").addEventListener("click",(e)=>{const b=e.target.closest("[data-k]");if(b&&$("wsheet")._on)$("wsheet")._on(b.dataset.k,b)});
 langs();renderPath();renderChat();
 
