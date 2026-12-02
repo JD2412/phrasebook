@@ -560,6 +560,12 @@ nav.tabs button{display:grid;place-items:center;gap:2px}nav.tabs svg{width:22px;
 .tlist button{display:flex;align-items:center;gap:12px;text-align:start;border:1px solid var(--line);background:var(--page);color:var(--ink);border-radius:16px;padding:10px 14px;cursor:pointer;font:inherit}
 .tlist button .e{font-size:30px}.tlist button b{display:block}.tlist button small{color:var(--soft)}
 .tlist button .done{margin-inline-start:auto;color:var(--good);font-weight:700}
+
+#v-talk .bar{display:flex;gap:8px;align-items:flex-end}
+#v-talk .bar textarea{flex:1;min-height:48px;max-height:120px;font:16px Lexend,sans-serif;border:1px solid var(--line);border-radius:16px;padding:12px;background:var(--page);color:var(--ink);resize:none}
+#v-talk .bar .rec2{width:52px;height:52px;font-size:22px;flex:none}
+#v-talk .ideas{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+#v-talk .ideas .chip{flex:none;font-size:13px;min-height:36px;padding:6px 12px}
 </style>
 </head>
 <body>
@@ -590,7 +596,7 @@ nav.tabs button{display:grid;place-items:center;gap:2px}nav.tabs svg{width:22px;
 <section class="view" id="v-coach">
   <div class="grid">
     <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px"><h2 style="font-size:24px">Talk with Claude, your coach</h2><button class="btn sm" id="newChat">New chat</button></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px"><h2 style="font-size:24px">Talk with Claude, your coach</h2><button class="btn sm" id="buddyOpen" title="Works offline">💬 Offline buddy</button><button class="btn sm" id="newChat">New chat</button></div>
       <div class="scen" id="scen"></div>
       <div class="missions" id="missions" hidden></div>
       <div class="chat" id="chat" aria-live="polite"></div>
@@ -1375,7 +1381,7 @@ $("good").onclick=()=>{if(!card)return;const k=st.lang+"|"+card.w;st.cards[k]=Ma
 $("again").onclick=()=>{if(!card)return;st.cards[st.lang+"|"+card.w]=0;save();nextCard()};$("speakCard").onclick=()=>card&&say(card.w);
 /* NAV + LANGUAGE */
 function langs(){$("langs").innerHTML=Object.entries(LANGS).map(([k,[n,,,f]])=>`<button class="lb" data-lang="${k}" aria-pressed="${k===st.lang}">${f} ${esc(n.replace(" (Brazil)",""))}</button>`).join("")}
-$("langs").onclick=(e)=>{const b=e.target.closest("[data-lang]");if(!b)return;st.lang=b.dataset.lang;st.focus=null;save();langs();renderPath();renderChat();if($("v-clips").classList.contains("on")){CL.run++;buildFeed()}if($("v-cards").classList.contains("on"))nextCard();if($("v-songs").classList.contains("on")){renderSongs();renderMySongs()}if($("v-native").classList.contains("on"))renderNative()};
+$("langs").onclick=(e)=>{const b=e.target.closest("[data-lang]");if(!b)return;st.lang=b.dataset.lang;st.focus=null;save();langs();renderPath();renderChat();if($("v-clips").classList.contains("on")){CL.run++;buildFeed()}if($("v-cards").classList.contains("on"))nextCard();if($("v-songs").classList.contains("on")){renderSongs();renderMySongs()}if($("v-native").classList.contains("on"))renderNative();if($("v-talk").classList.contains("on")&&!TK.c)startBuddy()};
 $("lvl").value=st.lvl;$("lvl").onchange=()=>{st.lvl=$("lvl").value;save();renderPath()};
 function tab(v){closeSheet();if(v!=="clips"){CL.run++;try{speechSynthesis.cancel()}catch(e){}beat(false)}else{buildFeed();CL.i=-1;setTimeout(()=>{if(CL.unlocked){CL.i=0;playClip(0)}},200)}document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));if(v==="cards")nextCard();if(v==="songs"){renderSongs();renderMySongs()}if(v==="learn")renderPath();if(v==="coach")opener();window.scrollTo(0,0)}
 document.querySelector("nav.tabs").onclick=(e)=>{const b=e.target.closest("button");if(b)tab(b.dataset.v)};
@@ -1908,7 +1914,21 @@ function partnerSays(){const c=TK.c,nd=c.n[TK.i];if(!nd)return;TK.log.push({me:f
 async function answer(k,heard,sc){const c=TK.c,nd=c.n[TK.i],o=nd[2][k];TK.log.push({me:true,t:o[0],en:o[1],heard,sc});const xp=heard?(sc>=80?3:sc>=50?2:1):1;TK.xp+=xp;addXP(xp);
  if(o[2]===-1){TK.i=-1;(st.talks??={})[c.id]=((st.talks[c.id])||0)+1;addXP(5);TK.xp+=5;save();drawTalk();try{chime("done");confetti()}catch(e){}return}
  TK.i=o[2];drawTalk();setTimeout(partnerSays,500)}
-$("talkBox").addEventListener("click",async(e)=>{const t=e.target,act=t.closest("[data-t]")?.dataset.t;
+$("talkBox").addEventListener("click",async(e)=>{const t=e.target,ba=t.closest("[data-b]")?.dataset.b;
+ if(ba||t.closest("[data-idea]")){
+  if(ba==="back"){try{speechSynthesis.cancel()}catch(_){}renderNative();tab("native");return}
+  if(ba==="en"){CL.en=!CL.en;drawBuddy();return}
+  if(ba==="reset"){if(t.dataset.sure!=="1"){t.dataset.sure="1";t.textContent="Tap again to start over";return}(st.bchat??={})[st.lang]=[];(st.buddy??={})[st.lang]={name:"",place:"",likes:[],asked:[],last:""};save();startBuddy();return}
+  if(ba==="send"){buddySend();return}
+  const idea=t.closest("[data-idea]");if(idea){const inp=$("bIn");inp.value=idea.dataset.idea;inp.focus();return}
+  if(ba==="rec"){const btn=t.closest("[data-b=rec]"),hint=$("tHint");if(TK.busy){if(REC.stopNow)REC.stopNow();return}TK.busy=true;
+   try{const blob=await recordOnce(9000,()=>{btn.textContent="⏹";btn.classList.add("on");hint.textContent="Listening… tap ⏹ when you're done"});btn.textContent="⏳";btn.classList.remove("on");hint.textContent="Writing down what you said…";
+    const heard=await hearIt(blob,(d)=>{if(d.type==="dl")hint.textContent="First time: downloading the listening AI ("+Math.round(d.p*100)+"%)…"});TK.busy=false;btn.textContent="🎙️";hint.textContent="";
+    if(heard){buddySend(heard)}else hint.textContent="I didn't catch anything. Try again a bit louder."}
+   catch(err){TK.busy=false;btn.textContent="🎙️";btn.classList.remove("on");hint.textContent=/claude/.test(location.hostname)?"The microphone works in the Home Screen app. Here, type your message.":"Couldn't use the microphone (Settings → Apps → Safari → Microphone). Type instead."}
+   return}
+  return}
+ const act=t.closest("[data-t]")?.dataset.t;
  if(act==="back"||act==="list"){try{speechSynthesis.cancel()}catch(_){}renderNative();tab("native");return}
  if(act==="en"){CL.en=!CL.en;drawTalk();return}
  if(act==="again"){startTalk(TK.c.id);return}
@@ -1923,13 +1943,143 @@ $("talkBox").addEventListener("click",async(e)=>{const t=e.target,act=t.closest(
    TK.busy=false;if(best<0||bs<.35){btn.textContent="🎙️";hint.innerHTML=`We heard “${esc(heard||"…")}”. Try again, or tap an answer.`;return}
    const sc=Math.round(bs*100);if(sc>=80)try{chime("good")}catch(_){}answer(best,heard,sc)}
   catch(err){TK.busy=false;btn.classList.remove("on");btn.textContent="🎙️";hint.textContent=/claude/.test(location.hostname)?"The microphone works in the Home Screen app. Here, tap an answer.":String(err.message)==="nomic"?"This browser can't record. Tap an answer instead.":"Couldn't use the microphone (allow it in Settings → Apps → Safari → Microphone). Tap an answer instead."}}});
+/* ---------- OFFLINE BUDDY: understands common topics, remembers you, always answers in correct, natural language.
+   Each intent: k = patterns (normalized, no accents), r = replies [text, English] with {name} {thing} {place} {n}, ask = topic question to keep chatting ---------- */
+const BUDDY={
+pt:{who:["👧🏽","Bia",1.3],intro:["Oi! Eu sou a Bia, do Rio. Bora conversar? Me conta: qual é o seu nome?","Hi! I'm Bia, from Rio. Let's chat? Tell me: what's your name?"],
+ ideas:["Meu nome é…","Eu sou de…","Eu gosto de futebol","Tudo bem?","De onde você é?","O que significa saudade?"],
+ me:{name:["Meu nome é Bia! Mas pode me chamar de Bi.","My name is Bia! But you can call me Bi."],from:["Eu sou do Rio de Janeiro, moro perto da praia de Copacabana.","I'm from Rio de Janeiro, I live near Copacabana beach."],age:["Eu tenho quinze anos.","I'm fifteen."],like:["Eu amo vôlei de praia, funk e açaí!","I love beach volleyball, funk music and açaí!"],food:["Minha comida favorita é feijoada. E açaí, claro!","My favorite food is feijoada. And açaí, of course!"],sport:["Eu jogo vôlei de praia e torço pro Flamengo!","I play beach volleyball and I support Flamengo!"],music:["Eu escuto muito funk e MPB.","I listen to a lot of funk and Brazilian pop."],school:["Eu tô no primeiro ano do ensino médio. Matemática é difícil, né?","I'm in my first year of high school. Math is hard, right?"],weekend:["No fim de semana eu vou pra praia com a galera.","On the weekend I go to the beach with my friends."],feel:["Eu tô ótima, valeu!","I'm great, thanks!"]},
+ un:[["Hmm, não entendi direito. Pode falar de outro jeito?","Hmm, I didn't quite get that. Can you say it another way?"],["Desculpa, não peguei. Me conta outra coisa!","Sorry, I didn't catch that. Tell me something else!"]],
+ asks:{name:["Qual é o seu nome?","What's your name?"],from:["De onde você é?","Where are you from?"],like:["O que você gosta de fazer?","What do you like to do?"],food:["Qual é a sua comida favorita?","What's your favorite food?"],sport:["Você pratica algum esporte?","Do you play any sports?"],music:["Que tipo de música você curte?","What kind of music are you into?"],weekend:["O que você vai fazer no fim de semana?","What are you doing on the weekend?"],school:["Como tá a escola?","How's school going?"]},
+ I:[
+  {id:"name_tell",k:[/\b(meu nome e|me chamo|eu sou o|eu sou a|pode me chamar de)\s+([a-z]+)/],slot:"name",r:[["Prazer, {name}! Que nome bonito.","Nice to meet you, {name}! What a nice name."],["Oi, {name}! Prazer em te conhecer.","Hi, {name}! Nice to meet you."]],next:"from"},
+  {id:"from_tell",k:[/\b(sou de|eu sou do|eu sou da|moro em|moro no|moro na|venho de|venho do|venho da)\s+([a-z ]+)/],slot:"place",r:[["Que legal! Eu nunca fui pra {place}. É bonito lá?","How cool! I've never been to {place}. Is it nice there?"],["{place}? Massa! Lá faz frio?","{place}? Awesome! Is it cold there?"]],next:"like"},
+  {id:"age_tell",k:[/\b(tenho|eu tenho)\s+(\d+|[a-z]+)\s+anos/],slot:"n",r:[["{n} anos? Legal! A gente tem quase a mesma idade.","{n}? Cool! We're almost the same age."]],next:"school"},
+  {id:"like_tell",k:[/\b(eu gosto de|gosto de|eu gosto da|eu gosto do|eu amo|amo|adoro|eu adoro|curto|eu curto)\s+([a-z ]+)/],slot:"thing",r:[["Sério? Eu também gosto de {thing}!","Really? I like {thing} too!"],["{thing}? Que massa! Por que você gosta?","{thing}? Awesome! Why do you like it?"]],next:"food"},
+  {id:"dislike",k:[/\b(nao gosto de|odeio|detesto)\s+([a-z ]+)/],slot:"thing",r:[["Ah, você não curte {thing}? Tudo bem, cada um com seu gosto!","Oh, you're not into {thing}? That's fine, everyone has their own taste!"]],next:"like"},
+  {id:"howareyou",k:[/\b(tudo bem|tudo bom|como vai|como voce esta|como ce ta|e ai tudo)/],r:[["Tudo ótimo! E com você?","All great! And you?"],["Tô de boa, valeu! E você?","I'm chilling, thanks! And you?"]]},
+  {id:"feel_good",k:[/\b(to bem|tou bem|estou bem|tudo otimo|otimo|feliz|de boa|tranquilo|bem tambem)\b/],r:[["Que bom! Fico feliz.","Great! I'm happy to hear that."],["Show! Bom saber.","Awesome! Good to know."]]},
+  {id:"feel_bad",k:[/\b(triste|cansad[oa]|mal|chatead[oa]|estressad[oa]|nervos[oa])\b/],r:[["Poxa, sinto muito. Quer conversar sobre isso?","Aw, I'm sorry. Do you want to talk about it?"],["Ah, que pena. Às vezes um açaí resolve, né?","Oh, that's a shame. Sometimes an açaí fixes everything, right?"]]},
+  {id:"greet",k:[/^(oi|ola|e ai|eai|opa|bom dia|boa tarde|boa noite|salve)\b/],r:[["Oi{,name}! Tudo bem?","Hi{,name}! How's it going?"],["E aí{,name}! Beleza?","Hey{,name}! All good?"]]},
+  {id:"food",k:[/\b(comida|comer|fome|pizza|hamburguer|acai|feijoada|churrasco|brigadeiro|pao de queijo|sushi|chocolate)\b/],r:[["Hmm, fiquei com fome! Você já provou pão de queijo?","Mmm, now I'm hungry! Have you ever tried cheese bread?"],["Adoro! Aqui no Rio tem muito açaí.","Love it! Here in Rio there's lots of açaí."]],next:"sport"},
+  {id:"sport",k:[/\b(futebol|bola|jogar|basquete|volei|esporte|correr|nadar|skate|surf|flamengo|corinthians|palmeiras|neymar)\b/],r:[["Futebol é paixão nacional aqui! Você joga em que posição?","Soccer is the national passion here! What position do you play?"],["Que massa! Esporte é vida.","Awesome! Sports are life."]],next:"music"},
+  {id:"music",k:[/\b(musica|cantar|cantor|cantora|funk|samba|rock|pop|rap|sertanejo|show|banda|danca|dancar)\b/],r:[["Música é tudo! Você já ouviu funk brasileiro?","Music is everything! Have you ever heard Brazilian funk?"],["Boa! Eu adoro dançar.","Nice! I love dancing."]],next:"weekend"},
+  {id:"school",k:[/\b(escola|colegio|prova|professor|professora|aula|licao|dever de casa|matematica|ingles|estudar)\b/],r:[["Ai, prova é a pior parte! Qual é a sua matéria favorita?","Ugh, tests are the worst part! What's your favorite subject?"],["Estudar cansa, mas vale a pena!","Studying is tiring, but it's worth it!"]],next:"weekend"},
+  {id:"weekend",k:[/\b(fim de semana|sabado|domingo|ferias|praia|viajar|sair)\b/],r:[["Que delícia! Eu vou pra praia no sábado.","Sounds great! I'm going to the beach on Saturday."],["Boa! Final de semana é sagrado.","Nice! The weekend is sacred."]],next:"food"},
+  {id:"family",k:[/\b(familia|mae|pai|irmao|irma|avo|primo|prima|cachorro|gato)\b/],r:[["Que fofo! Família é tudo. Eu tenho um irmão mais novo, o Léo.","How sweet! Family is everything. I have a younger brother, Léo."],["Ah, que legal! Você tem bicho de estimação?","Oh, cool! Do you have a pet?"]],next:"like"},
+  {id:"thanks",k:[/\b(obrigad[oa]|valeu|brigad[oa])\b/],r:[["Imagina! Tô aqui pra isso.","Don't mention it! That's what I'm here for."],["De nada!","You're welcome!"]]},
+  {id:"laugh",k:[/(kkk|haha|rsrs|hehe)/],r:[["Kkkkk! Você é engraçado!","Hahaha! You're funny!"]]},
+  {id:"bye",k:[/\b(tchau|ate mais|ate logo|falou|fui|boa noite)\b/],r:[["Tchau{,name}! Foi muito bom conversar com você!","Bye{,name}! It was really nice talking to you!"],["Até mais! Volta sempre!","See you! Come back anytime!"]]},
+  {id:"back",k:[/\b(e voce|e tu|e vc|e ce)\b\??$/],r:[]}
+ ]},
+es:{who:["👧🏽","Lucía",1.3],intro:["¡Hola! Soy Lucía, de Madrid. ¿Charlamos? Cuéntame: ¿cómo te llamas?","Hi! I'm Lucía, from Madrid. Shall we chat? Tell me: what's your name?"],
+ ideas:["Me llamo…","Soy de…","Me gusta el fútbol","¿Qué tal?","¿De dónde eres?","¿Qué significa guay?"],
+ me:{name:["¡Me llamo Lucía! Mis amigos me dicen Lu.","My name is Lucía! My friends call me Lu."],from:["Soy de Madrid, vivo cerca del Retiro.","I'm from Madrid, I live near the Retiro park."],age:["Tengo quince años.","I'm fifteen."],like:["¡Me encantan el baloncesto, el reguetón y las tortillas de mi abuela!","I love basketball, reggaeton and my grandma's tortillas!"],food:["Mi comida favorita es la tortilla de patatas. ¡Y los churros!","My favorite food is Spanish omelette. And churros!"],sport:["Juego al baloncesto y soy del Real Madrid.","I play basketball and I support Real Madrid."],music:["Escucho mucho pop y reguetón.","I listen to a lot of pop and reggaeton."],school:["Estoy en cuarto de la ESO. ¡Las mates son lo peor!","I'm in 10th grade. Math is the worst!"],weekend:["El finde suelo quedar con mis amigas en el centro.","On weekends I usually meet up with my friends downtown."],feel:["¡Estoy genial, gracias!","I'm great, thanks!"]},
+ un:[["Mmm, no te he entendido bien. ¿Puedes decirlo de otra forma?","Hmm, I didn't quite understand. Can you say it another way?"],["Perdona, no lo pillo. ¡Cuéntame otra cosa!","Sorry, I don't get it. Tell me something else!"]],
+ asks:{name:["¿Cómo te llamas?","What's your name?"],from:["¿De dónde eres?","Where are you from?"],like:["¿Qué te gusta hacer?","What do you like to do?"],food:["¿Cuál es tu comida favorita?","What's your favorite food?"],sport:["¿Haces algún deporte?","Do you play any sports?"],music:["¿Qué música te gusta?","What music do you like?"],weekend:["¿Qué vas a hacer este finde?","What are you doing this weekend?"],school:["¿Qué tal el insti?","How's school?"]},
+ I:[
+  {id:"name_tell",k:[/\b(me llamo|mi nombre es|soy el|soy la|llamame)\s+([a-z]+)/],slot:"name",r:[["¡Encantada, {name}! Qué nombre más bonito.","Nice to meet you, {name}! What a lovely name."],["¡Hola, {name}! Un placer.","Hi, {name}! A pleasure."]],next:"from"},
+  {id:"from_tell",k:[/\b(soy de|vivo en|vengo de)\s+([a-z ]+)/],slot:"place",r:[["¡Qué guay! Nunca he estado en {place}. ¿Es bonito?","How cool! I've never been to {place}. Is it nice?"],["¿{place}? ¡Mola! ¿Hace frío allí?","{place}? Cool! Is it cold there?"]],next:"like"},
+  {id:"age_tell",k:[/\b(tengo)\s+(\d+|[a-z]+)\s+anos/],slot:"n",r:[["¿{n} años? ¡Genial! Casi tenemos la misma edad.","{n}? Great! We're almost the same age."]],next:"school"},
+  {id:"like_tell",k:[/\b(me gusta|me gustan|me encanta|me encantan|me mola|me flipa|adoro)\s+(el |la |los |las )?([a-z ]+)/],slot:"thing",r:[["¿En serio? ¡A mí también me gusta {thing}!","Really? I like {thing} too!"],["¿{thing}? ¡Qué guay! ¿Por qué te gusta?","{thing}? How cool! Why do you like it?"]],next:"food"},
+  {id:"dislike",k:[/\b(no me gusta|no me gustan|odio)\s+(el |la |los |las )?([a-z ]+)/],slot:"thing",r:[["Ah, ¿no te gusta {thing}? ¡Para gustos, los colores!","Oh, you don't like {thing}? To each their own!"]],next:"like"},
+  {id:"howareyou",k:[/\b(que tal|como estas|como vas|que pasa|como andas)\b/],r:[["¡Genial! ¿Y tú?","Great! And you?"],["¡Muy bien, gracias! ¿Y tú qué tal?","Very well, thanks! And how about you?"]]},
+  {id:"feel_good",k:[/\b(bien|genial|feliz|guay|fenomenal|de lujo|tranquilo)\b/],r:[["¡Me alegro!","I'm glad!"],["¡Qué bien! Me alegro mucho.","Great! I'm really glad."]]},
+  {id:"feel_bad",k:[/\b(triste|cansad[oa]|mal|agobiad[oa]|estresad[oa]|nervios[oa])\b/],r:[["Vaya, lo siento. ¿Quieres hablar de ello?","Oh, I'm sorry. Do you want to talk about it?"],["Ánimo, seguro que mañana va mejor.","Cheer up, I'm sure tomorrow will be better."]]},
+  {id:"greet",k:[/^(hola|buenas|buenos dias|buenas tardes|buenas noches|hey|que onda|ey)\b/],r:[["¡Hola{,name}! ¿Qué tal?","Hi{,name}! How's it going?"],["¡Buenas{,name}! ¿Cómo estás?","Hey{,name}! How are you?"]]},
+  {id:"food",k:[/\b(comida|comer|hambre|pizza|hamburguesa|tortilla|paella|tacos|churros|chocolate|sushi)\b/],r:[["¡Qué hambre me ha dado! ¿Has probado los churros con chocolate?","Now I'm hungry! Have you tried churros with chocolate?"],["¡Me encanta! En Madrid se come genial.","I love it! The food in Madrid is great."]],next:"sport"},
+  {id:"sport",k:[/\b(futbol|baloncesto|basket|tenis|deporte|correr|nadar|skate|real madrid|barca|messi)\b/],r:[["¡El fútbol aquí es una pasión! ¿En qué posición juegas?","Soccer here is a passion! What position do you play?"],["¡Qué guay! El deporte mola mucho.","How cool! Sports are awesome."]],next:"music"},
+  {id:"music",k:[/\b(musica|cantar|cantante|reggaeton|reguet|pop|rock|rap|concierto|bailar|grupo)\b/],r:[["¡La música es la vida! ¿Te gusta bailar?","Music is life! Do you like dancing?"],["¡Me mola! Yo canto en la ducha, ja, ja.","Cool! I sing in the shower, haha."]],next:"weekend"},
+  {id:"school",k:[/\b(colegio|insti|instituto|examen|profe|profesor|profesora|clase|deberes|mates|estudiar)\b/],r:[["¡Los exámenes son lo peor! ¿Cuál es tu asignatura favorita?","Exams are the worst! What's your favorite subject?"],["Estudiar cansa, pero merece la pena.","Studying is tiring, but it's worth it."]],next:"weekend"},
+  {id:"weekend",k:[/\b(finde|fin de semana|sabado|domingo|vacaciones|playa|viajar|salir|quedar)\b/],r:[["¡Qué bien! Yo el sábado quedo con mis amigas.","Nice! I'm meeting my friends on Saturday."],["¡Genial! El finde es sagrado.","Great! The weekend is sacred."]],next:"food"},
+  {id:"family",k:[/\b(familia|madre|padre|mama|papa|hermano|hermana|abuela|abuelo|primo|perro|gato)\b/],r:[["¡Qué bonito! La familia es lo primero. Yo tengo un hermano pequeño, Pablo.","How lovely! Family comes first. I have a little brother, Pablo."],["¡Qué guay! ¿Tienes mascota?","Cool! Do you have a pet?"]],next:"like"},
+  {id:"thanks",k:[/\b(gracias|grac)\b/],r:[["¡De nada!","You're welcome!"],["¡No hay de qué!","Don't mention it!"]]},
+  {id:"laugh",k:[/(jaja|jeje|jsjs|xd)/],r:[["¡Jajaja! ¡Qué gracioso eres!","Hahaha! You're so funny!"]]},
+  {id:"bye",k:[/\b(adios|chao|hasta luego|hasta manana|nos vemos|me voy)\b/],r:[["¡Adiós{,name}! ¡Me ha encantado hablar contigo!","Bye{,name}! I loved talking to you!"],["¡Hasta luego! ¡Vuelve pronto!","See you! Come back soon!"]]},
+  {id:"back",k:[/\b(y tu|y vos|y usted)\b\??$/],r:[]}
+ ]},
+fr:{who:["👧🏽","Inès",1.3],intro:["Salut ! Moi, c'est Inès, de Paris. On discute ? Dis-moi : tu t'appelles comment ?","Hi! I'm Inès, from Paris. Shall we chat? Tell me: what's your name?"],
+ ideas:["Je m'appelle…","Je viens de…","J'aime le foot","Ça va ?","Tu viens d'où ?","Ça veut dire quoi « ouf » ?"],
+ me:{name:["Je m'appelle Inès ! Mes potes m'appellent Inou.","My name is Inès! My friends call me Inou."],from:["Je viens de Paris, j'habite près de Montmartre.","I'm from Paris, I live near Montmartre."],age:["J'ai quinze ans.","I'm fifteen."],like:["J'adore le hand, le rap français et les crêpes !","I love handball, French rap and crêpes!"],food:["Mon plat préféré, c'est les crêpes au Nutella !","My favorite food is Nutella crêpes!"],sport:["Je fais du handball et je suis fan du PSG.","I play handball and I'm a PSG fan."],music:["J'écoute beaucoup de rap et de pop.","I listen to a lot of rap and pop."],school:["Je suis en seconde. Les maths, c'est trop dur !","I'm in 10th grade. Math is so hard!"],weekend:["Le week-end, je vais souvent au parc avec mes potes.","On weekends I often go to the park with my friends."],feel:["Ça va super, merci !","I'm doing great, thanks!"]},
+ un:[["Hmm, j'ai pas bien compris. Tu peux le dire autrement ?","Hmm, I didn't quite get it. Can you say it another way?"],["Désolée, j'ai pas capté. Raconte-moi autre chose !","Sorry, I didn't catch that. Tell me something else!"]],
+ asks:{name:["Tu t'appelles comment ?","What's your name?"],from:["Tu viens d'où ?","Where are you from?"],like:["Qu'est-ce que tu aimes faire ?","What do you like to do?"],food:["C'est quoi ton plat préféré ?","What's your favorite food?"],sport:["Tu fais du sport ?","Do you play sports?"],music:["Tu écoutes quoi comme musique ?","What music do you listen to?"],weekend:["Tu fais quoi ce week-end ?","What are you doing this weekend?"],school:["Ça se passe bien, l'école ?","How's school going?"]},
+ I:[
+  {id:"name_tell",k:[/\b(je m'appelle|je m appelle|moi c'est|moi c est|mon nom c'est|mon prenom c'est)\s+([a-z]+)/],slot:"name",r:[["Enchantée, {name} ! C'est un joli prénom.","Nice to meet you, {name}! That's a lovely name."],["Salut, {name} ! Ravie de te rencontrer.","Hi, {name}! Happy to meet you."]],next:"from"},
+  {id:"from_tell",k:[/\b(je viens de|je viens du|je viens des|j'habite a|j'habite en|j'habite au|j habite a)\s+([a-z ]+)/],slot:"place",r:[["Trop bien ! Je suis jamais allée à {place}. C'est joli ?","So cool! I've never been to {place}. Is it nice?"],["{place} ? Génial ! Il fait froid là-bas ?","{place}? Great! Is it cold there?"]],next:"like"},
+  {id:"age_tell",k:[/\b(j'ai|j ai)\s+(\d+|[a-z]+)\s+ans/],slot:"n",r:[["{n} ans ? Cool ! On a presque le même âge.","{n}? Cool! We're almost the same age."]],next:"school"},
+  {id:"like_tell",k:[/\b(j'aime|j aime|j'adore|j adore|je kiffe|je kiffe trop)\s+(le |la |les |l')?([a-z ]+)/],slot:"thing",r:[["C'est vrai ? Moi aussi j'aime {thing} !","Really? I like {thing} too!"],["{thing} ? Trop bien ! Pourquoi tu aimes ça ?","{thing}? Awesome! Why do you like it?"]],next:"food"},
+  {id:"dislike",k:[/\b(je n'aime pas|j'aime pas|j aime pas|je deteste)\s+(le |la |les |l')?([a-z ]+)/],slot:"thing",r:[["Ah, t'aimes pas {thing} ? Chacun ses goûts !","Oh, you don't like {thing}? To each their own!"]],next:"like"},
+  {id:"howareyou",k:[/\b(ca va|comment ca va|comment vas tu|comment tu vas|quoi de neuf)\b/],r:[["Ça va super ! Et toi ?","Doing great! And you?"],["Tranquille, merci ! Et toi, ça va ?","Chilling, thanks! And you, how are you?"]]},
+  {id:"feel_good",k:[/\b(bien|super|genial|content|contente|tranquille|nickel|trop bien)\b/],r:[["Trop bien, ça me fait plaisir !","Great, I'm happy to hear it!"],["Cool ! Content de l'apprendre.","Cool! Glad to hear it."]]},
+  {id:"feel_bad",k:[/\b(triste|fatigue|fatiguee|mal|creve|crevee|stresse|stressee|nerveux)\b/],r:[["Oh, désolée. Tu veux en parler ?","Oh, I'm sorry. Do you want to talk about it?"],["Courage ! Demain ça ira mieux.","Hang in there! Tomorrow will be better."]]},
+  {id:"greet",k:[/^(salut|bonjour|bonsoir|coucou|yo|hello|wesh)\b/],r:[["Salut{,name} ! Ça va ?","Hi{,name}! How's it going?"],["Coucou{,name} ! Comment ça va ?","Hey{,name}! How are you?"]]},
+  {id:"food",k:[/\b(manger|bouffer|faim|plat|pizza|burger|crepe|crepes|croissant|baguette|fromage|chocolat|sushi)\b/],r:[["Ça me donne faim ! T'as déjà goûté les crêpes bretonnes ?","That makes me hungry! Have you ever tried Breton crêpes?"],["J'adore ! À Paris, on mange trop bien.","I love it! The food in Paris is so good."]],next:"sport"},
+  {id:"sport",k:[/\b(foot|football|basket|hand|tennis|sport|courir|nager|skate|psg|om|mbappe)\b/],r:[["Le foot, c'est une passion ici ! Tu joues à quel poste ?","Soccer is a passion here! What position do you play?"],["Trop bien ! Le sport, c'est la vie.","Awesome! Sport is life."]],next:"music"},
+  {id:"music",k:[/\b(musique|chanter|chanteur|chanteuse|rap|pop|rock|concert|danser|groupe)\b/],r:[["La musique, c'est tout ! Tu connais le rap français ?","Music is everything! Do you know French rap?"],["Grave ! Moi je chante sous la douche, mdr.","Totally! I sing in the shower, lol."]],next:"weekend"},
+  {id:"school",k:[/\b(ecole|college|lycee|exam|controle|prof|cours|devoirs|maths|etudier|bac)\b/],r:[["Les contrôles, c'est le pire ! C'est quoi ta matière préférée ?","Tests are the worst! What's your favorite subject?"],["Étudier, c'est fatigant, mais ça vaut le coup.","Studying is tiring, but it's worth it."]],next:"weekend"},
+  {id:"weekend",k:[/\b(week end|weekend|samedi|dimanche|vacances|plage|voyager|sortir)\b/],r:[["Trop bien ! Moi, samedi, je vais au parc avec mes potes.","Awesome! On Saturday I'm going to the park with my friends."],["Cool ! Le week-end, c'est sacré.","Cool! The weekend is sacred."]],next:"food"},
+  {id:"family",k:[/\b(famille|mere|pere|maman|papa|frere|soeur|grand mere|cousin|chien|chat)\b/],r:[["Trop mignon ! La famille, c'est important. Moi, j'ai un petit frère, Lucas.","So cute! Family is important. I have a little brother, Lucas."],["Cool ! T'as un animal ?","Cool! Do you have a pet?"]],next:"like"},
+  {id:"thanks",k:[/\b(merci|mercii)\b/],r:[["De rien !","You're welcome!"],["Avec plaisir !","My pleasure!"]]},
+  {id:"laugh",k:[/(mdr|ptdr|haha|lol|xd)/],r:[["Mdr ! T'es trop drôle !","LOL! You're so funny!"]]},
+  {id:"bye",k:[/\b(au revoir|a plus|a\+|a bientot|salut a plus|bonne nuit|ciao|je dois y aller)\b/],r:[["Salut{,name} ! J'ai adoré parler avec toi !","Bye{,name}! I loved talking with you!"],["À plus ! Reviens quand tu veux !","See you! Come back whenever you want!"]]},
+  {id:"back",k:[/\b(et toi|et vous)\b\s*\??$/],r:[]}
+ ]}};
+/* "what does X mean?" in each language (answered with the dictionary) */
+const BUDDY_MEAN={pt:/(o que (e|significa|quer dizer)|que significa)\s+["“']?([a-z' -]+)/,es:/(que (significa|quiere decir|es))\s+["“']?([a-z' -]+)/,fr:/((ca|que) (veut dire|signifie)|c'est quoi)\s+["“«']?\s*([a-z' -]+)/};
+const BUDDY_ASKTOPIC={pt:{name:/\b(qual (e )?(o )?seu nome|como (voce|vc|ce) se chama)\b/,from:/\b(de onde (voce|vc|ce) e|onde (voce|vc) mora)\b/,age:/\b(quantos anos)\b/,like:/\b(do que (voce|vc) gosta|o que (voce|vc) gosta)\b/,food:/\b(comida favorita|o que (voce|vc) gosta de comer)\b/,sport:/\b((voce|vc) (joga|pratica)|esporte favorito|time)\b/,music:/\b(que musica|musica favorita|cantor favorito)\b/,school:/\b((voce|vc) estuda)\b/,weekend:/\b(o que (voce|vc) (vai fazer|faz) no fim de semana)\b/,feel:/\b(tudo bem com voce|e voce tudo bem)\b/},
+ es:{name:/\b(como te llamas|cual es tu nombre)\b/,from:/\b(de donde eres|donde vives)\b/,age:/\b(cuantos anos)\b/,like:/\b(que te gusta)\b/,food:/\b(comida favorita)\b/,sport:/\b(haces deporte|deporte favorito|de que equipo)\b/,music:/\b(que musica|musica favorita|cantante favorito)\b/,school:/\b(estudias)\b/,weekend:/\b(que haces el finde|que vas a hacer)\b/,feel:/\b(y tu que tal|como estas tu)\b/},
+ fr:{name:/\b(tu t'appelles comment|comment tu t'appelles|c'est quoi ton nom|comment t'appelles tu)\b/,from:/\b(tu viens d'ou|d'ou tu viens|tu habites ou)\b/,age:/\b(quel age)\b/,like:/\b(qu'est ce que tu aimes|tu aimes quoi)\b/,food:/\b(plat prefere)\b/,sport:/\b(tu fais du sport|sport prefere|quelle equipe)\b/,music:/\b(tu ecoutes quoi|musique preferee|chanteur prefere)\b/,school:/\b(tu es en quelle classe|tu etudies)\b/,weekend:/\b(tu fais quoi ce week end)\b/,feel:/\b(et toi ca va)\b/}};
+
+/* ---------- the buddy's brain: topics, memory, follow-up questions ---------- */
+function bMem(){const B=(st.buddy??={});return (B[st.lang]??={name:"",place:"",likes:[],asked:[],last:""})}
+function bFill(t,m,sl){return t.replace(/\{,name\}/g,m.name?", "+m.name:"").replace(/\{name\}/g,m.name||"").replace(/\{place\}/g,sl.place||m.place||"").replace(/\{thing\}/g,sl.thing||"").replace(/\{n\}/g,sl.n||"")}
+function bSlot(v){let w=String(v||"").trim().split(" ").slice(0,4);while(w.length&&/^(e|y|et|mas|pero|mais|muito|mucho|beaucoup|tambem|tambien|aussi|hoje|hoy|aujourd'hui|demais)$/.test(w[w.length-1]))w.pop();return w.join(" ")}
+function bOrig(text,slotNorm){const O=String(text).replace(/[^\p{L}\p{N}\s'’-]/gu," ").split(/\s+/).filter(Boolean),N=O.map(x=>norm(x)),S=norm(slotNorm).split(" ").filter(Boolean);if(!S.length)return slotNorm;
+ for(let i=0;i+S.length<=N.length;i++){if(S.every((w,k)=>N[i+k]===w))return O.slice(i,i+S.length).join(" ")}return slotNorm}
+async function buddyReply(text){const B=BUDDY[st.lang],m=bMem(),n=norm(text),out=[],pick=(arr)=>arr[Math.floor(Math.random()*arr.length)];
+ const askNext=(topic)=>{const order=[topic,"name","from","like","food","sport","music","weekend","school"].filter(Boolean);for(const t of order){if(!B.asks[t]||m.asked.includes(t))continue;if(t==="name"&&m.name)continue;if(t==="from"&&m.place)continue;m.asked.push(t);m.last=t;out.push(B.asks[t]);return}};
+ /* 1) "what does X mean?" → the dictionary */
+ const mq=n.match(BUDDY_MEAN[st.lang]);if(mq){const w=(mq[mq.length-1]||"").trim().replace(/^(quoi|la palabra|a palavra|le mot)\s+/,"").split(" ").slice(0,3).join(" ");let mean=lookup(w);if(!mean){for(const a of ACCENTS[st.lang]||[])for(const x of [...a.slang,...a.fillers,...a.text])if(!mean&&norm(x[0]).split(" / ").includes(norm(w)))mean=x[1]}if(!mean){try{const r=await dictLook(w);if(r)mean=dictShort(r)}catch(e){}}if(!mean){try{mean=await mtWord(w)}catch(e){}}
+  const fr={pt:[`"${w}" quer dizer "${mean}" em inglês.`,`"${w}" means "${mean}" in English.`],es:[`"${w}" significa "${mean}" en inglés.`,`"${w}" means "${mean}" in English.`],fr:[`« ${w} » veut dire "${mean}" en anglais.`,`"${w}" means "${mean}" in English.`]},nf={pt:["Hmm, essa eu não sei explicar. Procura no dicionário (Practice → 📖)!","Hmm, I can't explain that one. Look it up in the dictionary (Practice → 📖)!"],es:["Mmm, esa no sé explicarla. ¡Búscala en el diccionario (Practice → 📖)!","Hmm, I can't explain that one. Look it up in the dictionary (Practice → 📖)!"],fr:["Hmm, celui-là je sais pas l'expliquer. Cherche dans le dictionnaire (Practice → 📖) !","Hmm, I can't explain that one. Look it up in the dictionary (Practice → 📖)!"]};
+  out.push(mean?fr[st.lang]:nf[st.lang]);return out}
+ /* 2) questions about the buddy herself */
+ let askedMe=null;for(const [t,re] of Object.entries(BUDDY_ASKTOPIC[st.lang]||{}))if(re.test(n)){askedMe=t;break}
+ /* 3) what the learner is telling us (up to two topics per message) */
+ const hits=[];for(const it of B.I){if(hits.length>=2)break;for(const re of it.k){const g=n.match(re);if(g){hits.push({it,g});break}}}
+ const ids=hits.map(h=>h.it.id);if(ids.includes("howareyou")){const k=ids.indexOf("greet");if(k>=0)hits.splice(k,1)}
+ if(askedMe){for(let k=hits.length-1;k>=0;k--)if(!/^(greet|thanks|laugh|bye)$/.test(hits[k].it.id))hits.splice(k,1)}
+ let pend=null;
+ for(const {it,g} of hits){if(it.id==="back"){const t=m.last&&B.me[m.last]?m.last:"feel";out.push(B.me[t]);continue}
+  const sl={};if(it.slot){const art=(it.slot==="thing"&&g.length>3&&g[g.length-2])?g[g.length-2]:"";const v=bOrig(text,(art+bSlot(g[g.length-1])).trim());if(it.slot==="name"&&v){m.name=v.split(" ")[0].replace(/^./,c=>c.toUpperCase());}if(it.slot==="place"&&v){m.place=v.replace(/\b\w/g,c=>c.toUpperCase());sl.place=m.place}if(it.slot==="thing"&&v){sl.thing=v;if(it.id==="like_tell"&&!m.likes.includes(v))m.likes.push(v)}if(it.slot==="n")sl.n=v}
+  if(it.r.length){const r=pick(it.r);out.push([bFill(r[0],m,sl),bFill(r[1],m,sl)])}
+  if(it.next&&!askedMe&&!pend)pend=it.next}
+ if(pend)askNext(pend);
+ if(askedMe){out.push(B.me[askedMe]||B.me.feel);const back={pt:["E você?","And you?"],es:["¿Y tú?","And you?"],fr:["Et toi ?","And you?"]}[st.lang];out.push(back);m.last=askedMe;m.asked.includes(askedMe)||m.asked.push(askedMe)}
+ if(!out.length){out.push(pick(B.un));askNext(m.last)}
+ if(out.length===1&&!askedMe&&hits.length&&!hits.some(h=>h.it.next))askNext(null);
+ save();return out.slice(0,3)}
+/* ---------- the buddy chat screen (uses the conversation screen's look) ---------- */
+const BD={log:null};
+function bLog(){const B=(st.bchat??={});return (B[st.lang]??=[])}
+function startBuddy(){tab("talk");const L4=bLog();if(!L4.length){const B=BUDDY[st.lang],m=bMem();L4.push({me:false,t:m.name?bFill(["Oi de novo, {name}! Como foi o seu dia?","¡Hola otra vez, {name}! ¿Qué tal tu día?","Re-salut, {name} ! Ta journée s'est bien passée ?"][["pt","es","fr"].indexOf(st.lang)],m,{}):B.intro[0],en:m.name?"Hi again! How was your day?":B.intro[1]})}TK.c=null;drawBuddy();const last=L4[L4.length-1];if(!last.me)sayP(last.t,BUDDY[st.lang].who[2])}
+function drawBuddy(){const B=BUDDY[st.lang],box=$("talkBox"),L4=bLog().slice(-40);$("v-talk").classList.toggle("noen",!CL.en);
+ box.innerHTML=`<div class="thead"><button class="btn sm" data-b="back">← Back</button><h2>💬 ${esc(B.who[1])}</h2><button class="btn sm" data-b="en">${CL.en?"Hide EN":"Show EN"}</button></div>
+ <div class="who" id="tWho"><div class="av">${B.who[0]}</div><div><b>${esc(B.who[1])} · your offline buddy</b><div class="note" style="margin:0">Type or speak anything. She remembers you. <button class="btn sm" data-b="reset" style="min-height:30px;padding:0 10px">Start over</button></div></div></div>
+ <div class="log">${L4.map(m=>`<div class="b ${m.me?"me":"p"}"><div class="tx">${m.me?esc(m.t):wordsHTML(m.t)}</div>${m.en?`<div class="tr">${esc(m.en)}</div>`:""}${m.me?"":`<button class="mini" data-say="${esc(m.t)}" aria-label="Listen" style="margin-top:6px">🔊</button>`}</div>`).join("")}</div>
+ <div class="ans"><div class="ideas">${B.ideas.map(i=>`<button class="chip" data-idea="${esc(i)}">${esc(i)}</button>`).join("")}</div><div class="bar"><textarea id="bIn" rows="1" placeholder="Write in ${esc(L().replace(/ \(.*\)/,""))}…" autocapitalize="sentences"></textarea><button class="rec2" data-b="rec" aria-label="Speak" style="border-radius:50%;border:0;background:var(--bad);color:#fff;cursor:pointer">🎙️</button><button class="btn go" data-b="send">Send</button></div><div class="hint" id="tHint"></div></div>`;
+ const lg=box.querySelector(".log");if(lg&&lg.lastElementChild)lg.lastElementChild.scrollIntoView({block:"nearest"});window.scrollTo(0,document.body.scrollHeight);
+ const inp=$("bIn");inp.onkeydown=(e)=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();buddySend()}};accentBarFix()}
+function accentBarFix(){}
+async function buddySend(text){const inp=$("bIn");const t=(text??(inp?inp.value:"")).trim();if(!t)return;const L4=bLog();L4.push({me:true,t});addXP(1);drawBuddy();
+ const who=$("tWho");who&&who.classList.add("talking");const rs=await buddyReply(t);await new Promise(r=>setTimeout(r,450));for(const r of rs)L4.push({me:false,t:r[0],en:r[1]});
+ while(L4.length>120)L4.shift();save();drawBuddy();const ws=$("tWho");ws&&ws.classList.add("talking");const u=sayP(rs.map(r=>r[0]).join(" "),BUDDY[st.lang].who[2]);const stop=()=>{const w=$("tWho");w&&w.classList.remove("talking")};if(u){u.onend=stop;u.onerror=stop}setTimeout(stop,4000)}
 /* ---------- the "Speak like a native" screen ---------- */
 const EAR={};
 function renderNative(){const box=$("nativeBox");if(!box)return;const A=ACCENTS[st.lang]||[],a=accent(),S=SOUNDS[st.lang]||[];
  const row=(t,ex,say1,speak)=>`<div class="ni"><div><b>${esc(t)}</b>${ex?`<div class="ex">${esc(ex)}</div>`:""}</div><div class="acts">${say1?`<button class="mini" data-say="${esc(say1)}" data-slow="1" aria-label="Listen">🔊</button>`:""}${speak?`<button class="mini" data-speak="${esc(speak)}" data-en="${esc(ex||"")}" aria-label="Say it">🎙️</button>`:""}</div></div>`;
  box.innerHTML=`<div class="ntop"><button class="btn sm" id="nativeBack">← Back</button><h2>🗣️ Speak like a native</h2></div>
  <div class="card"><h3>🌍 Your accent</h3><div class="regs">${A.map(x=>`<button class="chip" data-acc="${x.id}" aria-pressed="${x.id===a.id}">${x.flag} ${esc(x.name)}</button>`).join("")}</div><p style="margin:10px 0 0">${esc(a.intro)}</p><p class="note" style="margin:6px 0 0">The app's voice now uses this accent where your phone has it.</p></div>
- <div class="card"><h3>🎭 Conversations (offline)</h3><p class="note" style="margin:0 0 10px">The other person talks, you answer out loud and get scored. Your choices change the conversation.</p>${talkList()}</div>
+ <div class="card"><h3>🎭 Conversations (offline)</h3><p class="note" style="margin:0 0 10px">The other person talks, you answer out loud and get scored. Your choices change the conversation.</p><button class="btn go" data-buddy="1" style="width:100%;margin-bottom:10px">💬 Free chat with ${esc(BUDDY[st.lang].who[1])}, your offline buddy</button>${talkList()}</div>
  <div class="card"><h3>👄 How it sounds</h3><div class="nl">${a.sound.map(x=>row(x[0],x[1],(x[1].split(/[,→]/)[0]||"").replace(/["“”]/g,"").trim())).join("")}</div></div>
  <div class="card"><h3>🎯 Sounds trainer</h3><p class="note" style="margin:0 0 10px">Hear each sound, say it, and play the ear game: which word did you hear?</p><div class="nl">${S.map((x,i)=>`<div class="snd"><div class="ntop"><span class="big">${esc(x.s)}</span><b style="flex:1">${esc(x.name)}</b></div><p style="margin:6px 0">${esc(x.tip)}</p><div class="ws">${x.words.map(w=>`<button class="chip" data-say="${esc(w)}" data-slow="1">${esc(w)}</button>`).join("")}</div><div class="row"><button class="btn sm" data-speak="${esc(x.words.slice(0,3).join(", "))}" data-en="">🎙️ Say these</button><button class="btn sm teal" data-ear="${i}">👂 Ear game</button></div><div class="ear" id="ear${i}"></div></div>`).join("")}</div></div>
  <div class="card"><h3>🔥 Slang ${a.flag}</h3><div class="nl">${a.slang.map(x=>row(x[0],x[1],x[0])).join("")}</div></div>
@@ -1942,12 +2092,14 @@ function earRound(i){const S=SOUNDS[st.lang][i],pr=S.pairs[Math.floor(Math.rando
  el.innerHTML=`<span class="note" style="width:100%">Listen… which word was it?</span>${pr.map((w,k)=>`<button class="btn sm" data-earpick="${i}|${k}">${esc(w)}</button>`).join("")}<button class="mini" data-earagain="${i}" aria-label="Hear again">🔁</button>`;say(pr[pick],true)}
 $("nativeBox").addEventListener("click",(e)=>{const t=e.target;
  const tk=t.closest("[data-talk]");if(tk){startTalk(tk.dataset.talk);return}
+ if(t.closest("[data-buddy]")){startBuddy();return}
  if(t.closest("#nativeBack")){tab("cards");return}
  const ac=t.closest("[data-acc]");if(ac){(st.accent??={})[st.lang]=ac.dataset.acc;save();renderNative();say(accent().slang[0][0]);return}
  const sp=t.closest("[data-speak]");if(sp){openSpeak(sp.dataset.speak,sp.dataset.en||"",{sub:accent().name});return}
  const er=t.closest("[data-ear]");if(er){earRound(+er.dataset.ear);return}
  const ea=t.closest("[data-earagain]");if(ea){const R=EAR[+ea.dataset.earagain];if(R)say(R.pr[R.pick],true);return}
  const ep=t.closest("[data-earpick]");if(ep){const [i,k]=ep.dataset.earpick.split("|").map(Number),R=EAR[i];if(!R||R.done)return;R.done=1;const right=k===R.pick;ep.classList.add(right?"right":"wrong");if(!right)$("ear"+i).querySelector(`[data-earpick="${i}|${R.pick}"]`).classList.add("right");if(right){addXP(1);try{chime("good")}catch(_){}}setTimeout(()=>earRound(i),1300)}});
+$("buddyOpen").onclick=()=>startBuddy();
 $("nativeOpen").onclick=()=>{renderNative();tab("native")};
 $("wsheet").addEventListener("click",(e)=>{const b=e.target.closest("[data-k]");if(b&&$("wsheet")._on)$("wsheet")._on(b.dataset.k,b)});
 langs();renderPath();renderChat();
