@@ -1440,19 +1440,25 @@ async function autoLyrics(x,card){if(ASR.busy)return;ASR.busy=true;const st0=car
    Lines are saved as they arrive, so an interruption never loses work. */
 async function mmTranslate(line){const r=await fetch("https://api.mymemory.translated.net/get?q="+encodeURIComponent(line.slice(0,480))+"&langpair="+st.lang+"|en");if(!r.ok)throw new Error("HTTP "+r.status);const j=await r.json();const t=j&&j.responseData&&j.responseData.translatedText;if(!t||/MYMEMORY WARNING|QUERY LENGTH LIMIT|INVALID/i.test(t))throw new Error(String(t||j&&j.responseDetails||"no translation").slice(0,80));return String(t).replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/&amp;/g,"&")}
 async function translateLines(x,card){const st0=card.querySelector(".aistat"),lines=(x.lyrics||"").split("\n").filter(l=>l.trim());const out=(x.en&&x.en.length===lines.length?x.en.slice():lines.map(()=>""));
- const done=async(msg)=>{x.en=out.slice();await msSave(x);await renderSongs();const c2=document.querySelector(`.mysong[data-id="${x.id}"]`);if(c2){const s2=c2.querySelector(".aistat");if(s2){s2.textContent=msg;setTimeout(()=>{s2.textContent=""},6000)}}};
- const online=navigator.onLine!==false;
+ const done=async(msg)=>{x.en=out.slice();await msSave(x);await renderSongs();const c2=document.querySelector(`.mysong[data-id="${x.id}"]`);if(c2){const s2=c2.querySelector(".aistat");if(s2){s2.textContent=msg;setTimeout(()=>{s2.textContent=""},8000)}}};
+ const online=navigator.onLine!==false,wait2=(ms)=>new Promise(r=>setTimeout(r,ms)),miss=()=>out.filter(v=>!v).length;let why="";
+ /* 1) Claude, when the app runs on claude.ai */
  if(sample&&online){st0.textContent="Claude is translating each line…";try{const r=await sample.json(`Translate each line of these ${L()} song lyrics into natural, simple English for a language learner. Keep slang meaning clear. Return JSON {"en":[...]} with exactly ${lines.length} strings, one per line, same order.\n\n${lines.map((l,i)=>(i+1)+". "+l).join("\n")}`,{modelTier:"quick"});if(r&&Array.isArray(r.en)&&r.en.length===lines.length){r.en.forEach((t,k)=>out[k]=String(t));await done("✓ English lines added by Claude.");return}}catch(e){}}
- if(online){let ok=0,fail=null;st0.textContent="Translating online…";
-  for(let k=0;k<lines.length;k++){if(out[k])continue;try{out[k]=await mmTranslate(lines[k]);ok++;st0.textContent=`Translating online: line ${k+1} of ${lines.length}…`;if(ok%5===0){x.en=out.slice();await msSave(x)}}catch(e){fail=e;break}}
-  if(!fail){await done("✓ English lines added. They're saved, so they work offline too.");return}
-  x.en=out.slice();await msSave(x);if(/WARNING|LIMIT/i.test(String(fail.message))){st0.textContent="The free online translator's daily limit is reached. Trying the phone's translator…"}}
- if(localStorage.getItem("pcMTcrash")){st0.textContent="Your phone ran out of memory with the offline translator before, so it's switched off here. Connect to the internet and tap 🌍 again to translate online.";return}
- if(!(await mtIsReady())){st0.textContent=online?"Couldn't reach the online translator. Try again in a minute.":"You're offline. Connect to the internet and tap 🌍 again (or get ⬇️ Offline English on the first Songs card).";return}
- st0.textContent="Translating on your phone…";try{localStorage.setItem("pcMTbusy","1")}catch(e){}
- try{for(let k=0;k<lines.length;k+=4){const part=lines.slice(k,k+4);if(part.every((_,q)=>out[k+q]))continue;const r=await mtRun(part);r.forEach((t,q)=>out[k+q]=t);st0.textContent=`Translating on your phone: line ${Math.min(k+4,lines.length)} of ${lines.length}…`;x.en=out.slice();await msSave(x)}
-  try{localStorage.removeItem("pcMTbusy")}catch(e){}aiFree();await done("✓ English lines added (translated on your phone).")}
- catch(e){try{localStorage.removeItem("pcMTbusy")}catch(_){}aiFree();st0.textContent="Translating stopped ("+String(e.message||e).slice(0,120)+"). Tap 🌍 again to continue where it left off."}}
+ /* 2) the free online translator: retry each line, skip a stubborn one, keep going */
+ if(online){st0.textContent="Translating online…";let streak=0;
+  for(let k=0;k<lines.length;k++){if(out[k])continue;let got=null;
+   for(let tr=0;tr<3&&!got;tr++){try{got=await mmTranslate(lines[k])}catch(e){why=String(e.message||e);if(/LIMIT|WARNING/i.test(why))break;await wait2(1200*(tr+1))}}
+   if(got){out[k]=got;streak=0}else{streak++;if(/LIMIT|WARNING/i.test(why)||streak>=4)break}
+   st0.textContent=`Translating online: line ${k+1} of ${lines.length}…`;if(k%4===3){x.en=out.slice();await msSave(x)}await wait2(250)}
+  x.en=out.slice();await msSave(x)}
+ /* 3) fill whatever is still missing with the phone's own translator */
+ if(miss()&&!localStorage.getItem("pcMTcrash")&&(await mtIsReady())){st0.textContent=`Filling ${miss()} line(s) with the phone's translator…`;try{localStorage.setItem("pcMTbusy","1")}catch(e){}
+  try{const idx=out.map((v,k)=>v?-1:k).filter(k=>k>=0);for(let i=0;i<idx.length;i+=4){const part=idx.slice(i,i+4),r=await mtRun(part.map(k=>lines[k]));r.forEach((t,q)=>out[part[q]]=t);x.en=out.slice();await msSave(x);st0.textContent=`Phone translator: ${Math.min(i+4,idx.length)} of ${idx.length}…`}}catch(e){why=String(e.message||e)}
+  try{localStorage.removeItem("pcMTbusy")}catch(e){}aiFree()}
+ if(!miss()){await done("✓ English lines added. They're saved, so they work offline too.");return}
+ const have=lines.length-miss();
+ if(have){const reason=/LIMIT|WARNING/i.test(why)?"The free online translator's daily limit was reached.":why?"The translator stopped answering ("+why.slice(0,60)+").":"";await done(`English added to ${have} of ${lines.length} lines. ${reason} Tap 🌍 later to finish the rest.`);return}
+ st0.textContent=online?`Couldn't translate (${(why||"no answer").slice(0,80)}). Try again in a minute.`:"You're offline. Connect to the internet and tap 🌍 again, or get ⬇️ Offline English on the first Songs card."}
 /* if the app restarted in the middle of an offline translation, the phone ran out of memory: don't try that again here */
 try{if(localStorage.getItem("pcMTbusy")){localStorage.removeItem("pcMTbusy");localStorage.setItem("pcMTcrash","1")}}catch(e){}
 async function msSave(x){try{await msPut(x)}catch(e){}}
