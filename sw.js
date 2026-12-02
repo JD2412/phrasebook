@@ -1,9 +1,9 @@
-/* Phrasebook Coach offline worker: version 61c397ee0b */
-const V="pc-61c397ee0b",CORE=["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "asr/worker.js", "asr/engine.js", "asr/transformers.min.js", "asr/ort.js", "asr/ort.wasm"],FONTS="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Lexend:wght@400;500;600;700&display=swap";
+/* Phrasebook Coach offline worker: version facf4b85b2 */
+const V="pc-facf4b85b2",CORE=["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "asr/worker.js", "asr/engine.js", "asr/transformers.min.js", "asr/ort.js", "asr/ort.wasm"],FONTS="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Lexend:wght@400;500;600;700&display=swap";
 self.addEventListener("install",(e)=>{e.waitUntil((async()=>{const c=await caches.open(V);await c.addAll(CORE);
  try{const r=await fetch(FONTS);const css=await r.clone().text();await c.put(FONTS,r);const urls=[...css.matchAll(/url\((https:[^)]+)\)/g)].map(m=>m[1]);await Promise.all(urls.map(u=>fetch(u,{mode:"cors"}).then(x=>c.put(u,x)).catch(()=>{})))}catch(err){}
  self.skipWaiting()})())});
-self.addEventListener("activate",(e)=>{e.waitUntil((async()=>{for(const k of await caches.keys())if(k!==V&&k.startsWith("pc-")){const old=await caches.open(k);const keep=await caches.open(V);for(const req of await old.keys()){if(/\/asr\/models\//.test(req.url)&&!(await keep.match(req)))await keep.put(req,await old.match(req))}await caches.delete(k)}await self.clients.claim();
+self.addEventListener("activate",(e)=>{e.waitUntil((async()=>{for(const k of await caches.keys())if(k!==V&&k.startsWith("pc-")){const old=await caches.open(k);const keep=await caches.open(V);for(const req of await old.keys()){if(/\/(asr\/models|llm)\//.test(req.url)&&!(await keep.match(req)))await keep.put(req,await old.match(req))}await caches.delete(k)}await self.clients.claim();
  /* a new version just took over: reload any open window onto it */
  for(const c of await self.clients.matchAll({type:"window"})){try{c.navigate(c.url)}catch(err){}}})())});
 self.addEventListener("fetch",(e)=>{const r=e.request;if(r.method!=="GET")return;const u=new URL(r.url);

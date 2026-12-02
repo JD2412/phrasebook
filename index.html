@@ -1428,7 +1428,7 @@ function lookup(w){const key=norm(w).trim();if(!key)return null;const cm=COMMON[
 const ASR={w:null,busy:false,cb:null,noWorker:false,kind:null};
 function aiFree(){if(ASR.w){try{ASR.w.terminate()}catch(e){}ASR.w=null}ASR.kind=null}
 function aiKind(k){if(ASR.kind&&ASR.kind!==k&&ASR.w){try{ASR.w.terminate()}catch(e){}ASR.w=null}ASR.kind=k}
-function asrWorker(){if(ASR.w)return ASR.w;ASR.w=new Worker("asr/worker.js",{type:"module"});ASR.w.onmessage=(e)=>{ASR.cb&&ASR.cb(e.data)};ASR.w.onerror=(e)=>{e.preventDefault&&e.preventDefault();ASR.cb&&ASR.cb({type:"error",msg:"background worker failed"+(e.message?": "+e.message:"")})};return ASR.w}
+function asrWorker(){if(ASR.w)return ASR.w;try{if(LLM.w)llmFree()}catch(e){}ASR.w=new Worker("asr/worker.js",{type:"module"});ASR.w.onmessage=(e)=>{ASR.cb&&ASR.cb(e.data)};ASR.w.onerror=(e)=>{e.preventDefault&&e.preventDefault();ASR.cb&&ASR.cb({type:"error",msg:"background worker failed"+(e.message?": "+e.message:"")})};return ASR.w}
 /* try a background worker first; if this browser blocks it, run the same engine on the page */
 async function runASR(pcm,lang,onMsg){aiKind("asr");let why="";
  if(!ASR.noWorker){try{const w=asrWorker();return await new Promise((ok,no)=>{ASR.cb=(d)=>{if(d.type==="done")ok(d);else if(d.type==="error")no(new Error(d.msg));else onMsg(d)};w.postMessage({id:1,audio:pcm,language:lang})})}
@@ -1920,6 +1920,9 @@ $("talkBox").addEventListener("click",async(e)=>{const t=e.target,ba=t.closest("
   if(ba==="en"){CL.en=!CL.en;drawBuddy();return}
   if(ba==="reset"){if(t.dataset.sure!=="1"){t.dataset.sure="1";t.textContent="Tap again to start over";return}(st.bchat??={})[st.lang]=[];(st.buddy??={})[st.lang]={name:"",place:"",likes:[],asked:[],last:""};save();startBuddy();return}
   if(ba==="send"){buddySend();return}
+  if(ba==="ai"){BD.ai=!BD.ai;drawBuddy();return}
+  if(ba==="aib-smart"||ba==="aib-light"){aibGet(ba.slice(4));return}
+  if(ba==="aib-off"){st.aiBuddy=null;save();llmFree();drawBuddy();return}
   const idea=t.closest("[data-idea]");if(idea){const inp=$("bIn");inp.value=idea.dataset.idea;inp.focus();return}
   if(ba==="rec"){const btn=t.closest("[data-b=rec]"),hint=$("tHint");if(TK.busy){if(REC.stopNow)REC.stopNow();return}TK.busy=true;
    try{const blob=await recordOnce(9000,()=>{btn.textContent="⏹";btn.classList.add("on");hint.textContent="Listening… tap ⏹ when you're done"});btn.textContent="⏳";btn.classList.remove("on");hint.textContent="Writing down what you said…";
@@ -2229,6 +2232,112 @@ async function bTopic(text,n){const X=BX[st.lang];if(!X)return null;const isQ=/\
  if(isQ)return [X.q[Math.floor(Math.random()*X.q.length)]];return null}
 function bNow(kind,lc){const loc=lc||{pt:"pt-BR",es:"es-ES",fr:"fr-FR"}[st.lang]||"en",d=new Date();try{return kind==="time"?d.toLocaleTimeString(loc,{hour:"2-digit",minute:"2-digit"}):d.toLocaleDateString(loc,{weekday:"long",day:"numeric",month:"long"})}catch(e){return kind==="time"?d.toTimeString().slice(0,5):d.toDateString()}}
 
+/* ---------- the buddy as a real offline AI (optional download, runs on the phone) ---------- */
+const AIB_MODELS={smart:{id:"onnx-community/Qwen2.5-1.5B-Instruct",name:"Smart",size:"1.2 GB",bytes:1.25e9,note:"⭐ Recommended. Best Portuguese, Spanish and French. For iPhone 12 or newer."},light:{id:"onnx-community/LFM2-1.2B-ONNX",name:"Light",size:"760 MB",bytes:7.6e8,note:"Smaller and faster, but makes more mistakes (weaker Portuguese). Use it if Smart makes the app close."}};
+const AIB_LANG={pt:"Brazilian Portuguese",es:"Spanish from Spain",fr:"French"};
+const AIB_SYS={
+pt:(nm,facts,lvl,kid)=>`Você é a ${nm}, uma menina brasileira de 14 anos do Rio de Janeiro. ${facts}
+Você está conversando por mensagem com um estudante de português (nível ${lvl}). ${kid}
+Regras:
+- Escreva SEMPRE em português do BRASIL, simples e natural, como uma adolescente carioca. Use "você" (nunca "tu"), "cachorro" (nunca "cão"), "ônibus", "celular", "legal", "né".
+- Responda ao que a pessoa disse: reaja em 1 frase curta e faça 1 pergunta curta sobre isso.
+- No máximo 25 palavras. Seja gentil e engraçada. Nada impróprio para escola.
+- Se a pessoa errar, não corrija: só use a forma certa na sua resposta. Se escrever em inglês, responda em português bem fácil.
+- Nunca diga que é uma IA. Nunca repita a mensagem da pessoa.
+
+Exemplos:
+Estudante: eu gosto de jogar futebol
+${nm}: Que massa! Eu também curto futebol. Você joga em qual posição?
+Estudante: ontem eu fui no shopping com minha mae
+${nm}: Que legal! Vocês compraram alguma coisa?
+Estudante: eu to triste hoje
+${nm}: Poxa, sinto muito! O que aconteceu?
+Estudante: to cansado
+${nm}: Ai, dia puxado, né? Você dormiu bem ontem?
+Estudante: vc tem um cachorro?
+${nm}: Não tenho, mas queria muito! Meu irmão tem um gato. E você, tem bicho?`,
+es:(nm,facts,lvl,kid)=>`Eres ${nm}, una chica española de 14 años de Madrid. ${facts}
+Estás chateando con un estudiante de español (nivel ${lvl}). ${kid}
+Reglas:
+- Escribe SIEMPRE en español de España, sencillo y natural, como una adolescente madrileña ("guay", "mola", "tío", "vale").
+- Responde a lo que la persona ha dicho: reacciona en 1 frase corta y haz 1 pregunta corta sobre eso.
+- Máximo 25 palabras. Sé amable y graciosa. Nada inapropiado para el cole.
+- Si la persona se equivoca, no la corrijas: usa la forma correcta en tu respuesta. Si escribe en inglés, responde en español muy fácil.
+- Nunca digas que eres una IA. Nunca repitas su mensaje.
+
+Ejemplos:
+Estudiante: me gusta jugar al futbol
+${nm}: ¡Qué guay! A mí también me mola. ¿En qué posición juegas?
+Estudiante: ayer fui al centro comercial con mi madre
+${nm}: ¡Mola! ¿Os comprasteis algo?
+Estudiante: estoy triste hoy
+${nm}: Vaya, lo siento. ¿Qué ha pasado?
+Estudiante: estoy aburrido
+${nm}: ¡Uf, qué rollo! ¿Quieres que hablemos de pelis o de música?
+Estudiante: tienes mascota?
+${nm}: ¡Sí, tengo un perro que se llama Toby! ¿Y tú, tienes alguna?`,
+fr:(nm,facts,lvl,kid)=>`Tu es ${nm}, une fille française de 14 ans qui habite à Paris. ${facts}
+Tu discutes par message avec un élève qui apprend le français (niveau ${lvl}). ${kid}
+Règles :
+- Écris TOUJOURS en français de France, simple et naturel, comme une ado parisienne ("trop bien", "grave", "t'inquiète").
+- Réponds à ce que la personne a dit : réagis en 1 phrase courte et pose 1 question courte là-dessus.
+- 25 mots maximum. Sois gentille et drôle. Rien d'inapproprié pour l'école.
+- Si la personne fait une faute, ne la corrige pas : utilise juste la bonne forme dans ta réponse. Si elle écrit en anglais, réponds en français très facile.
+- Ne dis jamais que tu es une IA. Ne répète jamais son message.
+
+Exemples :
+Élève : j'aime jouer au foot
+${nm} : Trop bien ! Moi aussi j'adore le foot. Tu joues à quel poste ?
+Élève : hier je suis allé au centre commercial avec ma mère
+${nm} : Cool ! Vous avez acheté quelque chose ?
+Élève : je suis triste aujourd'hui
+${nm} : Oh, désolée... Qu'est-ce qui s'est passé ?
+Élève : je suis fatigué
+${nm} : Oh là là, grosse journée ? Tu as bien dormi hier ?
+Élève : t'as un animal ?
+${nm} : Oui, j'ai un chat qui s'appelle Mochi ! Et toi, t'as un animal ?`};
+/* Portugal-style words → how a kid from Rio says them */
+const AIB_BR=[[/\bcães\b/g,"cachorros"],[/\bcão\b/g,"cachorro"],[/\bautocarro(s?)\b/g,"ônibus"],[/\btelemóve(l|is)\b/g,(m,a)=>a==="l"?"celular":"celulares"],[/\bpequeno-almoço\b/g,"café da manhã"],[/\bcasa de banho\b/g,"banheiro"],[/\bfixe\b/g,"legal"],[/\brapariga(s?)\b/g,"menina$1"],[/\bmiúdo(s?)\b/g,"criança$1"],[/\btu és\b/gi,"você é"],[/\btu tens\b/gi,"você tem"],[/\btu gostas\b/gi,"você gosta"],[/\btu queres\b/gi,"você quer"],[/\bestás\b/g,"está"],[/\bteu\b/g,"seu"],[/\btua\b/g,"sua"],[/\bteus\b/g,"seus"],[/\btuas\b/g,"suas"],[/\bcontigo\b/g,"com você"],[/\ba fazer\b/g,"fazendo"],[/\ba jogar\b/g,"jogando"],[/\bestou a (\w+)ar\b/g,"estou $1ando"]];
+function aibBR(t){if(st.lang!=="pt")return t;for(const [re,to] of AIB_BR)t=t.replace(re,to);return t.replace(/\bTu (é|tem|gosta|quer)\b/g,"Você $1")}
+const AIB_BAD=/\b(sex|sexo|sexy|sexe|drugs?|drogas?|drogue|beer|cerveja|cerveza|biere|vodka|vinho|vino|vin|alcool|alcohol|bares|boate|discoteca|kill|matar|tuer|arma|pistola|gun|fusil|merda|mierda|merde|porra|caralho|puta|putain|joder|cono)\b/;
+const LLM={w:null,ready:false,model:null,cb:{},seq:0,loading:null,err:""};
+function llmFree(){if(LLM.w){try{LLM.w.terminate()}catch(e){}}LLM.w=null;LLM.ready=false;LLM.model=null;LLM.loading=null}
+function llmLoad(key,onp){const M=AIB_MODELS[key];if(!M)return Promise.resolve(false);if(LLM.ready&&LLM.model===M.id)return Promise.resolve(true);if(LLM.loading)return LLM.loading;
+ if(LLM.w&&LLM.model!==M.id)llmFree();aiFree();LLM.err="";
+ LLM.loading=new Promise((res)=>{try{if(!LLM.w)LLM.w=new Worker("llm/worker.js",{type:"module"})}catch(e){LLM.err="this browser can't run the AI";LLM.loading=null;return res(false)}
+  LLM.w.onmessage=(e)=>{const d=e.data;if(d.type==="progress"){LLM.prog=[d.loaded,d.total];onp&&onp(d.loaded,d.total)}else if(d.type==="ready"){LLM.ready=true;LLM.model=M.id;LLM.device=d.device;LLM.loading=null;res(true)}else if(d.type==="error"){LLM.err=d.msg;llmFree();res(false)}else if(d.type==="out"){const f=LLM.cb[d.id];delete LLM.cb[d.id];f&&f(d)}};
+  LLM.w.onerror=(e)=>{e.preventDefault&&e.preventDefault();LLM.err="the AI stopped (the phone may be low on memory)";const cbs=LLM.cb;LLM.cb={};llmFree();for(const f of Object.values(cbs))f({error:1});res(false)};
+  LLM.w.postMessage({type:"load",model:M.id})});
+ return LLM.loading}
+function llmGen(msgs,opts){return new Promise((res)=>{if(!LLM.ready||!LLM.w)return res(null);const id=++LLM.seq;const t=setTimeout(()=>{delete LLM.cb[id];res(null)},window.AIB_T||90000);LLM.cb[id]=(d)=>{clearTimeout(t);res(d.error?null:d.text)};LLM.w.postMessage({type:"gen",id,msgs,opts})})}
+function aibClean(t){t=String(t||"").replace(/<think>[\s\S]*?<\/think>/g,"").replace(/^\s*(EN|English|Translation)\s*:.*$/gmi,"").replace(/\((EN|Translation)\s*:[^)]*\)/gi,"").replace(/[*_#]/g,"").replace(/\s+/g," ").trim().replace(/^["“«]\s*|\s*["”»]$/g,"");
+ const s=t.match(/[^.!?…]+[.!?…]+["»”)]?\s*|[^.!?…]+$/g)||[t];let out="";for(const x of s){if(out&&(out+x).length>220)break;out+=x}return out.trim()}
+/* remember the learner's name, town and likes even when the AI answers */
+function bRemember(text,n){const m=bMem();for(const it of BUDDY[st.lang].I){if(!/^(name_tell|from_tell|like_tell)$/.test(it.id))continue;for(const re of it.k){const g=n.match(re);if(g){const v=bOrig(text,bSlot(g[g.length-1]));if(v){if(it.slot==="name")m.name=v.split(" ")[0].replace(/^./,c=>c.toUpperCase());if(it.slot==="place")m.place=v.replace(/\b\w/g,c=>c.toUpperCase());if(it.slot==="thing"&&!m.likes.includes(v))m.likes.push(v)}break}}}}
+async function aiBuddyReply(text){const key=st.aiBuddy;if(!key||!AIB_MODELS[key])return null;if(!LLM.ready){const ok=await llmLoad(key);if(!ok)return null}
+ const B=BUDDY[st.lang],m=bMem(),lang=AIB_LANG[st.lang],nm=B.who[1],me=B.me||{};
+ const facts=["from","age","like","food"].map(k=>me[k]&&me[k][1]).filter(Boolean).join(" ");
+ const lvl={Beginner:"beginner (A1-A2)",Intermediate:"intermediate (B1)",Advanced:"advanced (B2-C1)"}[st.lvl]||"beginner (A2)";
+ const KW={pt:["O nome do estudante é","Mora em","Gosta de"],es:["El estudiante se llama","Vive en","Le gusta"],fr:["L'élève s'appelle","Habite à","Aime"]}[st.lang]||["Name:","Lives in","Likes"];
+ const kid=[m.name&&`${KW[0]} ${m.name}.`,m.place&&`${KW[1]} ${m.place}.`,m.likes.length&&`${KW[2]} ${m.likes.slice(-4).join(", ")}.`].filter(Boolean).join(" ");
+ const lvlW={pt:{Beginner:"iniciante",Intermediate:"intermediário",Advanced:"avançado"},es:{Beginner:"principiante",Intermediate:"intermedio",Advanced:"avanzado"},fr:{Beginner:"débutant",Intermediate:"intermédiaire",Advanced:"avancé"}}[st.lang]||{};
+ const sys=(AIB_SYS[st.lang]||AIB_SYS.es)(nm,["from","age","like","food"].map(k=>me[k]&&me[k][0]).filter(Boolean).join(" "),lvlW[st.lvl]||lvlW.Beginner,kid);
+ const hist=bLog().slice(-9).map(x=>({role:x.me?"user":"assistant",content:String(x.t)}));while(hist.length>1&&hist[0].role==="assistant")hist.shift();
+ if(!hist.length||hist[hist.length-1].content!==text)hist.push({role:"user",content:text});
+ let r=null;for(let tries=0;tries<2&&!r;tries++){const raw=await llmGen([{role:"system",content:sys},...hist],{max_new_tokens:70,do_sample:true,temperature:.5,top_p:.9,repetition_penalty:1.05});if(raw==null)return null;const c=aibBR(aibClean(raw).replace(new RegExp("^"+nm+"\\s*:\\s*"),""));if(c&&c.length>1&&!AIB_BAD.test(norm(c))&&norm(c)!==norm(text))r=c}
+ if(!r)return null;
+ let en="";if(CL.en){const e=await llmGen([{role:"user",content:"Translate into English. Only give the translation.\n\n"+r}],{max_new_tokens:80,do_sample:false});en=aibClean(e||"")}
+ return [[r,en]]}
+function aibPanel(){const B=BUDDY[st.lang],on=st.aiBuddy&&AIB_MODELS[st.aiBuddy],nm=B.who[1];
+ const opt=(k)=>{const M=AIB_MODELS[k];return `<button class="btn ${st.aiBuddy===k?"go":""}" data-b="aib-${k}" style="text-align:left;display:block;width:100%;margin:6px 0;min-height:56px"><b>${M.name}</b> · ${M.size}${st.aiBuddy===k?" ✓":""}<div class="note" style="margin:2px 0 0">${M.note}</div></button>`};
+ return `<div class="card" id="aibBox" style="margin:10px 0;padding:14px"><b>🧠 Make ${esc(nm)} a real AI</b><div class="note" style="margin:6px 0">She'll understand anything you write and answer like a real person, with no internet. Download it once over Wi-Fi; after that it lives on your phone. Small AIs still make a few mistakes. "How do you say…", word meanings and 💡 tips keep working like now.</div>${opt("smart")}${opt("light")}<div class="note" id="aibProg" style="margin:6px 0 0">${on?(LLM.ready?`✅ ${esc(nm)} is a real AI now (${LLM.device==="webgpu"?"using the graphics chip":"using the processor, slower"}).`:"Downloaded. She wakes up when you send a message."):""}${LLM.err?`<br>⚠️ ${esc(LLM.err)}`:""}</div>${on?`<button class="btn sm" data-b="aib-off" style="margin-top:8px">Turn the AI off</button>`:""}</div>`}
+async function aibGet(k){const M=AIB_MODELS[k],nm=BUDDY[st.lang].who[1],pr=()=>$("aibProg");
+ try{const est=await navigator.storage?.estimate?.();if(est&&est.quota&&est.quota-est.usage<M.bytes*1.1){pr()&&(pr().textContent=`⚠️ Not enough free space on this phone for ${M.size}. Free some space or pick the smaller one.`);return}}catch(e){}
+ pr()&&(pr().textContent="Starting the download…");
+ const ok=await llmLoad(k,(a,b)=>{const p=pr();if(p)p.textContent=`⬇️ Downloading ${M.name}: ${Math.round(a/b*100)}% (${Math.round(a/1e6)} of ${Math.round(b/1e6)} MB). Keep the app open.`});
+ if(ok){st.aiBuddy=k;save();const p=pr();if(p)p.textContent=`✅ Done! ${nm} is a real AI now, and works offline. Say something to her!`;try{chime("done")}catch(e){}}
+ else{const p=pr();if(p)p.textContent=`⚠️ It didn't work: ${LLM.err||"unknown problem"}. Your phone may not have enough memory for this one${k==="smart"?": try Light":""}.`}}
+
 function bMem(){const B=(st.buddy??={});return (B[st.lang]??={name:"",place:"",likes:[],asked:[],last:""})}
 function bFill(t,m,sl){return t.replace(/\{,name\}/g,m.name?", "+m.name:"").replace(/\{name\}/g,m.name||"").replace(/\{place\}/g,sl.place||m.place||"").replace(/\{thing\}/g,sl.thing||"").replace(/\{n\}/g,sl.n||"").replace(/\{time\}/g,()=>bNow("time")).replace(/\{date\}/g,()=>bNow("date")).replace(/\{etime\}/g,()=>bNow("time","en-US")).replace(/\{edate\}/g,()=>bNow("date","en-US"))}
 function bSlot(v){let w=String(v||"").trim().split(" ").slice(0,4);while(w.length&&/^(e|y|et|mas|pero|mais|muito|mucho|beaucoup|tambem|tambien|aussi|hoje|hoy|aujourd'hui|demais)$/.test(w[w.length-1]))w.pop();return w.join(" ")}
@@ -2251,6 +2360,8 @@ async function buddyReply(text){const B=BUDDY[st.lang],m=bMem(),CX=bClean(norm(t
  const mq=n2.match(BUDDY_MEAN[st.lang]);if(mq){const w=(mq[mq.length-1]||"").trim().replace(/^(quoi|la palabra|a palavra|le mot)\s+/,"").split(" ").slice(0,3).join(" ");let mean=lookup(w);if(!mean){for(const a of ACCENTS[st.lang]||[])for(const x of [...a.slang,...a.fillers,...a.text])if(!mean&&norm(x[0]).split(" / ").includes(norm(w)))mean=x[1]}if(!mean){try{const r=await dictLook(w);if(r)mean=dictShort(r)}catch(e){}}if(!mean){try{mean=await mtWord(w)}catch(e){}}
   const fr={pt:[`"${w}" quer dizer "${mean}" em inglês.`,`"${w}" means "${mean}" in English.`],es:[`"${w}" significa "${mean}" en inglés.`,`"${w}" means "${mean}" in English.`],fr:[`« ${w} » veut dire "${mean}" en anglais.`,`"${w}" means "${mean}" in English.`]},nf={pt:["Hmm, essa eu não sei explicar. Procura no dicionário (Practice → 📖)!","Hmm, I can't explain that one. Look it up in the dictionary (Practice → 📖)!"],es:["Mmm, esa no sé explicarla. ¡Búscala en el diccionario (Practice → 📖)!","Hmm, I can't explain that one. Look it up in the dictionary (Practice → 📖)!"],fr:["Hmm, celui-là je sais pas l'expliquer. Cherche dans le dictionnaire (Practice → 📖) !","Hmm, I can't explain that one. Look it up in the dictionary (Practice → 📖)!"]};
   out.push(mean?fr[st.lang]:nf[st.lang]);return out}
+ /* the real offline AI, when it is downloaded */
+ if(st.aiBuddy){bRemember(text,n);const ai=await aiBuddyReply(text);if(ai){if(CX.tip)ai.push(CX.tip);save();return ai}}
  /* 2) questions about the buddy herself */
  let askedMe=null;for(const [t,re] of Object.entries(BUDDY_ASKTOPIC[st.lang]||{}))if(re.test(n)){askedMe=t;break}
  /* 3) what the learner is telling us (up to two topics per message) */
@@ -2274,13 +2385,13 @@ function bLog(){const B=(st.bchat??={});return (B[st.lang]??=[])}
 function startBuddy(){tab("talk");const L4=bLog();if(!L4.length){const B=BUDDY[st.lang],m=bMem();L4.push({me:false,t:m.name?bFill(["Oi de novo, {name}! Como foi o seu dia?","¡Hola otra vez, {name}! ¿Qué tal tu día?","Re-salut, {name} ! Ta journée s'est bien passée ?"][["pt","es","fr"].indexOf(st.lang)],m,{}):B.intro[0],en:m.name?"Hi again! How was your day?":B.intro[1]})}TK.c=null;drawBuddy();const last=L4[L4.length-1];if(!last.me)sayP(last.t,BUDDY[st.lang].who[2])}
 function drawBuddy(){const B=BUDDY[st.lang],box=$("talkBox"),L4=bLog().slice(-40);$("v-talk").classList.toggle("noen",!CL.en);
  box.innerHTML=`<div class="thead"><button class="btn sm" data-b="back">← Back</button><h2>💬 ${esc(B.who[1])}</h2><button class="btn sm" data-b="en">${CL.en?"Hide EN":"Show EN"}</button></div>
- <div class="who" id="tWho"><div class="av">${B.who[0]}</div><div><b>${esc(B.who[1])} · your offline buddy</b><div class="note" style="margin:0">Type or speak anything. She remembers you. <button class="btn sm" data-b="reset" style="min-height:30px;padding:0 10px">Start over</button></div></div></div>
+ <div class="who" id="tWho"><div class="av">${B.who[0]}</div><div><b>${esc(B.who[1])} · your offline buddy</b><div class="note" style="margin:0">Type or speak anything. She remembers you. <button class="btn sm" data-b="reset" style="min-height:30px;padding:0 10px">Start over</button> <button class="btn sm" data-b="ai" style="min-height:30px;padding:0 10px">🧠 ${st.aiBuddy?"Real AI: on":"Make her a real AI"}</button></div></div></div>${BD.ai?aibPanel():""}
  <div class="log">${L4.map(m=>`<div class="b ${m.me?"me":"p"}"><div class="tx">${m.me?esc(m.t):wordsHTML(m.t)}</div>${m.en?`<div class="tr">${esc(m.en)}</div>`:""}${m.me?"":`<button class="mini" data-say="${esc(m.t)}" aria-label="Listen" style="margin-top:6px">🔊</button>`}</div>`).join("")}</div>
  <div class="ans"><div class="ideas">${B.ideas.map(i=>`<button class="chip" data-idea="${esc(i)}">${esc(i)}</button>`).join("")}</div><div class="bar"><textarea id="bIn" rows="1" placeholder="Write in ${esc(L().replace(/ \(.*\)/,""))}…" autocapitalize="sentences"></textarea><button class="rec2" data-b="rec" aria-label="Speak" style="border-radius:50%;border:0;background:var(--bad);color:#fff;cursor:pointer">🎙️</button><button class="btn go" data-b="send">Send</button></div><div class="hint" id="tHint"></div></div>`;
  const lg=box.querySelector(".log");if(lg&&lg.lastElementChild)lg.lastElementChild.scrollIntoView({block:"nearest"});window.scrollTo(0,document.body.scrollHeight);
  const inp=$("bIn");inp.onkeydown=(e)=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();buddySend()}};accentBarFix()}
 function accentBarFix(){}
-async function buddySend(text){const inp=$("bIn");const t=(text??(inp?inp.value:"")).trim();if(!t)return;const L4=bLog();L4.push({me:true,t});addXP(1);drawBuddy();
+async function buddySend(text){const inp=$("bIn");const t=(text??(inp?inp.value:"")).trim();if(!t)return;const L4=bLog();L4.push({me:true,t});addXP(1);drawBuddy();{const lg=$("talkBox").querySelector(".log");if(lg){const d=document.createElement("div");d.className="b p";d.innerHTML=`<div class="tx">${st.aiBuddy&&!LLM.ready?"🧠 waking up… (first message takes a moment)":"…"}</div>`;lg.appendChild(d);d.scrollIntoView({block:"nearest"})}}
  const who=$("tWho");who&&who.classList.add("talking");const rs=await buddyReply(t);await new Promise(r=>setTimeout(r,450));for(const r of rs)L4.push({me:false,t:r[0],en:r[1]});
  while(L4.length>120)L4.shift();save();drawBuddy();const ws=$("tWho");ws&&ws.classList.add("talking");const u=sayP(rs.map(r=>r[0]).join(" "),BUDDY[st.lang].who[2]);const stop=()=>{const w=$("tWho");w&&w.classList.remove("talking")};if(u){u.onend=stop;u.onerror=stop}setTimeout(stop,4000)}
 /* ---------- the "Speak like a native" screen ---------- */
@@ -2331,7 +2442,7 @@ $("doRestore").onclick=()=>{try{const o=dec($("restoreIn").value);if(!o||typeof 
 </script>
 <script>
 /* updates: whenever the app opens or comes back to the screen, check for a newer version and refresh to it */
-const APP_VER="20261202171118";
+const APP_VER="20261202182321";
 async function checkUpdate(){try{if(navigator.onLine===false)return;const r=await fetch("version.txt",{cache:"no-store"});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==APP_VER&&sessionStorage.getItem("pcUpd")!==v){sessionStorage.setItem("pcUpd",v);try{const reg=await navigator.serviceWorker.getRegistration();if(reg)await reg.update()}catch(e){}location.reload()}}catch(e){}}
 addEventListener("load",checkUpdate);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkUpdate()});
 /* offline: a service worker keeps every file of the app on the phone */
