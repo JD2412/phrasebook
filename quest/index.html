@@ -416,6 +416,6 @@ $("play").onclick=()=>{$("menu").style.display="none";started=true;try{AC=AC||ne
 const potN=document.createElement("style");potN.textContent=`#pot::after{content:var(--n);position:absolute;right:-6%;bottom:-6%;background:#000;border-radius:99px;padding:0 .35em;font-size:.55em}`;document.head.appendChild(potN);
 populate();requestAnimationFrame(loop);
 window.__sq={S,P,get mobs(){return mobs},step,attack,spin,gainXp,joy,placeBuild,startRaid,deco,buy,openTab};
-if("serviceWorker" in navigator&&location.protocol!=="file:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+if("serviceWorker" in navigator&&location.protocol!=="file:")addEventListener("load",()=>{navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();setInterval(()=>r.update(),60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)r.update()})}).catch(()=>{});let had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had){try{save()}catch(e){}location.reload()}had=true})});
 </script>
 </body></html>
