@@ -1698,9 +1698,18 @@ async function translateText(t,toEn){const code=st.lang==="pt"?"pt-BR":st.lang,o
  throw new Error(online?"Couldn't translate right now. Try again in a minute.":toEn?"You're offline. Get the offline translator on the Songs tab to translate into English with no internet.":"You're offline. Translating into "+L()+" needs internet (single words work from the dictionary).")}
 $("trDir").onclick=$("trSwap").onclick=()=>{trToEn=!trToEn;trLabel()};
 $("trGo").onclick=async()=>{const t=$("trIn").value.trim(),o=$("trOut");if(!t)return;o.innerHTML='<p class="note">Translating…</p>';
- try{const [x,by]=await translateText(t,trToEn);const sp=trToEn?t:x;o.innerHTML=`<b>${esc(x)}</b> <button class="say" data-say="${esc(sp)}" aria-label="Listen">🔊</button> <button class="say" data-say="${esc(sp)}" data-slow="1" aria-label="Slow">🐢</button><div class="note" style="font-size:12px">Translated by ${by}</div>`}
+ try{const [x,by]=await translateText(t,trToEn);const sp=trToEn?t:x;o.innerHTML=`<b>${String(x).split(/(\s+)/).map(p=>/\S/.test(p)?`<span class="trw" data-w="${esc(p)}" data-en="${trToEn?1:""}" style="cursor:pointer;border-bottom:2px dotted var(--soft)">${esc(p)}</span>`:p).join("")}</b> <button class="say" data-say="${esc(sp)}" aria-label="Listen">🔊</button> <button class="say" data-say="${esc(sp)}" data-slow="1" aria-label="Slow">🐢</button><div class="note" style="font-size:12px">Translated by ${by} · tap a word to see what it means</div><div id="trWord" style="margin-top:8px"></div>`}
  catch(e){o.innerHTML=`<p class="note">${esc(e.message)}</p>`}};
 setInterval(()=>{try{if($("v-cards").classList.contains("on"))trLabel()}catch(e){}},1500);trLabel();
+
+/* tap a word in a translation: its meaning in the other language */
+document.addEventListener("click",async(e)=>{const sp=e.target.closest(".trw");if(!sp)return;const box=$("trWord");if(!box)return;
+ document.querySelectorAll(".trw").forEach(x=>x.style.background="");sp.style.background="var(--hi)";
+ const w=sp.dataset.w.replace(/[^\p{L}\p{N}'’-]/gu,"");if(!w)return;box.innerHTML='<p class="note">Looking it up…</p>';let h="";
+ if(sp.dataset.en){const r=await enLook(w).catch(()=>[]);h=r.length?r.slice(0,4).map(x=>`<div class="dw" style="margin-top:4px;flex-wrap:wrap"><b style="font-size:18px">${esc(x[0])}</b><button class="say" data-say="${esc(x[0])}" aria-label="Listen">🔊</button><span class="note">${esc(x[1])}</span></div>`).join(""):""}
+ else{let m=lookup(w);const sl=slangAll().find(x=>norm(x[0])===norm(w));if(sl)m=(m?m+" · ":"")+"🗣️ "+sl[1];if(!m){const r=await dictLook(w).catch(()=>null);if(r)m=dictShort(r)}if(!m){const r=await enIndex().catch(()=>null);if(r)for(const [en,L2] of Object.entries(r)){if(L2.some(x=>norm(x[0])===norm(w))){m=en;break}}}
+  if(m)h=`<div class="dw" style="margin-top:4px;flex-wrap:wrap"><b style="font-size:18px">${esc(w)}</b><button class="say" data-say="${esc(w)}" aria-label="Listen">🔊</button><span>= ${esc(m)}</span></div>`}
+ box.innerHTML=h||`<p class="note">“${esc(w)}”: not in the dictionary.</p>`});
 $("dictGo").onclick=dictSearch;$("dictQ").onkeydown=(e)=>{if(e.key==="Enter")dictSearch()};
 /* ---------- SPEAK LIKE A NATIVE: regions (voice + how people really talk) and the sounds trainer ---------- */
 const ACCENTS={
@@ -2899,7 +2908,7 @@ $("doRestore").onclick=()=>{try{const o=dec($("restoreIn").value);if(!o||typeof 
 </script>
 <script>
 /* updates: whenever the app opens or comes back to the screen, check for a newer version and refresh to it */
-const APP_VER="20261203153504";
+const APP_VER="20261203154336";
 async function checkUpdate(){try{if(navigator.onLine===false)return;const r=await fetch("version.txt",{cache:"no-store"});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==APP_VER&&sessionStorage.getItem("pcUpd")!==v){sessionStorage.setItem("pcUpd",v);try{const reg=await navigator.serviceWorker.getRegistration();if(reg)await reg.update()}catch(e){}location.reload()}}catch(e){}}
 addEventListener("load",checkUpdate);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkUpdate()});
 /* offline: a service worker keeps every file of the app on the phone */
