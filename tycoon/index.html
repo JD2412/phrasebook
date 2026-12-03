@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Snack Shack">
+<meta name="theme-color" content="#4cc3ff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Snack Shack Tycoon</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;overflow:hidden;font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;color:#fff;background:#4cc3ff}
+#c{position:fixed;inset:0;width:100vw;height:100dvh;touch-action:none;display:block}
+#hud{position:fixed;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 8px) 10px 6px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;gap:6px}
+.chip{background:rgba(0,30,60,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:14px;padding:6px 11px;font-weight:900;font-size:15px;white-space:nowrap}
+#money{font-size:24px}
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.lbl{position:absolute;transform:translate(-50%,-100%);pointer-events:none;text-align:center;white-space:nowrap}
+.bub{background:#fff;color:#123;border-radius:14px;padding:3px 7px 5px;font-size:22px;box-shadow:0 3px 0 rgba(0,0,0,.2);line-height:1}
+.bub i{display:block;height:4px;border-radius:3px;margin-top:3px;background:#4ade80}
+.pad{background:rgba(20,120,40,.85);border:2px solid #9effa8;border-radius:12px;padding:4px 8px;font-weight:900;font-size:13px}
+.pad.no{background:rgba(60,60,60,.75);border-color:#999}
+.st{font-weight:900;font-size:12px;background:rgba(0,0,0,.45);border-radius:10px;padding:2px 7px}
+.ring{width:46px;height:8px;background:rgba(0,0,0,.35);border-radius:6px;overflow:hidden;margin:3px auto 0}
+.ring i{display:block;height:100%;background:#ffd23f}
+.fl{position:absolute;font-weight:900;font-size:20px;transform:translate(-50%,-100%);animation:up 1s ease-out forwards;text-shadow:0 2px 0 rgba(0,0,0,.35);pointer-events:none}
+@keyframes up{to{margin-top:-70px;opacity:0}}
+#bar{position:fixed;left:0;right:0;bottom:0;padding:8px 10px calc(env(safe-area-inset-bottom) + 8px);display:flex;gap:8px;justify-content:center}
+.bb{border:0;border-radius:16px;font-weight:900;font-size:16px;padding:12px 16px;color:#123;background:#ffd23f;box-shadow:0 5px 0 #c99a00;font-family:inherit}
+.bb:active{transform:translateY(3px);box-shadow:0 2px 0 #c99a00}
+.bb.w{background:#fff;box-shadow:0 5px 0 #a9b6cc}
+#sheet{position:fixed;left:0;right:0;bottom:0;max-height:62vh;background:#0f1b2e;border-radius:22px 22px 0 0;padding:12px 12px calc(env(safe-area-inset-bottom) + 12px);overflow:auto;transform:translateY(105%);transition:transform .25s;z-index:5}
+#sheet.open{transform:none}
+#sheet h2{margin:2px 4px 10px;font-size:20px;display:flex;justify-content:space-between;align-items:center}
+#sheet h3{margin:14px 4px 6px;font-size:14px;opacity:.75}
+.card{display:flex;align-items:center;gap:10px;background:#1a2a44;border-radius:14px;padding:10px;margin-bottom:8px}
+.ic{font-size:30px;width:40px;text-align:center}
+.info{flex:1;min-width:0}.info b{display:block;font-size:15px}.info small{opacity:.75;font-size:12px}
+.buy{border:0;border-radius:12px;background:#4ade80;color:#0b2a14;font-weight:900;font-size:13px;padding:9px 10px;min-width:84px;font-family:inherit;box-shadow:0 4px 0 #22a050}
+.buy.no{background:#3a465e;color:#9aa6c0;box-shadow:0 4px 0 #2a3448}
+.x{border:0;background:#1a2a44;color:#fff;font-size:18px;border-radius:10px;padding:4px 10px}
+#tip{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 96px);transform:translateX(-50%);background:#fff;color:#123;font-weight:800;border-radius:14px;padding:8px 14px;font-size:14px;text-align:center;width:max-content;max-width:90vw;pointer-events:none;transition:opacity .3s;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:9}
+#modal[hidden]{display:none}
+#mb{background:#0f1b2e;border-radius:22px;padding:22px;text-align:center;width:min(330px,90vw)}
+#mb .big{font-size:70px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="labels"></div>
+<div id="hud"><div><div class="chip" id="money">💰 0</div><div class="chip" style="margin-top:6px;font-size:13px" id="rate">⭐ 1 · 0/min</div></div><div class="chip" id="day">☀️ Day 1</div></div>
+<div id="tip"></div>
+<div id="bar"><button class="bb" id="manage">🛠️ Manage</button><button class="bb w" id="decor">🌴 Decor</button></div>
+<div id="sheet"></div>
+<div id="modal" hidden><div id="mb"></div></div>
+
+<script type="module">
+import * as THREE from "./three.module.js";
+const $=(id)=>document.getElementById(id);
+const SUF=["","K","M","B","T","Qa"];
+const fmt=(n)=>{if(n<1000)return Math.floor(n).toString();let i=0;while(n>=1000&&i<SUF.length-1){n/=1000;i++}return (n<10?n.toFixed(2):n<100?n.toFixed(1):n.toFixed(0))+SUF[i]};
+
+/* ---------- content ---------- */
+const STATIONS=[
+ {n:"Lemonade",ic:"🍋",cost:0,cook:1.6,price:5,col:0xffe14d},
+ {n:"Hot Dogs",ic:"🌭",cost:120,cook:2.4,price:14,col:0xff7a45},
+ {n:"Ice Cream",ic:"🍦",cost:650,cook:2.2,price:30,col:0xffb3d9},
+ {n:"Pizza",ic:"🍕",cost:3000,cook:3.6,price:80,col:0xe0482f},
+ {n:"Burgers",ic:"🍔",cost:12000,cook:3.2,price:170,col:0xa0622d},
+ {n:"Smoothies",ic:"🥤",cost:45000,cook:2.6,price:330,col:0x8f5bff},
+ {n:"Tacos",ic:"🌮",cost:160000,cook:3,price:800,col:0x46c46a},
+ {n:"Sushi",ic:"🍣",cost:600000,cook:4,price:2400,col:0x3fa9ff}];
+const DECOR=[
+ {n:"Sign",ic:"🪧",cost:60,pop:.5},{n:"Umbrella",ic:"⛱️",cost:200,pop:.6},{n:"Palm tree",ic:"🌴",cost:450,pop:.8},{n:"Flowers",ic:"🌺",cost:900,pop:.8},
+ {n:"Lights",ic:"💡",cost:2500,pop:1.2},{n:"Speakers",ic:"🔊",cost:7000,pop:1.5},{n:"Fountain",ic:"⛲",cost:20000,pop:2},{n:"Arcade",ic:"🕹️",cost:60000,pop:2.5},
+ {n:"Statue",ic:"🗿",cost:180000,pop:3},{n:"Big Screen",ic:"📺",cost:500000,pop:4}];
+const SLOTS=[[-4.5,-2.3],[-1.5,-2.3],[1.5,-2.3],[4.5,-2.3],[-4.5,-5.9],[-1.5,-5.9],[1.5,-5.9],[4.5,-5.9]];
+
+/* ---------- save ---------- */
+const KEY="snackshack1";
+const fresh=()=>({money:30,earned:0,st:STATIONS.map((s,i)=>({own:i===0,lv:0,chef:0,stock:0})),decor:[],served:0,lost:0,day:1,last:Date.now(),tut:0});
+let S=fresh();try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(o)S=Object.assign(fresh(),o)}catch(e){}
+const save=()=>{S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+const popularity=()=>1+S.decor.reduce((a,i)=>a+DECOR[i].pop,0);
+const price=(i)=>STATIONS[i].price*(1+.4*S.st[i].lv)*(1+S.decor.length*.03);
+const cookT=(i)=>Math.max(.35,STATIONS[i].cook*Math.pow(.88,S.st[i].lv));
+const upCost=(i)=>Math.ceil((STATIONS[i].cost*.5+25)*Math.pow(1.6,S.st[i].lv));
+const chefCost=(i)=>Math.ceil((STATIONS[i].cost+80)*2.2*Math.pow(3,S.st[i].chef));
+const maxLv=25;
+
+/* ---------- 3D ---------- */
+const cv=$("c");
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x4cc3ff);scene.fog=new THREE.Fog(0x4cc3ff,70,130);
+const cam=new THREE.OrthographicCamera(-10,10,10,-10,0.1,300);
+const hemi=new THREE.HemisphereLight(0xffffff,0x6a8a5a,1.1);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xffffff,2.1);sun.position.set(14,30,18);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-30,right:30,top:30,bottom:-30});scene.add(sun);
+const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.85,flatShading:true},o||{}));
+function box(w,h,d,c,x,y,z,parent){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),typeof c==="number"?M(c):c);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;(parent||scene).add(m);return m}
+/* ground: sand island in water */
+const water=new THREE.Mesh(new THREE.PlaneGeometry(400,400),M(0x2ba8ff,{roughness:.3}));water.rotation.x=-Math.PI/2;water.position.y=-.6;scene.add(water);
+const sand=new THREE.Mesh(new THREE.CylinderGeometry(30,32,1.2,40),M(0xf3d58a));sand.position.y=-.6;sand.receiveShadow=true;scene.add(sand);
+box(20,.12,3.4,0xe8c070,0,.06,3.4);/* queue path */
+/* floor, back wall, awning */
+box(13.6,.1,8.6,0xd9b48a,0,.05,-3.9);box(13.6,1.1,3.6,0xc49a6c,0,.55,-6.2);
+box(14,4.2,.4,0xfff3d6,0,2.1,-8.3);box(.4,4.2,8.4,0xfff3d6,-6.9,2.1,-4.1);box(.4,4.2,8.4,0xfff3d6,6.9,2.1,-4.1);
+for(let i=0;i<7;i++){const a=box(2,.25,2.4,i%2?0xffffff:0xff5d73,-6+i*2,4.5,-7.4);a.rotation.x=.35}
+/* counter */
+box(13.6,1.2,1,0x9c6b3e,0,.6,.6);box(13.9,.18,1.3,0xfff3d6,0,1.28,.6);
+/* sign */
+const signC=document.createElement("canvas");signC.width=512;signC.height=128;{const g=signC.getContext("2d");g.fillStyle="#ff5d73";g.fillRect(0,0,512,128);g.fillStyle="#fff";g.font="900 64px system-ui";g.textAlign="center";g.fillText("SNACK SHACK",256,88)}
+const sign=new THREE.Mesh(new THREE.BoxGeometry(8,2,.3),[M(0xff5d73),M(0xff5d73),M(0xff5d73),M(0xff5d73),new THREE.MeshStandardMaterial({map:new THREE.CanvasTexture(signC)}),M(0xff5d73)]);sign.position.set(0,5.9,-8.2);scene.add(sign);
+
+/* stations */
+const stObj=[];
+for(let i=0;i<STATIONS.length;i++){const g=new THREE.Group();g.position.set(SLOTS[i][0],i>=4?1.1:0,SLOTS[i][1]);scene.add(g);
+ const body=box(2.2,1.4,1.6,STATIONS[i].col,0,.7,0,g);const top=box(2.3,.16,1.7,0xffffff,0,1.48,0,g);
+ const food=document.createElement("canvas");food.width=food.height=128;{const fg=food.getContext("2d");fg.font="100px system-ui";fg.textAlign="center";fg.textBaseline="middle";fg.fillText(STATIONS[i].ic,64,70)}
+ const icon=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(food),transparent:true}));icon.scale.set(1.5,1.5,1);icon.position.set(0,2.4,0);g.add(icon);
+ const pad=box(2.3,.1,2.2,M(0x4ade80,{emissive:0x1a7a30,emissiveIntensity:.6,transparent:true,opacity:.85}),0,.08,0,g);
+ const chef=makePerson(0xffffff,0xf2c9a0,0x333333,true);chef.position.set(0,0,-1.25);chef.scale.setScalar(.85);chef.visible=false;g.add(chef);
+ [body,top,pad].forEach(m=>m.userData.slot=i);icon.userData.slot=i;
+ stObj.push({g,body,top,icon,pad,chef,cook:0,cooking:false,bob:0})}
+function refreshStations(){stObj.forEach((o,i)=>{const own=S.st[i].own;o.body.visible=o.top.visible=o.icon.visible=own;o.pad.visible=!own&&(i===0||S.st[i-1].own);o.chef.visible=own&&S.st[i].chef>0})}
+
+/* people */
+function makePerson(shirt,skin,pants,hat){const p=new THREE.Group();
+ const legL=box(.32,.7,.32,pants,-.18,.35,0,p),legR=box(.32,.7,.32,pants,.18,.35,0,p);
+ box(.8,.8,.45,shirt,0,1.1,0,p);box(.24,.7,.26,shirt,-.55,1.1,0,p);box(.24,.7,.26,shirt,.55,1.1,0,p);
+ const head=box(.62,.62,.62,skin,0,1.85,0,p);box(.1,.1,.02,0x222222,-.13,1.9,.32,p);box(.1,.1,.02,0x222222,.13,1.9,.32,p);
+ if(hat){box(.66,.12,.66,0xffffff,0,2.22,0,p);box(.5,.4,.5,0xffffff,0,2.45,0,p)}else box(.66,.18,.66,[0x3b2414,0x111111,0xc98a4b,0xe8d080,0x7a3b1a][Math.floor(Math.random()*5)],0,2.2,0,p);
+ p.userData={legL,legR};return p}
+const SHIRTS=[0xff5d73,0x3fa9ff,0x4ade80,0xffd23f,0xa78bfa,0xff9f1c,0x2dd4bf,0xf472b6],SKINS=[0xf2c9a0,0xd9a066,0xa86b3c,0x6b4226,0xffe0bd];
+
+/* decor spots */
+const DSPOT=[[-5.5,1,7.4],[5.5,1,7.4],[-2,1,7.6],[2,1,7.6],[-5,1,10.4],[5,1,10.4],[0,1,10.6],[-2.6,1,13],[2.6,1,13],[0,1,15.2]];
+const decorObj=[];
+function buildDecor(i){const [x,,z]=DSPOT[i],g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const d=DECOR[i];
+ if(i===0){box(.25,2.2,.25,0x9c6b3e,0,1.1,0,g);box(2.2,1,.15,0xffffff,0,2.2,0,g)}
+ else if(i===1){box(.12,2.6,.12,0xffffff,0,1.3,0,g);const c=new THREE.Mesh(new THREE.ConeGeometry(1.8,.8,8),M(0xff5d73));c.position.y=2.7;c.castShadow=true;g.add(c)}
+ else if(i===2){for(let k=0;k<5;k++)box(.4,.9,.4,0x8b5a2b,k*.08,.45+k*.85,0,g);for(let a=0;a<5;a++){const l=box(2.2,.12,.6,0x2f9e44,0,4.4,0,g);l.rotation.y=a*1.25;l.rotation.z=-.25;l.position.x=Math.cos(a*1.25)*.8;l.position.z=-Math.sin(a*1.25)*.8}}
+ else if(i===3){box(2.4,.5,1.2,0x8b5a2b,0,.25,0,g);for(let k=0;k<5;k++)box(.35,.35,.35,[0xff5d73,0xffd23f,0xf472b6,0xffffff,0xff9f1c][k],-.9+k*.45,.7,0,g)}
+ else if(i===4){for(let k=0;k<2;k++)box(.15,3,.15,0x555555,k?1.5:-1.5,1.5,0,g);for(let k=0;k<6;k++){const b=box(.25,.25,.25,M([0xff5d73,0xffd23f,0x4ade80,0x3fa9ff][k%4],{emissive:[0xff5d73,0xffd23f,0x4ade80,0x3fa9ff][k%4],emissiveIntensity:.8}),-1.25+k*.5,2.8-Math.sin(k/5*Math.PI)*.4,0,g)}}
+ else if(i===5){box(1,1.8,1,0x222222,0,.9,0,g);box(.6,.6,.05,0x555555,0,1.2,.52,g)}
+ else if(i===6){const b=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.8,.6,12),M(0xcfd8e3));b.position.y=.3;g.add(b);const w=new THREE.Mesh(new THREE.CylinderGeometry(1.4,1.4,.1,12),M(0x4cc3ff,{emissive:0x1a6aa0,emissiveIntensity:.4}));w.position.y=.62;g.add(w);box(.4,1.4,.4,0xcfd8e3,0,1.1,0,g)}
+ else if(i===7){box(1.4,2.4,1,0x6d28d9,0,1.2,0,g);box(1.1,.8,.05,M(0x4cc3ff,{emissive:0x4cc3ff,emissiveIntensity:.9}),0,1.7,.52,g)}
+ else if(i===8){box(1.4,.6,1.4,0x999999,0,.3,0,g);box(.9,2,.8,0xbdbdbd,0,1.6,0,g);box(.7,.7,.7,0xbdbdbd,0,2.95,0,g)}
+ else{box(.2,3.5,.2,0x333333,0,1.75,0,g);box(4,2.3,.2,M(0x111111),0,4.2,0,g);box(3.6,1.9,.05,M(0x4cc3ff,{emissive:0x3fa9ff,emissiveIntensity:1}),0,4.2,.12,g)}
+ g.traverse(m=>{if(m.isMesh)m.castShadow=true});g.scale.setScalar(.01);decorObj[i]={g,grow:0}}
+S.decor.forEach(i=>{buildDecor(i);decorObj[i].grow=1;decorObj[i].g.scale.setScalar(1)});
+
+/* ---------- camera fit ---------- */
+let viewW=15.5;
+function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);const a=w/h;let vw=viewW,vh=vw/a;if(vh<20){vh=20;vw=vh*a}cam.left=-vw/2;cam.right=vw/2;cam.top=vh/2;cam.bottom=-vh/2;cam.updateProjectionMatrix()}
+cam.position.set(0,17,24);cam.lookAt(0,0,-.2);
+/* shift the view so the shop sits a bit above centre (the buttons are at the bottom) */
+addEventListener("resize",resize);resize();
+
+/* ---------- customers ---------- */
+const QX=[-5,-3,-1,1,3,5],QZ=2.6;
+let cust=[];const ENTRY=new THREE.Vector3(11,0,4.4),EXIT=new THREE.Vector3(-11,0,4.4);
+function freeSlot(){const used=new Set(cust.filter(c=>c.state!=="leave").map(c=>c.slot));const free=QX.map((_,i)=>i).filter(i=>!used.has(i));return free.length?free[Math.floor(Math.random()*free.length)]:-1}
+function spawn(){const slot=freeSlot();if(slot<0)return;const owned=S.st.map((s,i)=>s.own?i:-1).filter(i=>i>=0);const want=owned[Math.floor(Math.random()*owned.length)];
+ const p=makePerson(SHIRTS[Math.floor(Math.random()*8)],SKINS[Math.floor(Math.random()*5)],[0x274472,0x333333,0x6b4e2e,0x1f5f3a][Math.floor(Math.random()*4)]);p.position.copy(ENTRY);scene.add(p);
+ const el=document.createElement("div");el.className="lbl";$("labels").appendChild(el);
+ cust.push({p,slot,want,state:"walk",way:[new THREE.Vector3(QX[slot],0,4.4)],target:new THREE.Vector3(QX[slot],0,QZ),pat:30,patMax:30,el,t:0})}
+function leave(c,happy){c.state="leave";c.way=[new THREE.Vector3(c.p.position.x,0,4.4)];c.target=EXIT.clone();c.el.innerHTML=happy?'<div class="bub">😋</div>':'<div class="bub">😠</div>';setTimeout(()=>{if(c.el)c.el.innerHTML=""},1200)}
+
+/* ---------- cooking + serving ---------- */
+function startCook(i){const o=stObj[i];if(!S.st[i].own||o.cooking||S.st[i].stock>=3)return false;o.cooking=true;o.cook=0;return true}
+function serveAll(){for(const c of cust){if(c.state!=="wait")continue;const s=S.st[c.want];if(s.stock>0){s.stock--;const v=price(c.want)*(c.pat>c.patMax*.6?1.2:1);S.money+=v;S.earned+=v;S.served++;earnLog.push([performance.now(),v]);floatAt(c.p.position,"+💰"+fmt(v),"#ffd23f");leave(c,true);beep(880,.08);if(S.tut===1){S.tut=2;tip("Nice! 💰 Use it to unlock new food and hire chefs in 🛠️ Manage.")}}}}
+let earnLog=[];
+
+/* ---------- labels ---------- */
+const v3=new THREE.Vector3();
+function toScreen(pos,dy){v3.set(pos.x,pos.y+(dy||0),pos.z).project(cam);return [(v3.x+1)/2*innerWidth,(1-v3.y)/2*innerHeight]}
+function floatAt(pos,txt,col){const [x,y]=toScreen(pos,2.6);const e=document.createElement("div");e.className="fl";e.style.left=x+"px";e.style.top=y+"px";e.style.color=col||"#fff";e.textContent=txt;$("labels").appendChild(e);setTimeout(()=>e.remove(),1000)}
+const stLbl=STATIONS.map((s,i)=>{const e=document.createElement("div");e.className="lbl";$("labels").appendChild(e);return e});
+
+/* ---------- input ---------- */
+const ray=new THREE.Raycaster(),mv=new THREE.Vector2();
+cv.addEventListener("pointerdown",(e)=>{mv.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(mv,cam);
+ const hits=ray.intersectObjects(stObj.flatMap(o=>[o.body,o.top,o.pad,o.icon]),false).filter(h=>h.object.visible);
+ if(hits.length){const i=hits[0].object.userData.slot;if(S.st[i].own){if(startCook(i)){beep(520,.05);stObj[i].bob=1;if(S.tut===0){S.tut=1;tip("Cooking! When it's ready, the customer who wants it pays you.")}}else if(S.st[i].stock>=3)tip("That station is full (3 ready). Wait for a customer!")}else buyStation(i)}});
+
+/* ---------- sound ---------- */
+let AC=null;function beep(f,d,t){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=t||"triangle";o.frequency.setValueAtTime(f,AC.currentTime);o.frequency.exponentialRampToValueAtTime(f*1.5,AC.currentTime+d);g.gain.setValueAtTime(.06,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+
+/* ---------- tips + modal ---------- */
+let tipT=null;function tip(t,ms){const e=$("tip");e.textContent=t;e.style.opacity=1;clearTimeout(tipT);tipT=setTimeout(()=>e.style.opacity=0,ms||3500)}
+function modal(h){$("mb").innerHTML=h;$("modal").hidden=false}
+window.closeM=()=>{$("modal").hidden=true};
+
+/* ---------- buying ---------- */
+function buyStation(i){if(i>0&&!S.st[i-1].own)return;const c=STATIONS[i].cost;if(S.money<c){tip(`${STATIONS[i].ic} ${STATIONS[i].n} costs 💰${fmt(c)}. Keep selling!`);beep(150,.12,"sawtooth");return}
+ S.money-=c;S.st[i].own=true;refreshStations();save();beep(523,.1);setTimeout(()=>beep(784,.15),120);burstStation(i);
+ modal(`<div class="big">${STATIONS[i].ic}</div><h2>${STATIONS[i].n} unlocked!</h2><p>Customers will start ordering ${STATIONS[i].ic}. Each one pays 💰${fmt(price(i))}.</p><button class="buy" onclick="closeM()">Let's cook!</button>`);renderSheet()}
+function burstStation(i){const o=stObj[i];o.bob=1.5;floatAt(o.g.position,"✨ NEW!","#4ade80")}
+window.upg=(i)=>{const c=upCost(i);if(S.money<c||S.st[i].lv>=maxLv)return;S.money-=c;S.st[i].lv++;beep(660,.08);stObj[i].bob=1;save();renderSheet()};
+window.hire=(i)=>{const c=chefCost(i);if(S.money<c||S.st[i].chef>=3)return;S.money-=c;S.st[i].chef++;refreshStations();beep(587,.1);setTimeout(()=>beep(880,.12),100);save();renderSheet();if(S.st[i].chef===1)tip(`👨‍🍳 Your chef cooks ${STATIONS[i].ic} by themselves now!`)};
+window.buyD=(i)=>{const d=DECOR[i];if(S.money<d.cost||S.decor.includes(i))return;S.money-=d.cost;S.decor.push(i);buildDecor(i);beep(700,.1);setTimeout(()=>beep(1046,.12),100);save();renderSheet();tip(`${d.ic} More customers will come! ⭐ ${popularity().toFixed(1)}`)};
+
+/* ---------- sheet ---------- */
+let sheet=null;
+$("manage").onclick=()=>{sheet=sheet==="m"?null:"m";renderSheet()};$("decor").onclick=()=>{sheet=sheet==="d"?null:"d";renderSheet()};
+window.closeS=()=>{sheet=null;renderSheet()};
+function b(can,label,fn){return `<button class="buy ${can?"":"no"}" onclick="${fn}">${label}</button>`}
+function renderSheet(){const el=$("sheet");if(!sheet){el.classList.remove("open");return}el.classList.add("open");let h="";
+ if(sheet==="m"){h+=`<h2>🛠️ Manage <button class="x" onclick="closeS()">✕</button></h2>`;
+  S.st.forEach((s,i)=>{const T=STATIONS[i];if(!s.own){if(i===0||S.st[i-1].own)h+=`<div class="card"><div class="ic">🔒</div><div class="info"><b>${T.ic} ${T.n}</b><small>New food: 💰${fmt(T.price)} each</small></div>${b(S.money>=T.cost,"💰 "+fmt(T.cost),`buySt(${i})`)}</div>`;return}
+   h+=`<div class="card"><div class="ic">${T.ic}</div><div class="info"><b>${T.n} · Lv ${s.lv}</b><small>💰${fmt(price(i))} each · ${cookT(i).toFixed(1)}s to cook · 👨‍🍳 ${s.chef}/3</small></div><div style="display:flex;flex-direction:column;gap:6px">${s.lv>=maxLv?'<button class="buy no">MAX</button>':b(S.money>=upCost(i),"⬆️ "+fmt(upCost(i)),`upg(${i})`)}${s.chef>=3?'<button class="buy no">3 chefs</button>':b(S.money>=chefCost(i),"👨‍🍳 "+fmt(chefCost(i)),`hire(${i})`)}</div></div>`});
+  h+=`<h3>📊 Served ${S.served} · Walked away ${S.lost} · Earned 💰${fmt(S.earned)}</h3>`}
+ else{h+=`<h2>🌴 Decor · ⭐ ${popularity().toFixed(1)} <button class="x" onclick="closeS()">✕</button></h2><h3>Decor brings more customers and +3% tips each.</h3>`;
+  DECOR.forEach((d,i)=>{const own=S.decor.includes(i);h+=`<div class="card"><div class="ic">${d.ic}</div><div class="info"><b>${d.n}</b><small>⭐ +${d.pop}</small></div>${own?'<button class="buy no">✓ Built</button>':b(S.money>=d.cost,"💰 "+fmt(d.cost),`buyD(${i})`)}</div>`})}
+ el.innerHTML=h}
+window.buySt=(i)=>buyStation(i);
+
+/* ---------- game loop ---------- */
+let spawnT=1,lastT=performance.now(),saveT=0,uiT=0,dayT=0;
+refreshStations();
+function loop(){const t=performance.now(),dt=Math.min(.05,(t-lastT)/1000);lastT=t;
+ /* customers arrive faster with more popularity */
+ spawnT-=dt;if(spawnT<=0){spawn();spawnT=Math.max(.7,5/Math.pow(popularity(),.6))*(.6+Math.random()*.8)}
+ /* stations */
+ stObj.forEach((o,i)=>{const s=S.st[i];if(!s.own)return;
+  if(!o.cooking&&s.chef>0){const want=cust.filter(c=>c.want===i&&(c.state==="wait"||c.state==="walk")).length;if(s.stock<Math.min(3,want+ (s.chef>1?1:0)))startCook(i)}
+  if(o.cooking){o.cook+=dt*(s.chef>0?(1+.5*(s.chef-1)):1)/cookT(i);if(o.cook>=1){o.cooking=false;o.cook=0;s.stock++;o.bob=.6;serveAll()}}
+  o.icon.position.y=2.4+Math.sin(t/400+i)*.12;if(o.bob>0){o.bob=Math.max(0,o.bob-dt*4);o.g.scale.setScalar(1+o.bob*.06)}
+  if(o.chef.visible){o.chef.rotation.y=Math.sin(t/300+i)*.3;o.chef.position.y=o.cooking?Math.abs(Math.sin(t/120))*.12:0}});
+ /* people */
+ for(const c of cust){const p=c.p;const goal=c.way&&c.way.length?c.way[0]:c.target;const d=goal.clone().sub(p.position);d.y=0;const dist=d.length();
+  if(dist>.08){const sp=(c.state==="leave"?6:5)*dt;p.position.add(d.normalize().multiplyScalar(Math.min(sp,dist)));p.rotation.y=Math.atan2(d.x,d.z);c.t+=dt*10;p.userData.legL.rotation.x=Math.sin(c.t)*.6;p.userData.legR.rotation.x=-Math.sin(c.t)*.6}
+  else if(c.way&&c.way.length){c.way.shift()}else{p.userData.legL.rotation.x=p.userData.legR.rotation.x=0;if(c.state==="walk"){c.state="wait";p.rotation.y=Math.PI;serveAll()}else if(c.state==="leave"){c.gone=true}}
+  if(c.state==="wait"){c.pat-=dt;if(c.pat<=0){S.lost++;leave(c,false);beep(160,.15,"sawtooth")}}
+  if(c.state==="wait"||c.state==="walk"){const [x,y]=toScreen(p.position,2.7);c.el.style.left=x+"px";c.el.style.top=y+"px";const f=Math.max(0,c.pat/c.patMax);c.el.innerHTML=`<div class="bub">${STATIONS[c.want].ic}<i style="width:${f*100}%;background:${f>.6?"#4ade80":f>.3?"#ffd23f":"#ff5d73"}"></i></div>`}
+  else if(c.state==="leave"){const [x,y]=toScreen(p.position,2.7);c.el.style.left=x+"px";c.el.style.top=y+"px"}}
+ cust=cust.filter(c=>{if(c.gone){scene.remove(c.p);c.el.remove();return false}return true});
+ /* decor grows in */
+ decorObj.forEach(o=>{if(o&&o.grow<1){o.grow=Math.min(1,o.grow+dt*2.5);const k=o.grow;o.g.scale.setScalar(Math.max(.01,1+2.7*Math.pow(k-1,3)+1.7*Math.pow(k-1,2)))}});
+ /* station labels */
+ uiT-=dt;if(uiT<=0){uiT=.1;stObj.forEach((o,i)=>{const s=S.st[i],e=stLbl[i];const [x,y]=toScreen(o.g.position,s.own?3.4:.4);e.style.left=x+"px";e.style.top=(y+(s.own?-6:10))+"px";
+   if(s.own)e.innerHTML=`<div class="st">${s.stock?"✅".repeat(s.stock):(o.cooking?"🔥":"👆")}${s.chef?" 👨‍🍳":""}</div>${o.cooking?`<div class="ring"><i style="width:${o.cook*100}%"></i></div>`:""}`;
+   else if(o.pad.visible)e.innerHTML=`<div class="pad ${S.money>=STATIONS[i].cost?"":"no"}">${STATIONS[i].ic} 💰${fmt(STATIONS[i].cost)}</div>`;else e.innerHTML=""});
+  const now=performance.now();earnLog=earnLog.filter(x=>now-x[0]<60000);const span=Math.min(60,Math.max(10,(now-(earnLog[0]?earnLog[0][0]:now))/1000));
+  $("money").textContent="💰 "+fmt(S.money);$("rate").textContent=`⭐ ${popularity().toFixed(1)} · 💰${fmt(earnLog.reduce((a,x)=>a+x[1],0)*60/span)}/min`;
+  if(sheet)document.querySelectorAll("#sheet .buy").forEach(bt=>{const m=bt.textContent.match(/([\d.]+)([A-Za-z]*)$/);if(!m||/MAX|chefs|Built/.test(bt.textContent))return;const v=parseFloat(m[1])*Math.pow(1000,Math.max(0,SUF.indexOf(m[2])));bt.classList.toggle("no",S.money<v*.999)})}
+ /* a day lasts 3 minutes */
+ dayT+=dt;if(dayT>180){dayT=0;S.day++;tip(`☀️ Day ${S.day}! Customers served so far: ${S.served}`)}
+ $("day").textContent=`☀️ Day ${S.day}`;
+ saveT+=dt;if(saveT>3){saveT=0;save()}
+ R.render(scene,cam);requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+
+/* ---------- welcome back: chefs kept cooking ---------- */
+(function(){const away=Math.min(4*3600,(Date.now()-S.last)/1000);let rate=0;S.st.forEach((s,i)=>{if(s.own&&s.chef>0){const perSec=Math.min(1/cookT(i)*(1+.5*(s.chef-1)),1/Math.max(.7,5/Math.pow(popularity(),.6))/S.st.filter(x=>x.own).length);rate+=perSec*price(i)}});
+ if(away>60&&rate>0){const got=rate*away*.4;S.money+=got;S.earned+=got;save();modal(`<div class="big">💤</div><h2>Welcome back!</h2><p>Your chefs kept the shack open for ${Math.floor(away/60)} min.</p><h2>💰 +${fmt(got)}</h2><button class="buy" onclick="closeM()">Collect</button>`)}
+ else if(S.tut===0)setTimeout(()=>tip("👆 A customer wants 🍋! Tap the lemonade stand to make one.",6000),2500)})();
+document.addEventListener("visibilitychange",()=>{if(document.hidden)save()});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
