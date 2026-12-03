@@ -55,23 +55,32 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:-apple-system,system-
 .bb.q{background:#a78bfa;box-shadow:0 5px 0 #6d4fd1;color:#fff}.bb.z{background:#ff9f1c;box-shadow:0 5px 0 #c26d00}.bb.z.off{background:#8b95a8;box-shadow:0 5px 0 #5c6578;color:#e8ecf3}
 .bub.vip{background:#ffd23f;box-shadow:0 0 0 3px #fff,0 3px 0 rgba(0,0,0,.2)}
 #tools{display:flex;gap:6px;margin-top:6px;pointer-events:auto}
-.tb{width:42px;height:42px;border-radius:13px;border:0;background:rgba(0,30,60,.55);font-size:21px;position:relative;padding:0}
+.tb{width:38px;height:38px;border-radius:12px;border:0;background:rgba(0,30,60,.55);font-size:21px;position:relative;padding:0}
 .tb.dot::after{content:"";position:absolute;top:3px;right:3px;width:11px;height:11px;border-radius:50%;background:#ff3b5c;border:2px solid #fff}
 #review{background:rgba(40,170,90,.85)}#review.bad{background:rgba(120,120,140,.85)}
 #wheelBox{position:relative;width:250px;height:250px;margin:6px auto 12px}
 #wheel{width:250px;height:250px;transition:transform 4.2s cubic-bezier(.15,.7,.15,1)}
 #wheelBox::before{content:"";position:absolute;left:50%;top:-6px;transform:translateX(-50%);border:13px solid transparent;border-top:24px solid #fff;z-index:2;filter:drop-shadow(0 2px 0 rgba(0,0,0,.4))}
 .ach{opacity:.45}.ach.got{opacity:1}
+.clk{pointer-events:auto;cursor:pointer}
+#evc{background:rgba(255,93,115,.85);font-size:13px}#bigc{background:rgba(255,159,28,.9);font-size:13px}#bossc{background:rgba(220,40,60,.9);font-size:13px}
+.tog{border:2px solid transparent;background:#1a2a44;border-radius:12px;font-size:28px;padding:6px 8px;margin:3px}.tog.on{border-color:#ffd23f;background:#33456a}
+#photo{position:fixed;left:0;right:0;bottom:0;padding:10px 10px calc(env(safe-area-inset-bottom) + 12px);z-index:8;text-align:center}
+#photo[hidden]{display:none}#photo .ph{font-weight:800;margin-bottom:8px;text-shadow:0 2px 0 rgba(0,0,0,.4)}
+body.pm #hud,body.pm #bar,body.pm #labels,body.pm #tip,body.pm #sheet{display:none}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .4s;z-index:20}
+.stk{display:inline-block;width:23%;text-align:center;font-size:34px;background:#1a2a44;border-radius:12px;margin:1%;padding:6px 0}.stk small{display:block;font-size:10px;opacity:.8}
 .qbar{height:8px;border-radius:6px;background:#2a3a58;margin-top:5px;overflow:hidden}.qbar i{display:block;height:100%;background:#a78bfa}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="labels"></div>
-<div id="hud"><div><div class="chip" id="money">💰 0</div><div class="chip" style="margin-top:6px;font-size:13px" id="rate">⭐ 1 · 0/min</div><div class="chip" id="mult" hidden></div><div id="tools"><button class="tb" id="spinB">🎰</button><button class="tb" id="achB">🏆</button><button class="tb" id="muteB">🔊</button></div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"><div class="chip" id="day">☀️ Day 1</div><div class="chip ev" id="rush" hidden></div><div class="chip ev" id="streak" hidden></div><div class="chip" id="review" hidden></div></div></div>
+<div id="hud"><div><div class="chip" id="money">💰 0</div><div class="chip" style="margin-top:6px;font-size:13px" id="rate">⭐ 1 · 0/min</div><div class="chip" id="mult" hidden></div><div id="tools"><button class="tb" id="spinB">🎰</button><button class="tb" id="achB">🏆</button><button class="tb" id="labB">🧪</button><button class="tb" id="moreB">➕</button><button class="tb" id="muteB">🔊</button></div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"><div class="chip" id="day">☀️ Day 1</div><div class="chip ev" id="rush" hidden></div><div class="chip ev" id="streak" hidden></div><div class="chip" id="review" hidden></div><div class="chip clk" id="evc" hidden></div><div class="chip ev clk" id="bigc" hidden></div><div class="chip ev clk" id="bossc" hidden></div></div></div>
 <div id="tip"></div>
 <div id="bar"><button class="bb" id="manage">🛠️ Manage</button><button class="bb w" id="decor">🌴 Decor</button><button class="bb q" id="quests">🎯 Quests</button><button class="bb z" id="boost">⚡ 2×</button></div>
 <div id="sheet"></div>
+<div id="photo" hidden><div class="ph">📸 Drag to spin the camera</div><button class="bb w" onclick="camRot(-1)">⟲</button> <button class="bb" onclick="snap()">📸 Save</button> <button class="bb w" onclick="camRot(1)">⟳</button> <button class="bb q" onclick="photoOff()">✕</button></div><div id="flash"></div>
 <div id="modal" hidden><div id="mb"></div></div>
 
 <script type="module">
@@ -96,18 +105,29 @@ const DECOR=[
  {n:"Statue",ic:"🗿",cost:180000,pop:3},{n:"Big Screen",ic:"📺",cost:500000,pop:4}];
 const SHACK=[{n:"Fresh paint",ic:"🎨",cost:2000},{n:"Neon sign",ic:"✨",cost:15000},{n:"String lights",ic:"💡",cost:90000},{n:"Flags + gold counter",ic:"🚩",cost:500000}];
 const PETS=[{n:"Dog",ic:"🐶",cost:5000,b:.1,d:"+10% pay, digs up coins"},{n:"Cat",ic:"🐱",cost:40000,b:.2,d:"+20% pay, finds coins"},{n:"Parrot",ic:"🦜",cost:300000,b:.35,d:"+35% pay, chases seagulls away"}];
-const MGR_COST=50000;
+const MGR_COST=50000,TRUCK_COST=100000;
+const RECIPES=[{n:"Lemon Sorbet",ic:"🍧",a:0,b:2,h:"Sour + frozen"},{n:"Fizzy Fruit Punch",ic:"🍹",a:0,b:5,h:"Two different drinks"},{n:"Pizza Dog",ic:"🥖",a:1,b:3,h:"Long sausage + cheesy slice"},{n:"Double Grill",ic:"🥙",a:1,b:4,h:"Two foods from the grill"},
+ {n:"Sushi Sundae",ic:"🍡",a:2,b:7,h:"Something cold + rice"},{n:"Taco Pizza",ic:"🫓",a:3,b:6,h:"Two cheesy favourites from different countries"},{n:"Burger Shake",ic:"🧋",a:4,b:5,h:"A bun + a blended drink"},{n:"Sushi Taco",ic:"🌯",a:6,b:7,h:"Fish meets tortilla"}];
+const STICK=[{k:"pirate",n:"Pirate",ic:"🏴‍☠️",s:0x222244,pa:0x333333,h:0x111111},{k:"astro",n:"Astronaut",ic:"👩‍🚀",s:0xf2f2f2,pa:0xf2f2f2},{k:"granny",n:"Grandma",ic:"👵",s:0xa78bfa,pa:0x6b4e9e,h:0xdddddd},{k:"clown",n:"Clown",ic:"🤡",s:0xff9f1c,pa:0x3fa9ff,h:0x4ade80},
+ {k:"knight",n:"Knight",ic:"🛡️",s:0x9aa3ad,pa:0x6b7480},{k:"cowboy",n:"Cowboy",ic:"🤠",s:0xc0392b,pa:0x2b4c9e,h:0x6b4226},{k:"hero",n:"Superhero",ic:"🦸",s:0x3fa9ff,pa:0x1d2b4f,h:0x111111},{k:"wizard",n:"Wizard",ic:"🧙",s:0x5b3fbf,pa:0x3a2a80,h:0xdddddd}];
+const EVENTS=[{k:"beach",n:"Beach Party",ic:"🏖️"},{k:"spooky",n:"Spooky Night",ic:"🎃"},{k:"space",n:"Space Week",ic:"🚀"}];
+const EVSHOP=[{n:"Disco ball",ic:"🪩",cost:40,pop:2},{n:"Pumpkin row",ic:"🎃",cost:60,pop:2},{n:"UFO",ic:"🛸",cost:100,pop:3},{n:"3 lucky spins",ic:"🎰",cost:30},{n:"Golden statue",ic:"🗿",cost:150}];
+const TRIPS=[{n:"Quick trip",ic:"🏝️",min:2,r:40},{n:"Island tour",ic:"🗺️",min:10,r:220},{n:"Big adventure",ic:"🌋",min:60,r:1500}];
+const OUTFITS=[{n:"Classic white",c:0xffffff,cost:0},{n:"Tomato red",c:0xff5d73,cost:10000},{n:"Ocean blue",c:0x3fa9ff,cost:30000},{n:"Royal gold",c:0xffd23f,cost:150000},{n:"Midnight",c:0x2b2b44,cost:600000}];
 const SLOTS=[[-4.5,-2.3],[-1.5,-2.3],[1.5,-2.3],[4.5,-2.3],[-4.5,-5.9],[-1.5,-5.9],[1.5,-5.9],[4.5,-5.9]];
 
 /* ---------- save ---------- */
 const KEY="snackshack1";
-const fresh=()=>({money:30,earned:0,st:STATIONS.map((s,i)=>({own:i===0,lv:0,chef:0,stock:0})),decor:[],served:0,lost:0,day:1,last:Date.now(),tut:0,fr:0,run:0,vips:0,crates:0,boostEnd:0,boostCD:0,q:null,mgr:0,pets:[],shack:0,gold:0,ach:[],spins:0,spinDay:"",vipNext:0,critics:0,gulls:0,combos:0,bestStreak:0,wx:null,mute:0});
+const fresh=()=>({money:30,earned:0,st:STATIONS.map((s,i)=>({own:i===0,lv:0,chef:0,stock:0})),decor:[],served:0,lost:0,day:1,last:Date.now(),tut:0,fr:0,run:0,vips:0,crates:0,boostEnd:0,boostCD:0,q:null,mgr:0,pets:[],shack:0,gold:0,ach:[],spins:0,spinDay:"",vipNext:0,critics:0,gulls:0,combos:0,bestStreak:0,wx:null,mute:0,disc:[],tok:0,evItems:[],stickers:[],truck:0,trip:null,trips:0,outfit:0,outfits:[0],news:null,boss:0,bossWins:0,perfect:0});
 let S=fresh();try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(o)S=Object.assign(fresh(),o)}catch(e){}
 const save=()=>{S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
-const popularity=()=>1+S.decor.reduce((a,i)=>a+DECOR[i].pop,0)+S.shack;
+const popularity=()=>1+S.decor.reduce((a,i)=>a+DECOR[i].pop,0)+S.shack+S.evItems.reduce((a,k)=>a+EVSHOP[k].pop,0);
+const evK=()=>S.day>=4&&S.day%4===0?EVENTS[(S.day/4)%3].k:null;
+const evNow=()=>EVENTS.find(e=>e.k===evK());
 const wxK=()=>S.wx&&S.wx.day===S.day?S.wx.k:"sun";
-const wxPrice=(i)=>wxK()==="rain"?1.3:wxK()==="heat"&&(i===0||i===2||i===5)?2:1;
+const newsX=(i)=>S.news&&S.news.day===S.day&&S.news.i===i?2:1;
+const wxPrice=(i)=>newsX(i)*wxK()==="rain"?1.3:wxK()==="heat"&&(i===0||i===2||i===5)?2:1;
 const price=(i)=>STATIONS[i].price*(1+.4*S.st[i].lv)*(1+S.decor.length*.03)*(1+S.fr)*(S.st[i].lv>=10?1.5:1)*(S.st[i].lv>=25?2:1)*(1+.05*S.ach.length)*(1+.1*S.gold)*wxPrice(i);
 const bestPrice=()=>Math.max(...S.st.map((s,i)=>s.own?price(i):0));
 const cookT=(i)=>Math.max(.35,STATIONS[i].cook*Math.pow(.88,S.st[i].lv));
@@ -161,12 +181,24 @@ for(let i=0;i<STATIONS.length;i++){const g=new THREE.Group();g.position.set(SLOT
 function refreshStations(){stObj.forEach((o,i)=>{const own=S.st[i].own;o.body.visible=o.top.visible=o.icon.visible=own;o.pad.visible=!own&&(i===0||S.st[i-1].own);o.chef.visible=own&&S.st[i].chef>0;o.top.material.color.setHex(S.st[i].lv>=25?0x7fe3ff:S.st[i].lv>=10?0xffd23f:0xffffff)})}
 
 /* people */
-function makePerson(shirt,skin,pants,hat){const p=new THREE.Group();
+function makePerson(shirt,skin,pants,hat,hair){const p=new THREE.Group();
  const legL=box(.32,.7,.32,pants,-.18,.35,0,p),legR=box(.32,.7,.32,pants,.18,.35,0,p);
- box(.8,.8,.45,shirt,0,1.1,0,p);box(.24,.7,.26,shirt,-.55,1.1,0,p);box(.24,.7,.26,shirt,.55,1.1,0,p);
+ const sh=[box(.8,.8,.45,shirt,0,1.1,0,p),box(.24,.7,.26,shirt,-.55,1.1,0,p),box(.24,.7,.26,shirt,.55,1.1,0,p)];let hats=[];
  const head=box(.62,.62,.62,skin,0,1.85,0,p);box(.1,.1,.02,0x222222,-.13,1.9,.32,p);box(.1,.1,.02,0x222222,.13,1.9,.32,p);
- if(hat){box(.66,.12,.66,0xffffff,0,2.22,0,p);box(.5,.4,.5,0xffffff,0,2.45,0,p)}else box(.66,.18,.66,[0x3b2414,0x111111,0xc98a4b,0xe8d080,0x7a3b1a][Math.floor(Math.random()*5)],0,2.2,0,p);
- p.userData={legL,legR};return p}
+ if(hat){hats=[box(.66,.12,.66,0xffffff,0,2.22,0,p),box(.5,.4,.5,0xffffff,0,2.45,0,p)]}else box(.66,.18,.66,hair!=null?hair:[0x3b2414,0x111111,0xc98a4b,0xe8d080,0x7a3b1a][Math.floor(Math.random()*5)],0,2.2,0,p);
+ p.userData={legL,legR,head,shirt:sh,hats};return p}
+function dress(p,k){const D=(...a)=>box(...a,p);
+ if(k==="pirate"){D(.8,.2,.7,0x111111,0,2.34,0);D(.82,.07,.72,0xff3b3b,0,2.27,0);D(.14,.14,.02,0x111111,.13,1.9,.33)}
+ else if(k==="astro"){D(.3,.8,.3,0xcfd8e3,0,1.15,-.38);const h=new THREE.Mesh(new THREE.BoxGeometry(.82,.82,.82),new THREE.MeshStandardMaterial({color:0x9fdcff,transparent:true,opacity:.35}));h.position.y=1.9;p.add(h)}
+ else if(k==="granny"){D(.32,.32,.32,0xdddddd,0,2.45,-.1);D(.5,.06,.02,0x888888,0,1.92,.33)}
+ else if(k==="clown"){D(.95,.3,.8,0x4ade80,0,2.25,0);D(.16,.16,.1,0xff3b3b,0,1.8,.35)}
+ else if(k==="knight"){D(.72,.72,.72,0x9aa3ad,0,1.86,0);D(.5,.08,.02,0x222222,0,1.92,.37);D(.12,.4,.4,0xff3b3b,0,2.4,0)}
+ else if(k==="cowboy"){D(1.15,.08,1.15,0x8b5a2b,0,2.32,0);D(.58,.36,.58,0x8b5a2b,0,2.52,0)}
+ else if(k==="hero"){D(.8,1.1,.06,0xff3b3b,0,1,-.27);D(.64,.12,.02,0x111111,0,1.9,.33)}
+ else if(k==="wizard"){const c=new THREE.Mesh(new THREE.ConeGeometry(.42,1,6),M(0x5b3fbf));c.position.y=2.75;p.add(c);D(.5,.32,.05,0xeeeeee,0,1.62,.33)}
+ else if(k==="beach")D(.5,.12,.04,0x111111,0,1.9,.33);
+ else if(k==="spooky"){p.userData.head.material.color.setHex(0xff8a1c);D(.12,.2,.12,0x2f9e44,0,2.42,0)}
+ else if(k==="space"){p.userData.head.material.color.setHex(0x7ee081);D(.06,.4,.06,0x333333,-.18,2.45,0);D(.06,.4,.06,0x333333,.18,2.45,0);D(.12,.12,.12,0xff3b5c,-.18,2.68,0);D(.12,.12,.12,0xff3b5c,.18,2.68,0)}}
 const SHIRTS=[0xff5d73,0x3fa9ff,0x4ade80,0xffd23f,0xa78bfa,0xff9f1c,0x2dd4bf,0xf472b6],SKINS=[0xf2c9a0,0xd9a066,0xa86b3c,0x6b4226,0xffe0bd];
 
 /* shack upgrades you can see */
@@ -226,28 +258,33 @@ function freeSlot(){const used=new Set(cust.filter(c=>c.state!=="leave").map(c=>
 function spawn(){const slot=freeSlot();if(slot<0)return;const owned=S.st.map((s,i)=>s.own?i:-1).filter(i=>i>=0);const want=owned[Math.floor(Math.random()*owned.length)];
  let vip=S.served>=10&&Math.random()<.08;if(S.vipNext>0){vip=true;S.vipNext--}
  const critic=!vip&&S.served>=30&&criticCD<=0&&Math.random()<.15;if(critic)criticCD=60+Math.random()*60;
- const want2=!vip&&!critic&&owned.length>1&&S.served>=15&&Math.random()<.14?owned[Math.floor(Math.random()*owned.length)]:null;
- const p=makePerson(vip?0xffd23f:critic?0x3b2a5c:SHIRTS[Math.floor(Math.random()*8)],SKINS[Math.floor(Math.random()*5)],[0x274472,0x333333,0x6b4e2e,0x1f5f3a][Math.floor(Math.random()*4)]);p.position.copy(ENTRY);scene.add(p);
+ let want2=!vip&&!critic&&owned.length>1&&S.served>=15&&Math.random()<.14?owned[Math.floor(Math.random()*owned.length)]:null;
+ let special=null,w1=want;const av=S.disc.filter(k=>S.st[RECIPES[k].a].own&&S.st[RECIPES[k].b].own);
+ if(!vip&&!critic&&av.length&&Math.random()<.12){special=av[Math.floor(Math.random()*av.length)];w1=RECIPES[special].a;want2=RECIPES[special].b}
+ const rare=!vip&&!critic&&want2==null&&S.served>=20&&Math.random()<.035?Math.floor(Math.random()*STICK.length):null,L=rare!=null?STICK[rare]:null;
+ const p=makePerson(L?L.s:vip?0xffd23f:critic?0x3b2a5c:SHIRTS[Math.floor(Math.random()*8)],SKINS[Math.floor(Math.random()*5)],[0x274472,0x333333,0x6b4e2e,0x1f5f3a][Math.floor(Math.random()*4)],false,L?L.h:null);if(L){p.userData.shirt.forEach(m=>m.material.color.setHex(L.s));[p.userData.legL,p.userData.legR].forEach(m=>m.material.color.setHex(L.pa));dress(p,L.k)}else if(!vip&&!critic&&evK())dress(p,evK());p.position.copy(ENTRY);scene.add(p);
+ if(L)tip(`${L.ic} A rare ${L.n} customer! They pay 3×${S.stickers.includes(L.k)?"":" and give a 📖 sticker"}!`);
  if(vip){const gm=M(0xffd23f,{emissive:0xb08000,emissiveIntensity:.6});box(.7,.22,.7,gm,0,2.4,0,p);[-.25,0,.25].forEach(x=>box(.14,.24,.14,gm,x,2.62,0,p));tip("👑 A VIP is coming! Serve them fast for 5× pay!");beep(1046,.1);setTimeout(()=>beep(1318,.15),110)}
  if(critic){box(.7,.08,.7,0x111111,0,2.33,0,p);box(.48,.5,.48,0x111111,0,2.6,0,p);box(.5,.08,.5,0xff3b5c,0,2.42,0,p);tip("📝 A food critic is here! Serve them fast for a great review.",4000);beep(392,.12);setTimeout(()=>beep(523,.15),130)}
- if(want2!=null)p.scale.setScalar(.78);
+ if(want2!=null&&special==null)p.scale.setScalar(.78);
  const el=document.createElement("div");el.className="lbl";$("labels").appendChild(el);
- cust.push({p,slot,want,state:"walk",way:[new THREE.Vector3(QX[slot],0,4.4)],target:new THREE.Vector3(QX[slot],0,QZ),pat:vip?18:critic?16:want2!=null?36:30,patMax:vip?18:critic?16:want2!=null?36:30,vip,critic,want2,el,t:0})}
+ cust.push({p,slot,want:w1,state:"walk",way:[new THREE.Vector3(QX[slot],0,4.4)],target:new THREE.Vector3(QX[slot],0,QZ),pat:vip?18:critic?16:want2!=null?36:30,patMax:vip?18:critic?16:want2!=null?36:30,vip,critic,want2,special,rare,el,t:0})}
 function leave(c,happy){c.state="leave";c.way=[new THREE.Vector3(c.p.position.x,0,4.4)];c.target=EXIT.clone();c.el.innerHTML=happy?'<div class="bub">😋</div>':'<div class="bub">😠</div>';setTimeout(()=>{if(c.el)c.el.innerHTML=""},1200)}
 
 /* ---------- cooking + serving ---------- */
 function startCook(i){const o=stObj[i];if(!S.st[i].own||o.cooking||S.st[i].stock>=3)return false;o.cooking=true;o.cook=0;return true}
 let streak=0,rushLeft=0,rushNext=100+Math.random()*80,nightF=0;
-function mult(){return (Date.now()<S.boostEnd?2:1)*(rushLeft>0?1.25:1)*(1+Math.min(1,streak/50))*(nightF>.5?1.2:1)*(1+S.pets.reduce((a,k)=>a+PETS[k].b,0))}
-function spawnMul(){return (rushLeft>0?2.5:1)*(reviewT>0?(reviewGood?1.6:.7):1)*(wxK()==="rain"?.75:wxK()==="heat"?1.15:1)}
-let reviewT=0,reviewGood=true,criticCD=40;
+function mult(){return (Date.now()<S.boostEnd?2:1)*(rushLeft>0?1.25:1)*(1+Math.min(1,streak/50))*(nightF>.5?1.2:1)*(1+S.pets.reduce((a,k)=>a+PETS[k].b,0))*(evK()?1.5:1)*(1+.02*(S.outfits.length-1))}
+function spawnMul(){return (bossT>0?3:1)*(rushLeft>0?2.5:1)*(reviewT>0?(reviewGood?1.6:.7):1)*(wxK()==="rain"?.75:wxK()==="heat"?1.15:1)}
+let reviewT=0,reviewGood=true,criticCD=40,bossT=0,bossN=0,bossGoal=25,bigT=150+Math.random()*90,bigLeft=0;
 function canServe(c){const a=S.st[c.want];if(c.want2==null)return a.stock>0;if(c.want2===c.want)return a.stock>1;return a.stock>0&&S.st[c.want2].stock>0}
 function serveAll(){for(const c of cust){if(c.state!=="wait"||!canServe(c))continue;S.st[c.want].stock--;if(c.want2!=null)S.st[c.want2].stock--;streak++;S.bestStreak=Math.max(S.bestStreak,streak);
-   let base=price(c.want);if(c.want2!=null)base=(base+price(c.want2))*1.5;
-   const v=base*(c.pat>c.patMax*.6?1.2:1)*(c.vip?5:1)*(c.critic?3:1)*mult();S.money+=v;S.earned+=v;S.run+=v;S.served++;earnLog.push([performance.now(),v]);
-   floatAt(c.p.position,(c.vip?"👑 +💰":c.critic?"📝 +💰":c.want2!=null?"🍱 +💰":"+💰")+fmt(v),c.vip||c.critic?"#fff36b":"#ffd23f");
+   let base=price(c.want);if(c.want2!=null)base=(base+price(c.want2))*(c.special!=null?3:1.5);
+   const v=base*(c.pat>c.patMax*.6?1.2:1)*(c.vip?5:1)*(c.critic?3:1)*(c.rare!=null?3:1)*mult();S.money+=v;S.earned+=v;S.run+=v;S.served++;earnLog.push([performance.now(),v]);
+   floatAt(c.p.position,(c.vip?"👑 +💰":c.critic?"📝 +💰":c.special!=null?RECIPES[c.special].ic+" +💰":c.rare!=null?STICK[c.rare].ic+" +💰":c.want2!=null?"🍱 +💰":"+💰")+fmt(v),c.vip||c.critic?"#fff36b":"#ffd23f");
    qp("serve",1);qp("earn",v);qp("streak",streak,true);if(rushLeft>0)qp("rush",1);if(c.vip){S.vips++;qp("vip",1);beep(1318,.12)}
-   if(c.want2!=null)S.combos++;
+   if(c.want2!=null)S.combos++;if(evK())S.tok++;if(bossT>0)bossN++;
+   if(c.rare!=null&&!S.stickers.includes(STICK[c.rare].k)){S.stickers.push(STICK[c.rare].k);tip(`📖 New sticker: ${STICK[c.rare].ic} ${STICK[c.rare].n}! (${S.stickers.length}/${STICK.length})`,4000);beep(1046,.1);setTimeout(()=>beep(1568,.2),110)}
    if(c.critic){S.critics++;reviewT=90;reviewGood=true;tip("📝 ⭐⭐⭐⭐⭐ The critic loved it! Extra customers for 90 s!",4000);beep(784,.1);setTimeout(()=>beep(1046,.1),110);setTimeout(()=>beep(1318,.2),220)}
    if(streak>0&&streak%25===0){tip(`⚡ ${streak} in a row! Pay +${Math.round(Math.min(1,streak/50)*100)}%`);beep(1175,.15)}leave(c,true);beep(880,.08);if(S.tut===1){S.tut=2;tip("Nice! 💰 Use it to unlock new food and hire chefs in 🛠️ Manage.")}}}
 let earnLog=[];
@@ -261,7 +298,10 @@ const stLbl=STATIONS.map((s,i)=>{const e=document.createElement("div");e.classNa
 
 /* ---------- input ---------- */
 const ray=new THREE.Raycaster(),mv=new THREE.Vector2();
-cv.addEventListener("pointerdown",(e)=>{mv.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(mv,cam);
+let photo=false,camA=0,px=0;
+function setCam(){cam.position.set(Math.sin(camA)*24.2,17,-.2+Math.cos(camA)*24.2);cam.lookAt(0,0,-.2)}
+cv.addEventListener("pointermove",(e)=>{if(!photo||!(e.buttons||e.pointerType==="touch"))return;camA=Math.max(-1.3,Math.min(1.3,camA-(e.clientX-px)*.008));px=e.clientX;setCam()});
+cv.addEventListener("pointerdown",(e)=>{if(photo){px=e.clientX;return}mv.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(mv,cam);
  if(crate.visible&&ray.intersectObject(crate,false).length){openCrate();return}
  if((gs.st==="in"||gs.st==="sit")&&ray.intersectObject(gull.userData.hit,false).length){shoo(true);return}
  const hits=ray.intersectObjects(stObj.flatMap(o=>[o.body,o.top,o.pad,o.icon]),false).filter(h=>h.object.visible);
@@ -330,7 +370,9 @@ const ACH=[["serve1","🍽️","Serve 100 customers",()=>S.served>=100],["serve2
  ["combo","🍱","Serve 25 combo orders",()=>S.combos>=25],["critic","📝","Impress 5 food critics",()=>S.critics>=5],["gull","🐦","Shoo 10 seagulls",()=>S.gulls>=10],
  ["foods","🍣","Own all 8 foods",()=>S.st.every(s=>s.own)],["decor","🌴","Build all decor",()=>S.decor.length>=DECOR.length],["max","💎","Get a food to level 25",()=>S.st.some(s=>s.lv>=25)],
  ["chefs","👨‍🍳","Have 24 chefs",()=>S.st.reduce((a,s)=>a+s.chef,0)>=24],["mgr","🧑‍💼","Hire a manager",()=>S.mgr>0],["shack","🏠","Fully upgrade the shack",()=>S.shack>=SHACK.length],["pets","🐾","Adopt all 3 pets",()=>S.pets.length>=3],
- ["gold","🗿","Win a golden statue",()=>S.gold>0],["fr1","🏙️","Open a franchise",()=>S.fr>=1],["fr4","🚀","Reach the Space franchise",()=>S.fr>=4],["rich","💰","Earn 💰1B in total",()=>S.earned>=1e9]];
+ ["gold","🗿","Win a golden statue",()=>S.gold>0],["fr1","🏙️","Open a franchise",()=>S.fr>=1],["fr4","🚀","Reach the Space franchise",()=>S.fr>=4],["rich","💰","Earn 💰1B in total",()=>S.earned>=1e9],
+ ["recipes","🧪","Discover all 8 secret recipes",()=>S.disc.length>=RECIPES.length],["stickers","📖","Fill the sticker book",()=>S.stickers.length>=STICK.length],["boss","⚔️","Beat Chef Blaze in a cook-off",()=>S.bossWins>0],
+ ["perfect","🍔","Get a perfect big order",()=>S.perfect>0],["truck","🚚","Finish 10 food truck trips",()=>S.trips>=10],["event","🎪","Get all 3 event decorations",()=>S.evItems.length>=3],["style","👔","Own every chef outfit",()=>S.outfits.length>=OUTFITS.length]];
 function checkAch(){for(const a of ACH){if(!S.ach.includes(a[0])&&a[3]()){S.ach.push(a[0]);S.spins++;tip(`🏆 Trophy: ${a[2]}! +5% pay forever + a free 🎰 spin`,4500);beep(784,.1);setTimeout(()=>beep(988,.1),110);setTimeout(()=>beep(1318,.25),220);save();if(sheet==="a")renderSheet()}}}
 /* ---------- daily spin ---------- */
 const today=()=>new Date().toDateString();
@@ -374,6 +416,66 @@ function petStep(dt,t){petObj.forEach((o,k)=>{if(!o)return;const g=o.g;
  else{o.wait-=dt;if(o.wait<=0){o.wait=1+Math.random()*3;o.to.set(-5+Math.random()*10,0,5.1+Math.random()*1.1)}}
  if(g.userData.tail)g.userData.tail.rotation.z=Math.sin(t/(k?300:90))*.5});
  if(S.pets.length){petCoinT-=dt;if(petCoinT<=0){petCoinT=25+Math.random()*15;const k=S.pets[Math.floor(Math.random()*S.pets.length)],o=petObj[k];if(o){const v=bestPrice()*2;S.money+=v;S.earned+=v;S.run+=v;floatAt(o.g.position,PETS[k].ic+" found 💰"+fmt(v),"#ffd23f");beep(1318,.06)}}}}
+/* ---------- event decor ---------- */
+const evObj=[];
+function buildEv(k){if(evObj[k])return;const g=new THREE.Group();scene.add(g);
+ if(k===0){box(.1,2.4,.1,0xaaaaaa,0,1.2,0,g);const b=new THREE.Mesh(new THREE.IcosahedronGeometry(.55,1),M(0xe8e8f0,{metalness:.9,roughness:.15,emissive:0x6a5aff,emissiveIntensity:.25}));b.position.y=2.8;b.castShadow=true;g.add(b);g.userData.spin=b;g.position.set(-5,4.2,-8.3)}
+ else if(k===1){[-6.1,-4.9,-3.7,3.7,4.9,6.1].forEach((x,j)=>{const pm=new THREE.Mesh(new THREE.SphereGeometry(.4,8,6),M(0xff8a1c,{emissive:0xff6a00,emissiveIntensity:.35}));pm.scale.y=.8;pm.position.set(x,4.95,-7.1);g.add(pm);box(.1,.2,.1,0x2f9e44,x,5.32,-7.1,g)})}
+ else{const d=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.5,.32,16),M(0xb9c2cf,{metalness:.7,roughness:.3}));g.add(d);const dm=new THREE.Mesh(new THREE.SphereGeometry(.62,12,8,0,Math.PI*2,0,Math.PI/2),M(0x9fe8ff,{emissive:0x3fa9ff,emissiveIntensity:.5}));dm.position.y=.15;g.add(dm);
+  for(let a=0;a<8;a++){const c=[0xff3b5c,0xffd23f,0x4ade80][a%3];box(.14,.1,.14,M(c,{emissive:c,emissiveIntensity:1}),Math.cos(a*Math.PI/4)*1.3,-.1,Math.sin(a*Math.PI/4)*1.3,g)}
+  const beam=new THREE.Mesh(new THREE.ConeGeometry(1.1,3,14,1,true),new THREE.MeshBasicMaterial({color:0xfff6a0,transparent:true,opacity:.22,depthWrite:false,side:THREE.DoubleSide}));beam.position.y=-1.65;g.add(beam);g.position.set(4.6,8.4,-9.4);g.userData.ufo=1}
+ evObj[k]=g}
+function evStep(t){evObj.forEach(g=>{if(!g)return;if(g.userData.spin)g.userData.spin.rotation.y=t/700;if(g.userData.ufo){g.position.y=8.4+Math.sin(t/600)*.3;g.rotation.y=t/900}})}
+window.buyEv=(k)=>{const it=EVSHOP[k];if(S.tok<it.cost||(k<3&&S.evItems.includes(k)))return;S.tok-=it.cost;if(k<3){S.evItems.push(k);buildEv(k);tip(`${it.ic} ${it.n}! ⭐ +${it.pop}`)}else if(k===3){S.spins+=3;tip("🎰 +3 lucky spins!")}else{S.gold++;buildGold();tip("🗿 A golden statue! +10% pay forever")}beep(784,.1);setTimeout(()=>beep(1175,.15),110);save();renderSheet()};
+/* ---------- news ---------- */
+const NEWS=["{f} craze sweeps the island!","Scientists say {f} makes you smarter!","Famous singer seen eating {f}!","Kids vote {f} the best food ever!","{f} is trending everywhere!"];
+function newNews(announce){const o=S.st.map((s,i)=>s.own?i:-1).filter(i=>i>=0);const i=o[Math.floor(Math.random()*o.length)];S.news={day:S.day,i,h:NEWS[Math.floor(Math.random()*NEWS.length)].replace("{f}",STATIONS[i].n)};
+ if(announce)setTimeout(()=>tip(`📰 "${S.news.h}" ${STATIONS[i].ic} sells for ×2 today!`,5000),8500)}
+if(!S.news||S.news.day!==S.day)newNews(false);
+/* ---------- recipe lab ---------- */
+let labSel=[];const mixCost=()=>Math.ceil(Math.max(50,bestPrice()*8));
+window.labPick=(i)=>{const j=labSel.indexOf(i);if(j>=0)labSel.splice(j,1);else{if(labSel.length>=2)labSel.shift();labSel.push(i)}beep(600,.04);renderSheet()};
+window.labMix=()=>{if(labSel.length<2||S.money<mixCost())return;S.money-=mixCost();const [a,b]=[...labSel].sort((x,y)=>x-y);const k=RECIPES.findIndex(r=>r.a===a&&r.b===b);labSel=[];
+ if(k<0){tip("🤢 Yuck! That mix didn't work. Try another pair!");beep(180,.2,"sawtooth")}
+ else if(S.disc.includes(k))tip(`You already know ${RECIPES[k].ic} ${RECIPES[k].n}!`);
+ else{S.disc.push(k);const r=RECIPES[k];modal(`<div class="big">${r.ic}</div><h2>New recipe: ${r.n}!</h2><p>${STATIONS[r.a].ic} + ${STATIONS[r.b].ic}<br>Customers will now order it, paying <b>3×</b> for both foods!</p><button class="buy" onclick="closeM()">Yum!</button>`);beep(784,.1);setTimeout(()=>beep(988,.1),110);setTimeout(()=>beep(1318,.1),220);setTimeout(()=>beep(1568,.25),330)}
+ save();renderSheet()};
+$("labB").onclick=()=>{sheet=sheet==="l"?null:"l";renderSheet()};
+$("moreB").onclick=()=>{sheet=sheet==="x"?null:"x";renderSheet()};
+/* ---------- big order mini-game ---------- */
+let mg=null,mgLast=0;
+window.openBig=()=>{if(bigLeft<=0)return;bigLeft=0;$("bigc").hidden=true;closeS();mg={r:0,hits:0,x:0,dir:1,run:true};mgLast=0;
+ modal(`<h2>🔔 Big order!</h2><p>Tap <b>FLIP!</b> when the marker is in the green zone. 3 tries!</p><div id="mgF" style="font-size:64px;transition:transform .45s">🍔</div><div style="position:relative;height:34px;background:#2a3a58;border-radius:12px;margin:12px 0;overflow:hidden"><div id="mgZ" style="position:absolute;top:0;bottom:0;background:#4ade80"></div><div id="mgM" style="position:absolute;top:0;bottom:0;width:6px;background:#fff;border-radius:3px"></div></div><p id="mgT">Try 1 of 3</p><button class="buy" id="mgB" style="font-size:22px;padding:14px 34px">FLIP!</button>`);
+ $("mgB").onpointerdown=mgTap;mgZone();requestAnimationFrame(mgStep)};
+function mgZone(){const w=[30,22,15][mg.r];mg.z0=8+Math.random()*(84-w);mg.z1=mg.z0+w;$("mgZ").style.left=mg.z0+"%";$("mgZ").style.width=w+"%"}
+function mgStep(ts){if(!mg||!mg.run)return;const dt=Math.min(.05,(ts-(mgLast||ts))/1000);mgLast=ts;mg.x+=mg.dir*dt*(75+mg.r*40);if(mg.x>100){mg.x=100;mg.dir=-1}if(mg.x<0){mg.x=0;mg.dir=1}const m=$("mgM");if(m)m.style.left=`calc(${mg.x}% - 3px)`;requestAnimationFrame(mgStep)}
+function mgTap(){if(!mg||!mg.run)return;const hit=mg.x>=mg.z0-1&&mg.x<=mg.z1+1;if(hit){mg.hits++;beep(988,.1);$("mgF").style.transform=`rotateX(${360*mg.hits}deg)`}else beep(180,.15,"sawtooth");mg.r++;
+ if(mg.r>=3){mg.run=false;const v=bestPrice()*(5+mg.hits*15)*(mg.hits===3?2:1);S.money+=v;S.earned+=v;S.run+=v;if(mg.hits===3){S.perfect++;S.tok+=3}
+  $("mgT").innerHTML=`<b style="font-size:20px">${["😬 Oops!","🙂 Not bad!","😃 Great!","🤩 PERFECT!"][mg.hits]} ${mg.hits}/3</b><br>+💰${fmt(v)}${mg.hits===3?" + 🎟️3":""}`;const bt=$("mgB");bt.textContent="Collect";bt.onpointerdown=null;setTimeout(()=>{bt.onclick=closeM},350);save()}
+ else{$("mgT").textContent=(hit?"✅ Nice! ":"❌ Missed! ")+`Try ${mg.r+1} of 3`;mgZone()}}
+$("bigc").onclick=()=>openBig();
+/* ---------- cook-off ---------- */
+const bossDay=()=>S.day>=5&&S.day%5===0&&S.boss!==S.day;
+window.bossGo=()=>{if(!bossDay())return;S.boss=S.day;bossGoal=20+Math.min(30,Math.floor(S.day/2));bossT=75;bossN=0;closeM();tip(`⚔️ GO! Serve ${bossGoal} customers in 75 seconds!`,3000);beep(523,.1,"square");setTimeout(()=>beep(784,.2,"square"),150);save()};
+$("bossc").onclick=()=>{if(bossT>0)return;closeS();modal(`<div class="big">👨‍🍳🔥</div><h2>Chef Blaze challenges you!</h2><p>Cook-off: serve <b>${20+Math.min(30,Math.floor(S.day/2))}</b> customers in <b>75 seconds</b>. Lots of customers will come!</p><p>Win: big 💰, 🎟️15 and a free 🎰 spin</p><button class="buy" onclick="bossGo()">Accept!</button> <button class="buy no" onclick="closeM()">Later</button>`)};
+function bossEnd(){const win=bossN>=bossGoal;if(win){const v=bestPrice()*150;S.money+=v;S.earned+=v;S.run+=v;S.tok+=15;S.spins++;S.bossWins++;modal(`<div class="big">🏆</div><h2>You beat Chef Blaze!</h2><p>${bossN}/${bossGoal} served</p><h2>💰 +${fmt(v)} · 🎟️ +15 · 🎰 +1</h2><button class="buy" onclick="closeM()">Woohoo!</button>`);beep(784,.1);setTimeout(()=>beep(1046,.1),110);setTimeout(()=>beep(1568,.3),220)}
+ else{const v=bestPrice()*20;S.money+=v;S.earned+=v;modal(`<div class="big">😤</div><h2>Chef Blaze won this time</h2><p>${bossN}/${bossGoal} served. Upgrades and chefs help a lot! He'll be back in 5 days.</p><h2>💰 +${fmt(v)}</h2><button class="buy" onclick="closeM()">OK</button>`)}save()}
+/* ---------- food truck ---------- */
+window.buyTruck=()=>{if(S.truck||S.money<TRUCK_COST)return;S.money-=TRUCK_COST;S.truck=1;beep(523,.1);setTimeout(()=>beep(784,.15),110);tip("🚚 Your food truck is ready for trips!");save();renderSheet()};
+window.sendTruck=(k)=>{if(!S.truck||S.trip)return;const T=TRIPS[k];S.trip={k,end:Date.now()+T.min*60000,rew:Math.ceil(bestPrice()*T.r*(.8+Math.random()*.5))};tip(`🚚 Off on a ${T.n}! Back in ${T.min} min.`);beep(440,.1);save();renderSheet()};
+window.collectTruck=()=>{if(!S.trip||Date.now()<S.trip.end)return;const T=TRIPS[S.trip.k],v=S.trip.rew;let extra="";S.money+=v;S.earned+=v;S.run+=v;S.trips++;
+ if(S.trip.k===2&&Math.random()<.2){S.gold++;buildGold();extra="<br>🗿 It found a golden statue!"}else if(S.trip.k>=1&&Math.random()<.3){S.spins++;extra="<br>🎰 It found a free spin!"}else if(Math.random()<.3){S.tok+=5;extra="<br>🎟️ +5 event tickets!"}
+ S.trip=null;modal(`<div class="big">🚚</div><h2>The truck is back from its ${T.n}!</h2><h2>💰 +${fmt(v)}</h2><p>${extra}</p><button class="buy" onclick="closeM()">Nice!</button>`);beep(784,.1);setTimeout(()=>beep(1175,.2),110);save();renderSheet()};
+/* ---------- chef outfits ---------- */
+function applyOutfit(){const c=OUTFITS[S.outfit].c;stObj.forEach(o=>{o.chef.userData.shirt.forEach(m=>m.material.color.setHex(c));o.chef.userData.hats.forEach(m=>m.material.color.setHex(S.outfit===4?0x2b2b44:0xffffff))})}
+window.wearO=(k)=>{if(!S.outfits.includes(k)){if(S.money<OUTFITS[k].cost)return;S.money-=OUTFITS[k].cost;S.outfits.push(k);tip(`👨‍🍳 New outfit: ${OUTFITS[k].n}! +2% pay`)}S.outfit=k;applyOutfit();beep(700,.08);save();renderSheet()};
+/* ---------- photo mode ---------- */
+window.photoOn=()=>{sheet=null;renderSheet();photo=true;document.body.classList.add("pm");$("photo").hidden=false};
+window.photoOff=()=>{photo=false;camA=0;setCam();document.body.classList.remove("pm");$("photo").hidden=true};
+window.camRot=(d)=>{camA=Math.max(-1.3,Math.min(1.3,camA+d*.35));setCam()};
+window.snap=()=>{R.render(scene,cam);const f=$("flash");f.style.transition="none";f.style.opacity=1;requestAnimationFrame(()=>{f.style.transition="opacity .5s";f.style.opacity=0});beep(1500,.05);
+ cv.toBlob(async(b)=>{if(!b)return;const file=new File([b],"snack-shack.png",{type:"image/png"});try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"My Snack Shack"});return}}catch(e){if(e&&e.name==="AbortError")return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="snack-shack.png";document.body.appendChild(a);a.click();a.remove()},"image/png")};
 /* ---------- sheet ---------- */
 let sheet=null;
 $("quests").onclick=()=>{sheet=sheet==="q"?null:"q";renderSheet()};$("manage").onclick=()=>{sheet=sheet==="m"?null:"m";renderSheet()};$("decor").onclick=()=>{sheet=sheet==="d"?null:"d";renderSheet()};
@@ -387,7 +489,24 @@ function renderSheet(){const el=$("sheet");if(!sheet){el.classList.remove("open"
   {const T=THEMES[(S.fr+1)%THEMES.length],all=S.st.every(s=>s.own),f=Math.min(1,S.run/frNeed());
    h+=`<h3>🏢 Franchise</h3><div class="card"><div class="ic">${T.ic}</div><div class="info"><b>New shack: ${T.n}</b><small>${all?"✅":"⬜"} All 8 foods · ${f>=1?"✅":"⬜"} Earn 💰${fmt(frNeed())} here (${fmt(S.run)})<br>Reward: everything pays ×${S.fr+2} forever</small><div class="qbar"><i style="width:${f*100}%"></i></div></div>${b(canFr(),"Open",`askFr()`,1)}</div>`}
   h+=`<h3>📊 Served ${S.served} · 👑 VIPs ${S.vips} · 📦 Crates ${S.crates} · Walked away ${S.lost} · Earned 💰${fmt(S.earned)}${S.fr?` · Franchise #${S.fr+1} ${theme().ic}`:""}</h3>`}
+ else if(sheet==="l"){h+=`<h2>🧪 Recipe Lab <button class="x" onclick="closeS()">✕</button></h2><h3>Pick 2 foods and mix them to find secret recipes. Customers pay 3× for them!</h3><div style="text-align:center">`;
+  S.st.forEach((s2,i)=>{if(s2.own)h+=`<button class="tog ${labSel.includes(i)?"on":""}" onclick="labPick(${i})">${STATIONS[i].ic}</button>`});
+  h+=`</div><div style="text-align:center;margin:10px 0">${b(labSel.length===2&&S.money>=mixCost(),`🧪 Mix ${labSel.map(i=>STATIONS[i].ic).join(" + ")||"…"} 💰${fmt(mixCost())}`,"labMix()",1)}</div><h3>📜 Recipes ${S.disc.length}/${RECIPES.length}</h3>`;
+  RECIPES.forEach((r,k)=>{const got=S.disc.includes(k);h+=`<div class="card ach ${got?"got":""}" style="opacity:${got?1:.8}"><div class="ic">${got?r.ic:"❓"}</div><div class="info"><b>${got?r.n:"Secret recipe"}</b><small>${got?STATIONS[r.a].ic+" + "+STATIONS[r.b].ic+" · pays 3×":"Hint: "+r.h}</small></div></div>`})}
+ else if(sheet==="x"){const E=evNow(),nd=S.day+(4-S.day%4)%4||S.day+4;
+  h+=`<h2>➕ More <button class="x" onclick="closeS()">✕</button></h2>`;
+  if(S.news&&S.news.day===S.day)h+=`<div class="card"><div class="ic">📰</div><div class="info"><b>Today's news</b><small>"${S.news.h}" ${STATIONS[S.news.i].ic} sells for ×2 today!</small></div></div>`;
+  h+=`<h3>🎪 Events · 🎟️ ${S.tok} tickets</h3><div class="card"><div class="ic">${E?E.ic:"📅"}</div><div class="info"><b>${E?E.n+" is ON!":"Next event: Day "+(S.day>=4&&S.day%4===0?S.day+4:Math.max(4,S.day+(4-S.day%4)))}</b><small>${E?"Pay ×1.5 and every customer gives a 🎟️ ticket":"Events: 🏖️ Beach Party, 🎃 Spooky Night, 🚀 Space Week. Tickets also come from cook-offs, perfect big orders and the food truck."}</small></div></div>`;
+  EVSHOP.forEach((it,k)=>{const own=k<3&&S.evItems.includes(k);h+=`<div class="card"><div class="ic">${it.ic}</div><div class="info"><b>${it.n}</b><small>${it.pop?"⭐ +"+it.pop+" · event exclusive":k===3?"3 extra spins":"+10% pay forever"}</small></div>${own?'<button class="buy no">✓ Got it</button>':`<button class="buy fix ${S.tok>=it.cost?"":"no"}" onclick="buyEv(${k})">🎟️ ${it.cost}</button>`}</div>`});
+  h+=`<h3>🚚 Food truck</h3>`;
+  if(!S.truck)h+=`<div class="card"><div class="ic">🚚</div><div class="info"><b>Food truck</b><small>Send it on trips to other islands. It comes back with cash and surprises, even while you're away!</small></div>${b(S.money>=TRUCK_COST,"💰 "+fmt(TRUCK_COST),"buyTruck()")}</div>`;
+  else if(S.trip){const left=S.trip.end-Date.now(),T=TRIPS[S.trip.k];h+=`<div class="card"><div class="ic">${T.ic}</div><div class="info"><b>${T.n}</b><small>${left>0?"Back in "+Math.ceil(left/60000)+" min":"The truck is back!"}</small></div>${left>0?'<button class="buy no fix">🚚 ...</button>':b(true,"🎁 Collect","collectTruck()",1)}</div>`}
+  else TRIPS.forEach((T,k)=>{h+=`<div class="card"><div class="ic">${T.ic}</div><div class="info"><b>${T.n}</b><small>${T.min} min · about 💰${fmt(bestPrice()*T.r)}${k===2?" · maybe a 🗿":k===1?" · maybe a 🎰":""}</small></div>${b(true,"🚚 Go","sendTruck("+k+")",1)}</div>`});
+  h+=`<h3>👨‍🍳 Chef outfits (+2% pay each)</h3>`;
+  OUTFITS.forEach((o,k)=>{const own=S.outfits.includes(k);h+=`<div class="card"><div class="ic"><span style="display:inline-block;width:30px;height:30px;border-radius:8px;background:#${o.c.toString(16).padStart(6,"0")};border:2px solid #fff"></span></div><div class="info"><b>${o.n}</b><small>${S.outfit===k?"Wearing now":own?"Owned":""}</small></div>${S.outfit===k?'<button class="buy no">✓ Wearing</button>':own?b(true,"Wear",`wearO(${k})`,1):b(S.money>=o.cost,"💰 "+fmt(o.cost),`wearO(${k})`)}</div>`});
+  h+=`<h3>📸 Photo mode</h3><div class="card"><div class="ic">📸</div><div class="info"><b>Take a picture of your shack</b><small>Spin the camera and save it</small></div>${b(true,"Open","photoOn()",1)}</div>`}
  else if(sheet==="a"){h+=`<h2>🏆 Trophies ${S.ach.length}/${ACH.length} <button class="x" onclick="closeS()">✕</button></h2><h3>Each trophy: +5% pay forever and a free 🎰 spin. Now: +${S.ach.length*5}%${S.gold?` · 🗿 ×${S.gold} statues +${S.gold*10}%`:""}</h3>`;
+  h+=`<h3>📖 Sticker book ${S.stickers.length}/${STICK.length} · rare customers pay 3×</h3><div>`+STICK.map(t=>S.stickers.includes(t.k)?`<div class="stk">${t.ic}<small>${t.n}</small></div>`:`<div class="stk" style="opacity:.4">❔<small>???</small></div>`).join("")+`</div><h3>🏆 Trophies</h3>`;
   ACH.forEach(a=>{const got=S.ach.includes(a[0]);h+=`<div class="card ach ${got?"got":""}"><div class="ic">${got?a[1]:"🔒"}</div><div class="info"><b>${a[2]}</b><small>${got?"✅ Done":"Not yet"}</small></div></div>`})}
  else if(sheet==="q"){h+=`<h2>🎯 Quests <button class="x" onclick="closeS()">✕</button></h2><h3>Finish them for big rewards. New quests every day once these are claimed.</h3>`;
   (S.q?S.q.list:[]).forEach((x,j)=>{const D=QDEF[x.k],done=x.have>=x.n;h+=`<div class="card"><div class="ic">${D[0]}</div><div class="info"><b>${D[1].replace("{n}",x.k==="earn"?fmt(x.n):x.n)}</b><small>${x.k==="earn"?fmt(x.have):Math.floor(x.have)} / ${x.k==="earn"?fmt(x.n):x.n}</small><div class="qbar"><i style="width:${Math.min(1,x.have/x.n)*100}%"></i></div></div>${x.claimed?'<button class="buy no fix">✓ Done</button>':b(done,"🎁 💰"+fmt(x.rew),`claimQ(${j})`,1)}</div>`})}
@@ -401,7 +520,7 @@ window.buySt=(i)=>buyStation(i);
 
 /* ---------- game loop ---------- */
 let achT=2,spawnT=1,lastT=performance.now(),saveT=0,uiT=0,dayT=0;
-refreshStations();applyShack();buildGold();buildMgr();S.pets.forEach(k=>buildPet(k));
+refreshStations();applyShack();buildGold();buildMgr();S.pets.forEach(k=>buildPet(k));S.evItems.forEach(k=>buildEv(k));applyOutfit();
 function loop(){const t=performance.now(),dt=Math.min(.05,(t-lastT)/1000);lastT=t;
  /* customers arrive faster with more popularity */
  spawnT-=dt;if(spawnT<=0){spawn();spawnT=Math.max(.7,5/Math.pow(popularity(),.6))*(.6+Math.random()*.8)/spawnMul()}
@@ -413,12 +532,14 @@ function loop(){const t=performance.now(),dt=Math.min(.05,(t-lastT)/1000);lastT=
  if(!crate.visible){
  if(S.served>=3){crateT-=dt;if(crateT<=0){crateT=60+Math.random()*30;crateLife=15;crate.visible=true;crate.position.set(.3+Math.random(),9,5.9);tip("📦 A mystery crate dropped! Tap it quick!");beep(330,.1)}}}
  gullStep(dt,t);petStep(dt,t);if(mgrObj){mgrObj.position.x=Math.sin(t/2600)*5.6;const w=Math.cos(t/2600);mgrObj.rotation.y=w>0?Math.PI/2:-Math.PI/2;mgrObj.userData.legL.rotation.x=Math.sin(t/110)*.5;mgrObj.userData.legR.rotation.x=-Math.sin(t/110)*.5}
- if(reviewT>0)reviewT-=dt;criticCD-=dt;
+ if(reviewT>0)reviewT-=dt;criticCD-=dt;evStep(t);
+ if(bossT>0){bossT-=dt;if(bossT<=0)bossEnd()}
+ if(bigLeft>0){bigLeft-=dt;if(bigLeft<=0)$("bigc").hidden=true}else if(S.served>=40&&$("modal").hidden){bigT-=dt;if(bigT<=0){bigT=160+Math.random()*120;bigLeft=20;$("bigc").hidden=false;tip("🔔 A BIG order came in! Tap the orange button for a bonus.",4000);beep(1046,.08);setTimeout(()=>beep(1046,.08),150)}}
  achT-=dt;if(achT<=0){achT=1;checkAch()}
  {const wk=wxK();rain.visible=wk==="rain";if(rain.visible){for(let k=0;k<RN;k++){const j=k*6;let y=rainPos[j+1]-dt*26;if(y<0)y+=20;rainPos[j+1]=y;rainPos[j+4]=y+.8}rainGeo.attributes.position.needsUpdate=true}}
  if(!S.q||(S.q.day!==S.day&&S.q.list.every(x=>x.claimed)))newQuests();
  /* day and night */
- {const ph=dayT/180;nightF=ph<.7?0:ph<.78?(ph-.7)/.08:ph<.95?1:(1-ph)/.05;skyNow.copy(skyBase);const wk=wxK();if(wk!=="sun")skyNow.lerp(wxTint[wk],wk==="rain"?.55:.3);skyNow.lerp(skyNight,nightF*.75);if(bulbs)bulbs.forEach((b,k)=>b.material.emissiveIntensity=.5+nightF*1.5*(.6+.4*Math.sin(t/200+k)));scene.background.copy(skyNow);scene.fog.color.copy(skyNow);hemi.intensity=1.1-.7*nightF;sun.intensity=(2.1-1.75*nightF)*(wk==="rain"?.55:1)}
+ {const ph=dayT/180;nightF=ph<.7?0:ph<.78?(ph-.7)/.08:ph<.95?1:(1-ph)/.05;if(evK()==="spooky")nightF=Math.max(nightF,.85);skyNow.copy(skyBase);const wk=wxK();if(wk!=="sun")skyNow.lerp(wxTint[wk],wk==="rain"?.55:.3);skyNow.lerp(skyNight,nightF*.75);if(bulbs)bulbs.forEach((b,k)=>b.material.emissiveIntensity=.5+nightF*1.5*(.6+.4*Math.sin(t/200+k)));scene.background.copy(skyNow);scene.fog.color.copy(skyNow);hemi.intensity=1.1-.7*nightF;sun.intensity=(2.1-1.75*nightF)*(wk==="rain"?.55:1)}
  /* stations */
  stObj.forEach((o,i)=>{const s=S.st[i];if(!s.own)return;
   if(!o.cooking&&(s.chef>0||S.mgr)){const want=cust.filter(c=>(c.want===i||c.want2===i)&&(c.state==="wait"||c.state==="walk")).length;if(s.stock<Math.min(3,want+ (s.chef>1?1:0)))startCook(i)}
@@ -430,27 +551,31 @@ function loop(){const t=performance.now(),dt=Math.min(.05,(t-lastT)/1000);lastT=
   if(dist>.08){const sp=(c.state==="leave"?6:5)*dt;p.position.add(d.normalize().multiplyScalar(Math.min(sp,dist)));p.rotation.y=Math.atan2(d.x,d.z);c.t+=dt*10;p.userData.legL.rotation.x=Math.sin(c.t)*.6;p.userData.legR.rotation.x=-Math.sin(c.t)*.6}
   else if(c.way&&c.way.length){c.way.shift()}else{p.userData.legL.rotation.x=p.userData.legR.rotation.x=0;if(c.state==="walk"){c.state="wait";p.rotation.y=Math.PI;serveAll()}else if(c.state==="leave"){c.gone=true}}
   if(c.state==="wait"){c.pat-=dt;if(c.pat<=0){S.lost++;leave(c,false);if(c.critic){reviewT=45;reviewGood=false;tip("📝 Bad review... fewer customers for a while.",4000)}beep(160,.15,"sawtooth");if(streak>=10)tip(`💔 Streak of ${streak} lost! Serve faster.`);streak=0}}
-  if(c.state==="wait"||c.state==="walk"){const [x,y]=toScreen(p.position,2.7);c.el.style.left=x+"px";c.el.style.top=y+"px";const f=Math.max(0,c.pat/c.patMax);c.el.innerHTML=`<div class="bub${c.vip?" vip":""}">${c.vip?"👑":""}${c.critic?"📝":""}${STATIONS[c.want].ic}${c.want2!=null?STATIONS[c.want2].ic:""}<i style="width:${f*100}%;background:${f>.6?"#4ade80":f>.3?"#ffd23f":"#ff5d73"}"></i></div>`}
+  if(c.state==="wait"||c.state==="walk"){const [x,y]=toScreen(p.position,2.7);c.el.style.left=x+"px";c.el.style.top=y+"px";const f=Math.max(0,c.pat/c.patMax);c.el.innerHTML=`<div class="bub${c.vip?" vip":""}">${c.vip?"👑":""}${c.critic?"📝":""}${c.rare!=null?STICK[c.rare].ic:""}${c.special!=null?RECIPES[c.special].ic+"=":""}${STATIONS[c.want].ic}${c.want2!=null?STATIONS[c.want2].ic:""}<i style="width:${f*100}%;background:${f>.6?"#4ade80":f>.3?"#ffd23f":"#ff5d73"}"></i></div>`}
   else if(c.state==="leave"){const [x,y]=toScreen(p.position,2.7);c.el.style.left=x+"px";c.el.style.top=y+"px"}}
  cust=cust.filter(c=>{if(c.gone){scene.remove(c.p);c.el.remove();return false}return true});
  /* decor grows in */
  decorObj.forEach(o=>{if(o&&o.grow<1){o.grow=Math.min(1,o.grow+dt*2.5);const k=o.grow;o.g.scale.setScalar(Math.max(.01,1+2.7*Math.pow(k-1,3)+1.7*Math.pow(k-1,2)))}});
  /* station labels */
  uiT-=dt;if(uiT<=0){uiT=.1;stObj.forEach((o,i)=>{const s=S.st[i],e=stLbl[i];const [x,y]=toScreen(o.g.position,s.own?3.4:.4);e.style.left=x+"px";e.style.top=(y+(s.own?-6:10))+"px";
-   if(s.own)e.innerHTML=`<div class="st">${s.stock?"✅".repeat(s.stock):(o.cooking?"🔥":"👆")}${s.chef?" 👨‍🍳":""}</div>${o.cooking?`<div class="ring"><i style="width:${o.cook*100}%"></i></div>`:""}`;
+   if(s.own)e.innerHTML=`<div class="st">${s.stock?"✅".repeat(s.stock):(o.cooking?"🔥":"👆")}${s.chef?" 👨‍🍳":""}${newsX(i)>1?" 📰×2":""}</div>${o.cooking?`<div class="ring"><i style="width:${o.cook*100}%"></i></div>`:""}`;
    else if(o.pad.visible)e.innerHTML=`<div class="pad ${S.money>=STATIONS[i].cost?"":"no"}">${STATIONS[i].ic} 💰${fmt(STATIONS[i].cost)}</div>`;else e.innerHTML=""});
   const now=performance.now();earnLog=earnLog.filter(x=>now-x[0]<60000);const span=Math.min(60,Math.max(10,(now-(earnLog[0]?earnLog[0][0]:now))/1000));
   const nowD=Date.now(),bt=$("boost");if(nowD<S.boostEnd){const r=Math.ceil((S.boostEnd-nowD)/1000);bt.textContent=`⚡ ${Math.floor(r/60)}:${String(r%60).padStart(2,"0")}`;bt.classList.remove("off")}else if(nowD<S.boostCD){bt.textContent=`⚡ ${Math.ceil((S.boostCD-nowD)/60000)}m`;bt.classList.add("off")}else{bt.textContent="⚡ 2×";bt.classList.remove("off")}
   const rdy=S.q&&S.q.list.some(x=>!x.claimed&&x.have>=x.n);$("quests").textContent=rdy?"🎯 Quests ❗":"🎯 Quests";
   $("rush").hidden=!(rushLeft>0);if(rushLeft>0)$("rush").textContent=`🔥 RUSH ${Math.ceil(rushLeft)}s`;
   $("review").hidden=!(reviewT>0);if(reviewT>0){$("review").textContent=reviewGood?`📝 Great review ${Math.ceil(reviewT)}s`:`📝 Bad review ${Math.ceil(reviewT)}s`;$("review").classList.toggle("bad",!reviewGood)}
-  $("spinB").classList.toggle("dot",spinReady());
+  $("spinB").classList.toggle("dot",spinReady());$("moreB").classList.toggle("dot",!!(S.trip&&Date.now()>=S.trip.end));
+  {const E=evNow();$("evc").hidden=!E;$("evc").onclick=()=>{sheet="x";renderSheet()};if(E)$("evc").textContent=`${E.ic} ${E.n} · 🎟️${S.tok}`}
+  if(bigLeft>0)$("bigc").textContent=`🔔 Big order! ${Math.ceil(bigLeft)}s`;
+  $("bossc").hidden=!(bossT>0||bossDay());$("bossc").textContent=bossT>0?`⚔️ ${bossN}/${bossGoal} · ${Math.ceil(bossT)}s`:"⚔️ Cook-off!";
+  if(sheet==="x"&&S.trip&&Math.random()<.1)renderSheet();
   $("streak").hidden=streak<5;$("streak").textContent=`⚡ ${streak} streak`;
   const mu=mult()*(1+S.fr);$("mult").hidden=mu<1.05;$("mult").textContent=`✨ ×${mu<10?mu.toFixed(1):fmt(mu)} pay`+(nightF>.5?" 🌙":"")+(nowD<S.boostEnd?" ⚡":"");
   $("money").textContent="💰 "+fmt(S.money);$("rate").textContent=`⭐ ${popularity().toFixed(1)} · 💰${fmt(earnLog.reduce((a,x)=>a+x[1],0)*60/span)}/min`;
   if(sheet)document.querySelectorAll("#sheet .buy").forEach(bt=>{const m=bt.textContent.match(/([\d.]+)([A-Za-z]*)$/);if(!m||/MAX|chefs|Built/.test(bt.textContent)||bt.classList.contains("fix"))return;const v=parseFloat(m[1])*Math.pow(1000,Math.max(0,SUF.indexOf(m[2])));bt.classList.toggle("no",S.money<v*.999)})}
  /* a day lasts 3 minutes */
- dayT+=dt;if(dayT>180){dayT=0;S.day++;tip(`☀️ Day ${S.day}! Customers served so far: ${S.served}`);newWeather(true)}
+ dayT+=dt;if(dayT>180){dayT=0;S.day++;tip(`☀️ Day ${S.day}! Customers served so far: ${S.served}`);newWeather(true);newNews(true);const E=evNow();if(E)setTimeout(()=>tip(`🎪 EVENT: ${E.ic} ${E.n}! Pay ×1.5 and every customer gives a 🎟️ ticket for the event shop (➕).`,5000),1500);if(bossDay())setTimeout(()=>tip("⚔️ Chef Blaze wants a cook-off! Tap the red button.",4500),13000)}
  $("day").textContent=`${nightF>.5?"🌙 Night":"☀️ Day"} ${S.day}${wxK()!=="sun"?" "+WX[wxK()][0]:""}${S.fr?" · "+theme().ic:""}`;
  saveT+=dt;if(saveT>3){saveT=0;save()}
  R.render(scene,cam);requestAnimationFrame(loop)}
@@ -461,7 +586,7 @@ requestAnimationFrame(loop);
  if(away>60&&rate>0){const got=rate*away*(S.mgr?.6:.4);S.money+=got;S.earned+=got;save();modal(`<div class="big">💤</div><h2>Welcome back!</h2><p>Your ${S.mgr?"manager and chefs":"chefs"} kept the shack open for ${Math.floor(away/60)} min.</p><h2>💰 +${fmt(got)}</h2><button class="buy" onclick="closeM()">Collect</button>`)}
  else if(S.tut===0)setTimeout(()=>tip("👆 A customer wants 🍋! Tap the lemonade stand to make one.",6000),2500)})();
 document.addEventListener("visibilitychange",()=>{if(document.hidden)save()});
-window.__ty={S:()=>S,cr:()=>({v:crate.visible,p:crate.position.toArray(),life:crateLife,t:crateT}),rush:()=>{rushNext=0},crate:()=>{crateT=0},night:()=>{dayT=150},open:()=>openCrate(),streak:(n)=>{streak=n},gull:()=>{gullT=0},gs:()=>gs.st,wx:(k)=>{S.wx={day:S.day,k}},spin:()=>openSpin()};
+window.__ty={S:()=>S,cr:()=>({v:crate.visible,p:crate.position.toArray(),life:crateLife,t:crateT}),rush:()=>{rushNext=0},crate:()=>{crateT=0},night:()=>{dayT=150},open:()=>openCrate(),streak:(n)=>{streak=n},gull:()=>{gullT=0},gs:()=>gs.st,wx:(k)=>{S.wx={day:S.day,k}},spin:()=>openSpin(),big:()=>{bigT=0},day:(d)=>{S.day=d;dayT=0},boss:()=>bossGo(),bossT:(v)=>{bossT=v},sell:()=>cust.map(c=>[c.want,c.want2,c.special,c.rare])};
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
