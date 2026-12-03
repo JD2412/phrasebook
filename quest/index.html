@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Sword Quest</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#10141f">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;background:#05070c;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;touch-action:none}
+#wrap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);aspect-ratio:16/9;width:min(100vw,calc(100vh*16/9));background:#000;overflow:hidden;border-radius:6px}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ui{position:absolute;inset:0;pointer-events:none;font-size:clamp(10px,1.6vw,18px)}
+.ui *{pointer-events:auto}
+#hud{position:absolute;left:1.2%;top:2%;width:34%;pointer-events:none}
+.bar{height:1.2em;border-radius:99px;background:#0008;border:2px solid #000;overflow:hidden;position:relative;margin-top:.3em}
+.bar i{position:absolute;inset:0;width:50%;border-radius:99px}
+.bar b{position:absolute;inset:0;text-align:center;font-size:.75em;line-height:1.5em;text-shadow:0 1px 2px #000}
+#hp i{background:linear-gradient(#ff6b6b,#d0302f)}#xp i{background:linear-gradient(#7fe3ff,#2f8fd8)}
+#lv{font-weight:900;font-size:1.3em;text-shadow:0 2px 0 #000}
+#gold{position:absolute;right:1.5%;top:2%;font-weight:900;font-size:1.3em;text-shadow:0 2px 0 #000;pointer-events:none}
+#zone{position:absolute;left:50%;top:3%;transform:translateX(-50%);font-weight:800;text-shadow:0 2px 0 #000;opacity:.9;pointer-events:none;white-space:nowrap}
+.btn{position:absolute;border-radius:50%;border:3px solid #000a;background:radial-gradient(circle at 35% 30%,#ffffff40,#0000 60%),var(--c,#e0a020);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;text-shadow:0 2px 0 #0008;box-shadow:0 .3em 0 #0006}
+.btn:active{transform:translateY(.15em);box-shadow:0 .15em 0 #0006}
+#atk{right:4%;bottom:7%;width:16%;aspect-ratio:1;font-size:2.6em;--c:#e04848}
+#spin{right:21%;bottom:5%;width:9.5%;aspect-ratio:1;font-size:1.7em;--c:#8a5cf0}
+#pot{right:5%;bottom:40%;width:8.5%;aspect-ratio:1;font-size:1.5em;--c:#2fae6a}
+.cd{position:absolute;inset:0;border-radius:50%;background:#000a;display:none;align-items:center;justify-content:center;font-size:.6em}
+#shopB{position:absolute;right:1.5%;top:10%;padding:.5em .9em;border-radius:12px;border:3px solid #000a;background:#f2b13a;color:#3a2100;font-weight:900;box-shadow:0 .25em 0 #0006}
+#shopB.hide{display:none}
+#joy{position:absolute;width:15%;aspect-ratio:1;border-radius:50%;border:3px solid #fff6;background:#fff1;display:none;pointer-events:none;transform:translate(-50%,-50%)}
+#joy i{position:absolute;width:45%;aspect-ratio:1;border-radius:50%;background:#fff8;left:27.5%;top:27.5%}
+#msg{position:absolute;left:50%;top:22%;transform:translateX(-50%);font-weight:900;font-size:2.4em;text-align:center;text-shadow:0 3px 0 #000,0 0 20px #000;pointer-events:none;opacity:0;transition:opacity .3s;white-space:nowrap}
+#toast{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);background:#000b;padding:.4em .9em;border-radius:99px;font-weight:700;pointer-events:none;opacity:0;transition:opacity .3s;white-space:nowrap}
+.sheet{position:absolute;inset:6% 8%;background:#1a1f2e;border:4px solid #000;border-radius:18px;padding:1.2em;display:none;flex-direction:column;box-shadow:0 1em 3em #000c}
+.sheet.on{display:flex}
+.sheet h2{margin:0 0 .4em;font-size:1.6em}
+.tabs{display:flex;gap:.4em;margin-bottom:.6em}.tabs button{flex:1;padding:.5em;border-radius:10px;border:2px solid #000;background:#2a3148;color:#fff;font-weight:800;font-size:1em}.tabs button.on{background:#f2b13a;color:#3a2100}
+.list{overflow:auto;flex:1;display:grid;grid-template-columns:1fr 1fr;gap:.5em;align-content:start}
+.item{background:#252c40;border:2px solid #000;border-radius:12px;padding:.5em .7em;display:flex;align-items:center;gap:.6em}
+.item .ic{font-size:1.8em;width:1.5em;text-align:center}.item .tx{flex:1;line-height:1.25}.item .tx small{opacity:.75;display:block}
+.item button{padding:.45em .7em;border-radius:9px;border:2px solid #000;background:#2fae6a;color:#fff;font-weight:900;font-size:.95em}
+.item button:disabled{background:#555;opacity:.8}
+.x{position:absolute;right:.6em;top:.5em;font-size:1.5em;background:none;border:0;color:#fff;font-weight:900}
+#menu{position:absolute;inset:0;background:radial-gradient(#1d2a4a,#05070c);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1em;text-align:center}
+#menu h1{margin:0;font-size:3.6em;letter-spacing:.02em;text-shadow:0 4px 0 #000;background:linear-gradient(#ffe27a,#f2a12a);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #000)}
+#menu p{margin:0;opacity:.85;max-width:70%}
+#play{font-size:1.8em;padding:.4em 1.6em;border-radius:16px;border:4px solid #000;background:#2fae6a;color:#fff;font-weight:900;box-shadow:0 .25em 0 #000}
+#rot{position:fixed;inset:0;background:#05070cf0;display:none;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:20px;z-index:9;flex-direction:column;gap:10px}
+@media (orientation:portrait){#rot{display:flex}}
+#rot span{font-size:60px;animation:r 1.6s infinite}@keyframes r{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
+#mute{position:absolute;right:13%;top:2%;background:#0006;border:2px solid #000;border-radius:10px;color:#fff;font-size:1em;padding:.2em .45em}
+</style></head><body>
+<div id="wrap">
+<canvas id="c" width="1280" height="720"></canvas>
+<div class="ui" id="ui">
+ <div id="hud"><div id="lv">Lv 1</div><div class="bar" id="hp"><i></i><b></b></div><div class="bar" id="xp"><i></i><b></b></div></div>
+ <div id="zone"></div><div id="gold">🪙 0</div>
+ <button id="shopB" class="hide">🛒 SHOP</button><button id="mute">🔊</button>
+ <button class="btn" id="atk">⚔️</button>
+ <button class="btn" id="spin">🌀<div class="cd"></div></button>
+ <button class="btn" id="pot">🧪<div class="cd"></div></button>
+ <div id="joy"><i></i></div>
+ <div id="msg"></div><div id="toast"></div>
+ <div class="sheet" id="shop"><button class="x" id="shopX">✕</button><h2>🛒 Blacksmith</h2>
+  <div class="tabs"><button data-t="sword" class="on">⚔️ Swords</button><button data-t="armor">🛡️ Armor</button><button data-t="item">🧪 Items</button><button data-t="pet">🐾 Pets</button></div>
+  <div class="list" id="list"></div></div>
+</div>
+<div id="menu"><h1>⚔️ SWORD QUEST</h1><p>Fight monsters, level up, buy better swords and armor, and beat the boss of every land.</p><button id="play">PLAY</button><p style="font-size:.85em;opacity:.6">Drag anywhere on the left to move · ⚔️ attack · 🌀 spin · 🧪 potion</p></div>
+</div>
+<div id="rot"><span>📱</span>Turn your phone sideways to play</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),cv=$("c"),g=cv.getContext("2d"),W=1280,H=720;
+const rnd=(a,b)=>a+Math.random()*(b-a),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+/* ---------- data ---------- */
+const SWORDS=[
+ {id:"stick",n:"Stick",ic:"🪵",dmg:4,cost:0,col:"#9b6a3a"},
+ {id:"wood",n:"Wooden Sword",ic:"🗡️",dmg:8,cost:60,col:"#c08a4a"},
+ {id:"iron",n:"Iron Sword",ic:"🗡️",dmg:16,cost:300,col:"#c9ccd2"},
+ {id:"steel",n:"Steel Blade",ic:"⚔️",dmg:30,cost:1200,col:"#e8f0ff"},
+ {id:"flame",n:"Flame Sword",ic:"🔥",dmg:55,cost:4000,col:"#ff7a2a",fx:"fire"},
+ {id:"ice",n:"Frost Sword",ic:"❄️",dmg:90,cost:12000,col:"#7fe3ff",fx:"ice"},
+ {id:"thunder",n:"Thunder Sword",ic:"⚡",dmg:150,cost:35000,col:"#ffe14a",fx:"zap"},
+ {id:"shadow",n:"Shadow Katana",ic:"🌑",dmg:250,cost:90000,col:"#a05cff",fx:"fire"},
+ {id:"legend",n:"Legend Blade",ic:"🌟",dmg:420,cost:250000,col:"#fff2a8",fx:"zap"}];
+const ARMORS=[
+ {id:"cloth",n:"Cloth Shirt",ic:"👕",def:0,hp:0,cost:0,col:"#4a7fd8"},
+ {id:"leather",n:"Leather Armor",ic:"🦺",def:2,hp:30,cost:120,col:"#8a5a32"},
+ {id:"chain",n:"Chain Mail",ic:"⛓️",def:6,hp:80,cost:800,col:"#9aa0aa"},
+ {id:"knight",n:"Knight Armor",ic:"🛡️",def:14,hp:200,cost:5000,col:"#d8dde6"},
+ {id:"dragon",n:"Dragon Scale",ic:"🐉",def:30,hp:500,cost:30000,col:"#2fae6a"},
+ {id:"royal",n:"Royal Gold",ic:"👑",def:60,hp:1200,cost:150000,col:"#f2c23a"}];
+const PETS=[
+ {id:"none",n:"No pet",ic:"➖",cost:0},
+ {id:"cat",n:"Lucky Cat",ic:"🐱",cost:500,d:"+25% gold"},
+ {id:"owl",n:"Wise Owl",ic:"🦉",cost:2500,d:"+30% XP"},
+ {id:"fox",n:"Fire Fox",ic:"🦊",cost:10000,d:"bites nearby monsters"},
+ {id:"dragon",n:"Baby Dragon",ic:"🐲",cost:60000,d:"+25% gold, +30% XP, bites"}];
+// zones: a ring of lands around town; each needs a level
+const ZONES=[
+ {n:"Town",lv:0,g:["#5fae54","#56a34b"],e:[]},
+ {n:"Green Meadow",lv:1,g:["#7cc35a","#70b84f"],e:["slime","bunny"],boss:"King Slime"},
+ {n:"Dark Forest",lv:6,g:["#2f6b3a","#2a6033"],e:["wolf","goblin"],boss:"Goblin Chief"},
+ {n:"Scorch Desert",lv:14,g:["#e3c27a","#d9b66b"],e:["scorpion","mummy"],boss:"Sand Worm"},
+ {n:"Frozen Peaks",lv:24,g:["#e6f0f8","#d8e6f2"],e:["yeti","icebat"],boss:"Ice Giant"},
+ {n:"Lava Lands",lv:36,g:["#5a2a22","#4e241d"],e:["imp","golem"],boss:"Lava Dragon"}];
+const MOB={
+ slime:{n:"Slime",hp:22,dmg:3,sp:55,r:16,col:"#5ad06a",xp:6,gold:3,shape:"blob"},
+ bunny:{n:"Angry Bunny",hp:30,dmg:4,sp:80,r:15,col:"#f2f2f2",xp:8,gold:4,shape:"bunny"},
+ wolf:{n:"Wolf",hp:120,dmg:10,sp:105,r:19,col:"#8a8f9a",xp:28,gold:14,shape:"beast"},
+ goblin:{n:"Goblin",hp:160,dmg:13,sp:75,r:18,col:"#6fbf3a",xp:34,gold:20,shape:"guy"},
+ scorpion:{n:"Scorpion",hp:520,dmg:28,sp:85,r:20,col:"#c9542a",xp:95,gold:55,shape:"beast"},
+ mummy:{n:"Mummy",hp:700,dmg:32,sp:60,r:19,col:"#e8dcc0",xp:120,gold:70,shape:"guy"},
+ yeti:{n:"Yeti",hp:2000,dmg:70,sp:70,r:24,col:"#ffffff",xp:330,gold:190,shape:"guy"},
+ icebat:{n:"Ice Bat",hp:1300,dmg:55,sp:125,r:16,col:"#7fbfff",xp:260,gold:150,shape:"bat"},
+ imp:{n:"Fire Imp",hp:5200,dmg:140,sp:110,r:18,col:"#ff5a2a",xp:800,gold:480,shape:"bat"},
+ golem:{n:"Lava Golem",hp:9000,dmg:180,sp:55,r:27,col:"#7a3a2a",xp:1200,gold:700,shape:"guy"}};
+/* world: town in the middle, lands are rings */
+const RING=[0,520,1350,2200,3050,3900,4800],WORLD=4800;
+function zoneAt(x,y){const d=Math.hypot(x,y);for(let i=1;i<RING.length;i++)if(d<RING[i])return i-1;return ZONES.length-1}
+/* ---------- save ---------- */
+const KEY="swordquest1";
+function fresh(){return {lv:1,xp:0,gold:0,sword:"stick",armor:"cloth",pet:"none",own:{stick:1,cloth:1,none:1},pots:3,kills:0,bosses:{},best:0,mute:0}}
+let S=fresh();try{const v=JSON.parse(localStorage.getItem(KEY));if(v)S=Object.assign(fresh(),v)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+setInterval(save,4000);addEventListener("pagehide",save);document.addEventListener("visibilitychange",()=>{if(document.hidden)save()});
+const sw=()=>SWORDS.find(s=>s.id===S.sword),ar=()=>ARMORS.find(a=>a.id===S.armor);
+const xpNeed=l=>Math.floor(20*Math.pow(l,1.65)),maxHp=()=>100+S.lv*22+ar().hp,dmgOf=()=>Math.round((sw().dmg+S.lv*2)*(1+S.lv*0.03));
+const goldMul=()=>(S.pet==="cat"||S.pet==="dragon")?1.25:1,xpMul=()=>(S.pet==="owl"||S.pet==="dragon")?1.3:1;
+/* ---------- sound ---------- */
+let AC=null;function tone(f,d=.08,type="square",v=.06,slide=0){if(S.mute)return;try{AC=AC||new AudioContext();const o=AC.createOscillator(),gn=AC.createGain();o.type=type;o.frequency.value=f;if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f*slide),AC.currentTime+d);gn.gain.value=v;gn.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(gn);gn.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+const SFX={hit:()=>tone(220,.07,"square",.05,.5),swing:()=>tone(500,.06,"triangle",.04,.4),coin:()=>{tone(988,.06,"square",.04);setTimeout(()=>tone(1319,.08,"square",.04),60)},lv:()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.15,"square",.05),i*90)),hurt:()=>tone(140,.12,"sawtooth",.06,.5),buy:()=>[784,988,1175].forEach((f,i)=>setTimeout(()=>tone(f,.1,"triangle",.06),i*70)),boss:()=>[196,185,175,165].forEach((f,i)=>setTimeout(()=>tone(f,.25,"sawtooth",.05),i*200))};
+/* ---------- state ---------- */
+const P={x:0,y:60,vx:0,vy:0,face:0,hp:0,atkT:0,atkCD:0,spinT:0,spinCD:0,potCD:0,hurtT:0,dead:0};
+let mobs=[],fx=[],nums=[],coins=[],t=0,cam={x:0,y:0},shake=0,deco=[],started=false,lastZone=-1;
+P.hp=maxHp();
+// decorations (trees, rocks, cacti...), seeded
+(function(){let s=7;const r=()=>((s=(s*16807)%2147483647)/2147483647);for(let i=0;i<1400;i++){const a=r()*Math.PI*2,d=RING[1]+40+r()*(WORLD-RING[1]-40),x=Math.cos(a)*d,y=Math.sin(a)*d,z=zoneAt(x,y);deco.push({x,y,z,k:r(),s:.8+r()*.6})}})();
+const HOUSES=[[-260,-200,"#c9542a"],[200,-230,"#3f7fd8"],[-300,150,"#8a5cf0"],[260,180,"#2fae6a"]];
+const SHOP={x:0,y:-170};
+/* ---------- input ---------- */
+const joy={on:false,id:null,sx:0,sy:0,dx:0,dy:0},keys={};
+const wrap=$("wrap");
+function rel(e){const r=wrap.getBoundingClientRect();return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,r]}
+wrap.addEventListener("pointerdown",e=>{if(e.target.closest("button,.sheet")||!started)return;const [px,py]=rel(e);if(px>0.55)return;joy.on=true;joy.id=e.pointerId;joy.sx=px;joy.sy=py;joy.dx=joy.dy=0;const j=$("joy");j.style.display="block";j.style.left=px*100+"%";j.style.top=py*100+"%"});
+addEventListener("pointermove",e=>{if(!joy.on||e.pointerId!==joy.id)return;const [px,py,r]=rel(e);let dx=(px-joy.sx)*r.width,dy=(py-joy.sy)*r.height;const m=Math.hypot(dx,dy),R=r.width*.06;if(m>R){dx*=R/m;dy*=R/m}joy.dx=dx/R;joy.dy=dy/R;$("joy").firstChild.style.transform=`translate(${dx}px,${dy}px)`});
+const jEnd=e=>{if(e.pointerId!==joy.id)return;joy.on=false;joy.dx=joy.dy=0;$("joy").style.display="none";$("joy").firstChild.style.transform=""};
+addEventListener("pointerup",jEnd);addEventListener("pointercancel",jEnd);
+addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=1;if(e.key===" ")attack();if(e.key==="e")spin();if(e.key==="q")potion()});addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=0});
+let atkHeld=false;$("atk").addEventListener("pointerdown",e=>{e.preventDefault();atkHeld=true;attack()});["pointerup","pointerleave","pointercancel"].forEach(k=>$("atk").addEventListener(k,()=>atkHeld=false));
+$("spin").addEventListener("pointerdown",e=>{e.preventDefault();spin()});$("pot").addEventListener("pointerdown",e=>{e.preventDefault();potion()});
+$("mute").onclick=()=>{S.mute=S.mute?0:1;$("mute").textContent=S.mute?"🔇":"🔊";save()};$("mute").textContent=S.mute?"🔇":"🔊";
+/* ---------- messages ---------- */
+let msgT=0,toastT=0;function msg(s,c="#ffe27a"){const m=$("msg");m.textContent=s;m.style.color=c;m.style.opacity=1;msgT=2.2}
+function toast(s){const m=$("toast");m.textContent=s;m.style.opacity=1;toastT=2.4}
+/* ---------- combat ---------- */
+function attack(){if(P.dead||P.atkCD>0||!started)return;P.atkT=.22;P.atkCD=.38;SFX.swing();
+ // auto-aim at the nearest monster in reach
+ let best=null,bd=150;for(const m of mobs){const d=dist(P,m);if(d<bd){bd=d;best=m}}if(best)P.face=Math.atan2(best.y-P.y,best.x-P.x);
+ for(const m of mobs){const d=dist(P,m);if(d>m.r+78)continue;let a=Math.atan2(m.y-P.y,m.x-P.x)-P.face;a=Math.atan2(Math.sin(a),Math.cos(a));if(Math.abs(a)<1.25||d<m.r+20)hurtMob(m,dmgOf(),a)}}
+function spin(){if(P.dead||P.spinCD>0||!started)return;P.spinT=.5;P.spinCD=6;SFX.swing();setTimeout(SFX.swing,120);shake=6;
+ for(const m of mobs)if(dist(P,m)<m.r+120)hurtMob(m,dmgOf()*2.2,0);for(let i=0;i<24;i++)fx.push({x:P.x,y:P.y,vx:Math.cos(i/24*6.28)*320,vy:Math.sin(i/24*6.28)*320,life:.35,col:sw().col,r:5})}
+function potion(){if(P.dead||P.potCD>0||!started)return;if(S.pots<=0){toast("No potions! Buy some in the shop.");return}if(P.hp>=maxHp()){toast("Your health is already full.");return}S.pots--;P.potCD=3;P.hp=Math.min(maxHp(),P.hp+maxHp()*.5);SFX.buy();for(let i=0;i<16;i++)fx.push({x:P.x+rnd(-15,15),y:P.y+rnd(-10,10),vx:rnd(-30,30),vy:rnd(-140,-60),life:.7,col:"#5aff8a",r:4});num(P.x,P.y-30,"+"+Math.round(maxHp()*.5),"#5aff8a");save()}
+function num(x,y,s,c="#fff",big){nums.push({x,y,s:String(s),c,life:.9,big})}
+function hurtMob(m,d,a){const crit=Math.random()<.12;d=Math.round(d*(crit?2:1)*rnd(.9,1.1));m.hp-=d;m.hit=.15;const k=Math.atan2(m.y-P.y,m.x-P.x);m.kx=Math.cos(k)*(m.boss?90:260);m.ky=Math.sin(k)*(m.boss?90:260);
+ num(m.x,m.y-m.r-6,d,crit?"#ffe14a":"#fff",crit);SFX.hit();shake=Math.max(shake,crit?5:2.5);
+ const f=sw().fx;if(f==="fire")m.burn=2.5;if(f==="ice")m.slow=2;if(f==="zap"){let n=0;for(const o of mobs)if(o!==m&&n<3&&dist(o,m)<170){n++;o.hp-=Math.round(d*.4);o.hit=.15;num(o.x,o.y-o.r,Math.round(d*.4),"#ffe14a");fx.push({zap:1,x:m.x,y:m.y,x2:o.x,y2:o.y,life:.15})}}
+ for(let i=0;i<6;i++)fx.push({x:m.x,y:m.y,vx:rnd(-160,160),vy:rnd(-160,160),life:.3,col:m.col,r:3})}
+function killMob(m){const T=m.t;S.kills++;let xp=Math.round(T.xp*m.mul*xpMul()),gd=Math.round(T.gold*m.mul*goldMul()*rnd(.8,1.2));
+ if(m.boss){xp*=12;gd*=15;S.bosses[m.z]=(S.bosses[m.z]||0)+1;msg(`🏆 ${m.name} defeated!`,"#ffd24a");SFX.lv();if(Math.random()<.5){S.pots+=2;toast("The boss dropped 2 potions!")}}
+ gainXp(xp);num(m.x,m.y-m.r-22,"+"+xp+" XP","#7fe3ff");
+ const n=Math.min(m.boss?14:4,1+Math.floor(gd/12));for(let i=0;i<n;i++)coins.push({x:m.x+rnd(-12,12),y:m.y+rnd(-12,12),vx:rnd(-140,140),vy:rnd(-140,140),v:Math.ceil(gd/n),t:0});
+ for(let i=0;i<14;i++)fx.push({x:m.x,y:m.y,vx:rnd(-200,200),vy:rnd(-200,200),life:.45,col:T.col,r:4})}
+function gainXp(x){S.xp+=x;let up=false;while(S.xp>=xpNeed(S.lv)){S.xp-=xpNeed(S.lv);S.lv++;up=true}
+ if(up){P.hp=maxHp();msg(`⬆️ LEVEL ${S.lv}!`);SFX.lv();for(let i=0;i<40;i++)fx.push({x:P.x,y:P.y,vx:rnd(-260,260),vy:rnd(-320,40),life:.9,col:["#ffe27a","#7fe3ff","#ff7ab8"][i%3],r:5});
+  const z=ZONES.findIndex(z=>z.lv===S.lv);if(z>0)setTimeout(()=>msg(`🔓 ${ZONES[z].n} is open!`,"#7fe3ff"),1600);save()}}
+function hurtPlayer(d){if(P.dead||P.hurtT>0)return;d=Math.max(1,Math.round(d-ar().def));P.hp-=d;P.hurtT=.45;SFX.hurt();shake=5;num(P.x,P.y-34,"-"+d,"#ff6b6b");if(P.hp<=0){P.hp=0;P.dead=1.8;const lost=Math.floor(S.gold*.1);S.gold-=lost;msg("💀 You fainted!","#ff6b6b");toast(lost?`Lost ${lost} gold. Back to town…`:"Back to town…");save()}}
+/* ---------- spawning ---------- */
+function spawnIn(z,boss){const Z=ZONES[z];if(!Z.e.length)return;const a=Math.random()*Math.PI*2,d=rnd(RING[z]+60,RING[z+1]-60),x=Math.cos(a)*d,y=Math.sin(a)*d;
+ const key=boss?Z.e[1]:Z.e[Math.random()<.5?0:1],T=MOB[key],tier=(d-RING[z])/(RING[z+1]-RING[z]),mul=(1+tier*1.2)*(boss?14:1);
+ mobs.push({t:T,z,x,y,hp:T.hp*mul,max:T.hp*mul,r:T.r*(boss?2.6:1),mul:boss?1:1+tier*1.2,boss,name:boss?Z.boss:T.n,col:T.col,cd:0,hit:0,kx:0,ky:0,wx:x,wy:y,wt:0,burn:0,slow:0,ph:Math.random()*6})}
+function populate(){for(let z=1;z<ZONES.length;z++){const n=mobs.filter(m=>m.z===z&&!m.boss).length,want=z===zoneAt(P.x,P.y)?18:10;for(let i=n;i<want;i++)spawnIn(z);if(!mobs.some(m=>m.z===z&&m.boss)&&(!bossT[z]||t>bossT[z]))spawnIn(z,true)}}
+const bossT={};
+/* ---------- shop ---------- */
+let tab="sword";
+function renderShop(){const L=$("list");let h="";
+ const row=(ic,n,sub,own,eq,cost,lock,act)=>`<div class="item"><div class="ic">${ic}</div><div class="tx"><b>${n}</b><small>${sub}</small></div><button data-a="${act}" ${eq||lock||(!own&&S.gold<cost)?"disabled":""}>${eq?"✓ On":own?"Equip":lock?"🔒 Lv "+lock:"🪙 "+fmt(cost)}</button></div>`;
+ if(tab==="sword")for(const s of SWORDS)h+=row(s.ic,s.n,`⚔️ ${s.dmg} damage${s.fx?" · "+{fire:"burns 🔥",ice:"slows ❄️",zap:"chain lightning ⚡"}[s.fx]:""}`,S.own[s.id],S.sword===s.id,s.cost,0,"s:"+s.id);
+ if(tab==="armor")for(const a of ARMORS)h+=row(a.ic,a.n,`🛡️ blocks ${a.def} · ❤️ +${a.hp} HP`,S.own[a.id],S.armor===a.id,a.cost,0,"a:"+a.id);
+ if(tab==="pet")for(const p of PETS)h+=row(p.ic,p.n,p.d||"Just you",S.own[p.id],S.pet===p.id,p.cost,0,"p:"+p.id);
+ if(tab==="item"){h+=row("🧪","Health Potion",`Heals half your HP · you have ${S.pots}`,0,0,potCost(),0,"pot");h+=row("🧪","5 Potions",`Save 20%`,0,0,Math.round(potCost()*4),0,"pot5")}
+ L.innerHTML=h;L.querySelectorAll("button[data-a]").forEach(b=>b.onclick=()=>buy(b.dataset.a))}
+const potCost=()=>20+S.lv*6,fmt=n=>n>=1e6?(n/1e6).toFixed(1)+"M":n>=1e4?Math.round(n/1e3)+"K":String(n);
+function buy(a){const [k,id]=a.split(":");
+ if(a==="pot"||a==="pot5"){const c=a==="pot"?potCost():Math.round(potCost()*4);if(S.gold<c)return;S.gold-=c;S.pots+=a==="pot"?1:5;SFX.buy()}
+ else{const list=k==="s"?SWORDS:k==="a"?ARMORS:PETS,it=list.find(x=>x.id===id);if(!S.own[id]){if(S.gold<it.cost)return;S.gold-=it.cost;S.own[id]=1;SFX.buy();msg(`${it.ic} ${it.n}!`,"#7fffa0")}
+  if(k==="s")S.sword=id;if(k==="a"){S.armor=id;P.hp=Math.min(P.hp,maxHp())}if(k==="p")S.pet=id}
+ save();renderShop()}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));renderShop()});
+$("shopB").onclick=()=>{$("shop").classList.add("on");renderShop()};$("shopX").onclick=()=>$("shop").classList.remove("on");
+/* ---------- update ---------- */
+let pet={x:0,y:0,cd:0};
+function step(dt){t+=dt;
+ for(const k of ["atkT","atkCD","spinT","spinCD","potCD","hurtT"])P[k]=Math.max(0,P[k]-dt);
+ if(P.dead){P.dead-=dt;if(P.dead<=0){P.dead=0;P.x=0;P.y=60;P.hp=maxHp();mobs=mobs.filter(m=>dist(m,P)>500)}}
+ else{let mx=joy.dx+((keys.d||keys.arrowright)?1:0)-((keys.a||keys.arrowleft)?1:0),my=joy.dy+((keys.s||keys.arrowdown)?1:0)-((keys.w||keys.arrowup)?1:0);const m=Math.hypot(mx,my);if(m>1){mx/=m;my/=m}
+  const spd=230;let nx=P.x+mx*spd*dt,ny=P.y+my*spd*dt;
+  // locked lands: a magic wall at the edge of a land that needs a higher level
+  const zn=zoneAt(nx,ny);if(ZONES[zn].lv>S.lv){const d=Math.hypot(nx,ny),edge=RING[zn]-4;nx*=edge/d;ny*=edge/d;if(t-(P.lockT||0)>2){P.lockT=t;toast(`🔒 ${ZONES[zn].n} needs level ${ZONES[zn].lv}`)}}
+  const dd=Math.hypot(nx,ny);if(dd>WORLD-20){nx*=(WORLD-20)/dd;ny*=(WORLD-20)/dd}P.x=nx;P.y=ny;if(m>.15&&P.atkT<=0)P.face=Math.atan2(my,mx);P.moving=m>.15;
+  if(atkHeld)attack();
+  // regen in town
+  if(zoneAt(P.x,P.y)===0)P.hp=Math.min(maxHp(),P.hp+maxHp()*.12*dt)}
+ const z=zoneAt(P.x,P.y);if(z!==lastZone){lastZone=z;$("zone").textContent=(z===0?"🏘️ ":"🗺️ ")+ZONES[z].n+(z?` · Lv ${ZONES[z].lv}+`:"");if(started)msg(ZONES[z].n,"#ffffff")}
+ $("shopB").classList.toggle("hide",!(z===0&&dist(P,SHOP)<170));
+ if(Math.floor(t*2)!==Math.floor((t-dt)*2))populate();
+ // monsters
+ for(const m of mobs){m.hit=Math.max(0,m.hit-dt);m.cd=Math.max(0,m.cd-dt);m.slow=Math.max(0,m.slow-dt);
+  if(m.burn>0){m.burn-=dt;if(Math.floor(m.burn*3)!==Math.floor((m.burn+dt)*3)){const d=Math.round(dmgOf()*.25);m.hp-=d;num(m.x,m.y-m.r,d,"#ff8a3a")}}
+  const d=dist(m,P),sp=m.t.sp*(m.slow>0?.45:1)*(m.boss?.8:1);let tx,ty;
+  if(!P.dead&&d<(m.boss?420:300)&&zoneAt(P.x,P.y)===m.z){tx=P.x;ty=P.y}else{m.wt-=dt;if(m.wt<=0){m.wt=rnd(1.5,4);const a=Math.random()*6.28;m.wx=m.x+Math.cos(a)*160;m.wy=m.y+Math.sin(a)*160}tx=m.wx;ty=m.wy}
+  const a=Math.atan2(ty-m.y,tx-m.x),dd=Math.hypot(tx-m.x,ty-m.y);if(dd>m.r+18){m.x+=Math.cos(a)*sp*dt;m.y+=Math.sin(a)*sp*dt}
+  m.x+=m.kx*dt;m.y+=m.ky*dt;m.kx*=.85;m.ky*=.85;
+  // stay inside its land
+  const md=Math.hypot(m.x,m.y);if(md<RING[m.z]+20){m.x*=(RING[m.z]+20)/md;m.y*=(RING[m.z]+20)/md}if(md>RING[m.z+1]-20){m.x*=(RING[m.z+1]-20)/md;m.y*=(RING[m.z+1]-20)/md}
+  if(!P.dead&&d<m.r+22&&m.cd<=0){m.cd=m.boss?1.1:.9;hurtPlayer(m.t.dmg*m.mul*(m.boss?2.2:1))}
+  if(m.boss&&!P.dead&&d<260&&m.cd<=0&&Math.random()<dt*.6){m.cd=1.6;shake=8;SFX.boss();for(let i=0;i<20;i++)fx.push({x:m.x,y:m.y,vx:Math.cos(i/20*6.28)*300,vy:Math.sin(i/20*6.28)*300,life:.5,col:m.col,r:7});if(d<200)hurtPlayer(m.t.dmg*m.mul*2.6)}}
+ for(const m of mobs)if(m.hp<=0){killMob(m);if(m.boss)bossT[m.z]=t+45}
+ mobs=mobs.filter(m=>m.hp>0&&dist(m,P)<2600);
+ // pet
+ const pt={x:P.x-Math.cos(P.face)*38,y:P.y-Math.sin(P.face)*38-10};pet.x+=(pt.x-pet.x)*Math.min(1,dt*6);pet.y+=(pt.y-pet.y)*Math.min(1,dt*6);pet.cd-=dt;
+ if((S.pet==="fox"||S.pet==="dragon")&&pet.cd<=0){const m=mobs.find(m=>dist(m,P)<180);if(m){pet.cd=1;hurtMob(m,dmgOf()*.6,0);fx.push({x:pet.x,y:pet.y,vx:(m.x-pet.x)*3,vy:(m.y-pet.y)*3,life:.25,col:"#ff8a3a",r:6})}}
+ // coins
+ for(const c of coins){c.t+=dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.vx*=.9;c.vy*=.9;const d=dist(c,P);if(c.t>.35&&d<160){const a=Math.atan2(P.y-c.y,P.x-c.x);c.x+=Math.cos(a)*600*dt;c.y+=Math.sin(a)*600*dt}if(d<24&&c.t>.3){S.gold+=c.v;c.got=1;SFX.coin()}}
+ coins=coins.filter(c=>!c.got&&c.t<30);
+ for(const f of fx){f.life-=dt;if(!f.zap){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.92;f.vy*=.92}}fx=fx.filter(f=>f.life>0);
+ for(const n of nums){n.life-=dt;n.y-=40*dt}nums=nums.filter(n=>n.life>0);
+ cam.x+=(P.x-cam.x)*Math.min(1,dt*8);cam.y+=(P.y-cam.y)*Math.min(1,dt*8);shake*=.85;
+ if(msgT>0){msgT-=dt;if(msgT<=0)$("msg").style.opacity=0}if(toastT>0){toastT-=dt;if(toastT<=0)$("toast").style.opacity=0}
+ S.best=Math.max(S.best,S.lv)}
+/* ---------- draw ---------- */
+function shadeC(c,k){const n=parseInt(c.slice(1),16);let r=n>>16,gg=n>>8&255,b=n&255;r=cl(r*k,0,255);gg=cl(gg*k,0,255);b=cl(b*k,0,255);return `rgb(${r|0},${gg|0},${b|0})`}
+function drawGround(){const T=80,x0=Math.floor((cam.x-W/2)/T)-1,y0=Math.floor((cam.y-H/2)/T)-1;
+ for(let i=x0;i<x0+W/T+3;i++)for(let j=y0;j<y0+H/T+3;j++){const x=i*T,y=j*T,z=zoneAt(x+T/2,y+T/2),Z=ZONES[z];g.fillStyle=Z.g[(i+j)&1];g.fillRect(x,y,T+1,T+1)}
+ // town plaza and paths
+ g.fillStyle="#cdb38a";g.beginPath();g.arc(0,0,190,0,7);g.fill();g.fillStyle="#bba179";for(let i=0;i<4;i++){g.save();g.rotate(i*Math.PI/2+Math.PI/4);g.fillRect(-28,150,56,RING[1]-150);g.restore()}
+ // land borders: locked ones glow
+ for(let z=1;z<ZONES.length;z++){const locked=ZONES[z].lv>S.lv;g.lineWidth=locked?10:4;g.strokeStyle=locked?`rgba(140,90,255,${.55+.25*Math.sin(t*4)})`:"rgba(0,0,0,.15)";g.beginPath();g.arc(0,0,RING[z],0,7);g.stroke();
+  if(locked&&Math.abs(Math.hypot(P.x,P.y)-RING[z])<500){const a=Math.atan2(P.y,P.x);g.fillStyle="#fff";g.font="bold 22px system-ui";g.textAlign="center";g.fillText(`🔒 ${ZONES[z].n} · Level ${ZONES[z].lv}`,Math.cos(a)*(RING[z]+34),Math.sin(a)*(RING[z]+34))}}}
+function drawDeco(d){const z=d.z;g.save();g.translate(d.x,d.y);g.scale(d.s,d.s);
+ if(z===1||z===2){if(d.k<.75){g.fillStyle="#0002";g.beginPath();g.ellipse(0,18,26,9,0,0,7);g.fill();g.fillStyle="#6b4a2e";g.fillRect(-6,0,12,20);g.fillStyle=z===2?"#1f4d2a":"#3f9a3a";g.beginPath();g.arc(0,-10,26,0,7);g.fill();g.fillStyle=z===2?"#2a5e33":"#56b84a";g.beginPath();g.arc(-8,-16,14,0,7);g.fill()}else{g.fillStyle=["#ff6fa5","#ffd24a","#ffffff"][Math.floor(d.k*30)%3];for(let i=0;i<5;i++){g.beginPath();g.arc(Math.cos(i*1.26)*6,Math.sin(i*1.26)*6,4,0,7);g.fill()}}}
+ else if(z===3){if(d.k<.6){g.fillStyle="#3f9a4a";g.fillRect(-7,-30,14,48);g.fillRect(-20,-14,10,6);g.fillRect(-20,-24,6,16);g.fillRect(10,-8,10,6);g.fillRect(14,-20,6,18)}else{g.fillStyle="#b9925a";g.beginPath();g.ellipse(0,0,20,12,0,0,7);g.fill()}}
+ else if(z===4){g.fillStyle="#0001";g.beginPath();g.ellipse(0,20,22,8,0,0,7);g.fill();g.fillStyle="#2f5a4a";g.beginPath();g.moveTo(0,-40);g.lineTo(24,18);g.lineTo(-24,18);g.fill();g.fillStyle="#fff";g.beginPath();g.moveTo(0,-40);g.lineTo(10,-12);g.lineTo(-10,-12);g.fill()}
+ else if(z===5){if(d.k<.5){g.fillStyle="#2a1a16";g.beginPath();g.ellipse(0,0,24,16,0,0,7);g.fill()}else{g.fillStyle=`rgba(255,${120+60*Math.sin(t*3+d.k*9)|0},40,.9)`;g.beginPath();g.ellipse(0,0,26,12,0,0,7);g.fill()}}
+ g.restore()}
+function drawHouse([x,y,c]){g.fillStyle="#0003";g.fillRect(x-56,y-20,120,80);g.fillStyle="#efe3c8";g.fillRect(x-60,y-30,120,70);g.fillStyle=c;g.beginPath();g.moveTo(x-72,y-28);g.lineTo(x,y-80);g.lineTo(x+72,y-28);g.fill();g.fillStyle="#6b4a2e";g.fillRect(x-12,y+5,24,35);g.fillStyle="#7fd0ff";g.fillRect(x-45,y-12,22,18);g.fillRect(x+23,y-12,22,18)}
+function drawShop(){const x=SHOP.x,y=SHOP.y;g.fillStyle="#0003";g.fillRect(x-80,y-10,170,70);g.fillStyle="#8a5a32";g.fillRect(x-85,y-20,170,60);g.fillStyle="#c9302c";for(let i=0;i<7;i++){g.fillStyle=i%2?"#f4f4f4":"#c9302c";g.fillRect(x-90+i*26,y-50,26,32)}
+ g.fillStyle="#3a2100";g.font="bold 22px system-ui";g.textAlign="center";g.fillText("⚔️ BLACKSMITH",x,y+14);
+ // shopkeeper
+ person(x,y-62,0,"#f2b13a","#6b4a2e",null,1);
+ if(zoneAt(P.x,P.y)===0&&dist(P,SHOP)<170){g.fillStyle="#fff";g.font="bold 18px system-ui";g.fillText("Tap 🛒 SHOP",x,y-108+Math.sin(t*4)*4)}}
+function person(x,y,face,body,legs,swordC,keeper){const bob=P.moving&&!keeper?Math.sin(t*14)*3:0;
+ g.fillStyle="#0003";g.beginPath();g.ellipse(x,y+22,18,7,0,0,7);g.fill();
+ g.fillStyle=legs;g.fillRect(x-11,y+6+bob*0,9,16);g.fillRect(x+2,y+6,9,16);
+ g.fillStyle=body;g.fillRect(x-14,y-14,28,22);g.fillStyle="#e6b98a";g.fillRect(x-12,y-38,24,24);
+ g.fillStyle="#1a1a1a";const fx2=Math.cos(face)*4;g.fillRect(x-7+fx2,y-30,4,5);g.fillRect(x+3+fx2,y-30,4,5);g.fillRect(x-4+fx2,y-21,8,2);
+ if(!keeper){g.fillStyle="#3a2618";g.fillRect(x-13,y-40,26,7)}}
+function drawPlayer(){if(P.dead){g.globalAlpha=.5}const blink=P.hurtT>0&&Math.floor(t*20)%2;if(blink)g.globalAlpha=.4;
+ const a=ar();person(P.x,P.y,P.face,a.col,"#2b3a67",sw().col);
+ // sword: swings on attack, circles on spin
+ const s=sw();let ang=P.face+.9;if(P.atkT>0)ang=P.face+1.3-(1-P.atkT/.22)*2.6;if(P.spinT>0)ang=P.face+(1-P.spinT/.5)*Math.PI*4;
+ const len=34+Math.min(28,s.dmg/16);g.save();g.translate(P.x,P.y-4);g.rotate(ang);g.fillStyle="#6b4a2e";g.fillRect(4,-3,12,6);g.fillStyle="#3a3a44";g.fillRect(15,-8,4,16);g.fillStyle=s.col;g.fillRect(19,-4,len,8);g.beginPath();g.moveTo(19+len,-4);g.lineTo(28+len,0);g.lineTo(19+len,4);g.fill();
+ if(s.fx){g.globalAlpha=.35+.2*Math.sin(t*10);g.fillStyle=s.col;g.fillRect(19,-8,len+6,16);g.globalAlpha=1}g.restore();
+ if(P.atkT>0){g.strokeStyle=s.col;g.globalAlpha=P.atkT/.22*.7;g.lineWidth=10;g.beginPath();g.arc(P.x,P.y-4,len+22,P.face-1.3,P.face+1.3);g.stroke();g.globalAlpha=1}
+ if(P.spinT>0){g.strokeStyle=s.col;g.globalAlpha=P.spinT;g.lineWidth=14;g.beginPath();g.arc(P.x,P.y,120*(1-P.spinT/.5)+30,0,7);g.stroke();g.globalAlpha=1}
+ g.globalAlpha=1;
+ if(S.pet!=="none"){g.font="30px system-ui";g.textAlign="center";g.fillText(PETS.find(p=>p.id===S.pet).ic,pet.x,pet.y+Math.sin(t*6)*3)}}
+function drawMob(m){const r=m.r,c=m.hit>0?"#ffffff":m.col,sh=m.t.shape,w=Math.sin(t*8+m.ph);
+ g.fillStyle="#0003";g.beginPath();g.ellipse(m.x,m.y+r*.9,r,r*.35,0,0,7);g.fill();
+ g.save();g.translate(m.x,m.y);const fl=P.x<m.x?-1:1;g.scale(fl,1);
+ if(sh==="blob"){g.fillStyle=c;g.beginPath();g.ellipse(0,0,r*(1+w*.06),r*(1-w*.06),0,0,7);g.fill();g.fillStyle="#fff5";g.beginPath();g.arc(-r*.35,-r*.35,r*.25,0,7);g.fill()}
+ else if(sh==="bunny"){g.fillStyle=c;g.beginPath();g.arc(0,0,r,0,7);g.fill();g.fillRect(-r*.5,-r*1.9,r*.35,r);g.fillRect(r*.15,-r*1.9,r*.35,r);g.fillStyle="#ffb3c8";g.fillRect(-r*.42,-r*1.75,r*.18,r*.7);g.fillRect(r*.23,-r*1.75,r*.18,r*.7)}
+ else if(sh==="beast"){g.fillStyle=c;g.fillRect(-r,-r*.5,r*2,r);g.fillRect(r*.5,-r,r*.8,r*.9);for(const lx of [-.8,-.3,.3,.8])g.fillRect(lx*r-3,r*.4,6,r*.5+w*3);if(m.t===MOB.scorpion){g.fillRect(-r*1.4,-r*1.4,r*.4,r);g.fillRect(-r*1.4,-r*1.4,r*.9,r*.35)}}
+ else if(sh==="bat"){g.fillStyle=c;g.beginPath();g.arc(0,0,r*.7,0,7);g.fill();g.beginPath();g.moveTo(-r*.5,0);g.lineTo(-r*1.7,-r*.6-w*r*.5);g.lineTo(-r*1.2,r*.3);g.fill();g.beginPath();g.moveTo(r*.5,0);g.lineTo(r*1.7,-r*.6-w*r*.5);g.lineTo(r*1.2,r*.3);g.fill()}
+ else{g.fillStyle=shadeC(m.col,.7);g.fillRect(-r*.6,r*.2,r*.45,r*.8);g.fillRect(r*.15,r*.2,r*.45,r*.8);g.fillStyle=c;g.fillRect(-r*.8,-r*.6,r*1.6,r*.95);g.fillRect(-r*.55,-r*1.3,r*1.1,r*.75);if(m.t===MOB.mummy){g.fillStyle="#c8b890";for(let i=0;i<4;i++)g.fillRect(-r*.8,-r*.5+i*r*.25,r*1.6,2)}}
+ // eyes
+ const ey=sh==="guy"?-r*1:sh==="beast"?-r*.65:-r*.15,ex=sh==="beast"?r*.85:0;g.fillStyle=m.boss?"#ff2a2a":"#111";g.fillRect(ex-r*.32,ey,r*.18,r*.22);g.fillRect(ex+r*.12,ey,r*.18,r*.22);
+ if(m.boss){g.fillStyle="#ffd24a";g.beginPath();g.moveTo(-r*.6,ey-r*.55);for(let i=0;i<5;i++){g.lineTo(-r*.6+i*r*.3,ey-r*(i%2?.55:.95))}g.lineTo(r*.6,ey-r*.55);g.fill()}
+ g.restore();
+ if(m.burn>0){g.fillStyle="#ff8a3a99";g.beginPath();g.arc(m.x+Math.sin(t*20)*4,m.y-r*.6,5,0,7);g.fill()}if(m.slow>0){g.fillStyle="#bfe9ff55";g.beginPath();g.arc(m.x,m.y,r+4,0,7);g.fill()}
+ if(m.hp<m.max||m.boss){const bw=m.boss?r*2.4:r*2,y=m.y-r-(m.boss?30:14);g.fillStyle="#000a";g.fillRect(m.x-bw/2-2,y-2,bw+4,(m.boss?10:6)+4);g.fillStyle=m.boss?"#ff4a4a":"#5ad06a";g.fillRect(m.x-bw/2,y,bw*cl(m.hp/m.max,0,1),m.boss?10:6);
+  if(m.boss){g.fillStyle="#fff";g.font="bold 18px system-ui";g.textAlign="center";g.fillText("👑 "+m.name,m.x,y-8)}}}
+function drawMini(){const s=110,x=W-s-18,y=H-s-18-(W*.0)+0;const mx=x+s/2,my=26+s/2+70;const k=s/2/WORLD;
+ g.save();g.globalAlpha=.85;g.fillStyle="#000a";g.beginPath();g.arc(mx,my,s/2+4,0,7);g.fill();
+ for(let z=ZONES.length-1;z>=0;z--){g.fillStyle=ZONES[z].lv>S.lv?"#333":ZONES[z].g[0];g.beginPath();g.arc(mx,my,RING[z+1]*k,0,7);g.fill()}
+ g.fillStyle="#ff4a4a";for(const m of mobs)if(m.boss){g.fillRect(mx+m.x*k-3,my+m.y*k-3,6,6)}
+ g.fillStyle="#fff";g.beginPath();g.arc(mx+P.x*k,my+P.y*k,4,0,7);g.fill();g.restore()}
+function draw(){g.setTransform(1,0,0,1,0,0);g.fillStyle="#000";g.fillRect(0,0,W,H);
+ const sx=(Math.random()-.5)*shake,sy=(Math.random()-.5)*shake;g.setTransform(1,0,0,1,W/2-cam.x+sx,H/2-cam.y+sy);
+ drawGround();
+ const vis=(o,m=120)=>Math.abs(o.x-cam.x)<W/2+m&&Math.abs(o.y-cam.y)<H/2+m;
+ const items=[];for(const d of deco)if(vis(d))items.push({y:d.y,f:()=>drawDeco(d)});for(const h of HOUSES)items.push({y:h[1],f:()=>drawHouse(h)});items.push({y:SHOP.y,f:drawShop});
+ for(const m of mobs)if(vis(m))items.push({y:m.y,f:()=>drawMob(m)});items.push({y:P.y,f:drawPlayer});
+ items.sort((a,b)=>a.y-b.y);for(const it of items)it.f();
+ for(const c of coins){g.fillStyle="#ffd24a";g.beginPath();g.ellipse(c.x,c.y,7*Math.abs(Math.cos(t*6+c.x)),7,0,0,7);g.fill();g.strokeStyle="#a07a10";g.lineWidth=2;g.stroke()}
+ for(const f of fx){if(f.zap){g.strokeStyle="#ffe14a";g.lineWidth=4;g.beginPath();g.moveTo(f.x,f.y);for(let i=1;i<5;i++)g.lineTo(f.x+(f.x2-f.x)*i/5+rnd(-10,10),f.y+(f.y2-f.y)*i/5+rnd(-10,10));g.lineTo(f.x2,f.y2);g.stroke();continue}g.globalAlpha=cl(f.life*2.5,0,1);g.fillStyle=f.col;g.fillRect(f.x-f.r,f.y-f.r,f.r*2,f.r*2)}g.globalAlpha=1;
+ g.textAlign="center";for(const n of nums){g.globalAlpha=cl(n.life*2,0,1);g.font=`900 ${n.big?32:22}px system-ui`;g.lineWidth=5;g.strokeStyle="#000";g.strokeText(n.s,n.x,n.y);g.fillStyle=n.c;g.fillText(n.s,n.x,n.y)}g.globalAlpha=1;
+ g.setTransform(1,0,0,1,0,0);
+ // night tint in the lava lands, snow in the peaks
+ const z=zoneAt(P.x,P.y);if(z===5){g.fillStyle="rgba(120,20,0,.12)";g.fillRect(0,0,W,H)}if(z===4){g.fillStyle="#fff";for(let i=0;i<60;i++){const x=(i*97+t*40*(1+i%3))%W,y=(i*53+t*70*(1+i%2))%H;g.fillRect(x,y,3,3)}}
+ if(P.hp<maxHp()*.25&&!P.dead){g.fillStyle=`rgba(255,0,0,${.12+.08*Math.sin(t*6)})`;g.fillRect(0,0,W,H)}
+ drawMini()}
+function hud(){$("lv").textContent=`⚔️ Lv ${S.lv}  ·  ${sw().ic} ${dmgOf()} dmg`;const mh=maxHp();$("hp").firstChild.style.width=cl(P.hp/mh*100,0,100)+"%";$("hp").lastChild.textContent=`❤️ ${Math.ceil(P.hp)} / ${mh}`;
+ const need=xpNeed(S.lv);$("xp").firstChild.style.width=cl(S.xp/need*100,0,100)+"%";$("xp").lastChild.textContent=`⭐ ${S.xp} / ${need} XP`;$("gold").textContent="🪙 "+fmt(S.gold);
+ const cd=(id,v,max)=>{const e=$(id).querySelector(".cd");e.style.display=v>0?"flex":"none";e.textContent=v>0?Math.ceil(v):""};cd("spin",P.spinCD);cd("pot",P.potCD);$("pot").firstChild.textContent="🧪";$("pot").title=S.pots;$("pot").dataset.n=S.pots;
+ $("pot").style.setProperty("--n",`"${S.pots}"`)}
+/* ---------- loop ---------- */
+let last=performance.now();function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(started&&!$("shop").classList.contains("on"))step(dt);draw();hud();requestAnimationFrame(loop)}
+$("play").onclick=()=>{$("menu").style.display="none";started=true;try{AC=AC||new AudioContext();AC.resume()}catch(e){}P.hp=maxHp();msg(S.kills?"Welcome back!":"Go fight in the meadow!");try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock("landscape").catch(()=>{})}catch(e){}};
+const potN=document.createElement("style");potN.textContent=`#pot::after{content:var(--n);position:absolute;right:-6%;bottom:-6%;background:#000;border-radius:99px;padding:0 .35em;font-size:.55em}`;document.head.appendChild(potN);
+populate();requestAnimationFrame(loop);
+window.__sq={S,P,get mobs(){return mobs},step,attack,spin,gainXp,joy};
+if("serviceWorker" in navigator&&location.protocol!=="file:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+</script>
+</body></html>
