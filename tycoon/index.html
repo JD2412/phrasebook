@@ -43,7 +43,7 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:-apple-system,system-
 .buy{border:0;border-radius:12px;background:#4ade80;color:#0b2a14;font-weight:900;font-size:13px;padding:9px 10px;min-width:84px;font-family:inherit;box-shadow:0 4px 0 #22a050}
 .buy.no{background:#3a465e;color:#9aa6c0;box-shadow:0 4px 0 #2a3448}
 .x{border:0;background:#1a2a44;color:#fff;font-size:18px;border-radius:10px;padding:4px 10px}
-#tip{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 182px);transform:translateX(-50%);background:#fff;color:#123;font-weight:800;border-radius:14px;padding:8px 14px;font-size:14px;text-align:center;width:max-content;max-width:90vw;pointer-events:none;transition:opacity .3s;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+#tip{opacity:0;position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 182px);transform:translateX(-50%);background:#fff;color:#123;font-weight:800;border-radius:14px;padding:8px 14px;font-size:14px;text-align:center;width:max-content;max-width:90vw;pointer-events:none;transition:opacity .3s;box-shadow:0 4px 0 rgba(0,0,0,.2)}
 #modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:9}
 #modal[hidden]{display:none}
 #mb{background:#0f1b2e;border-radius:22px;padding:22px;text-align:center;width:min(330px,90vw)}
@@ -56,6 +56,8 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:-apple-system,system-
 .bub.vip{background:#ffd23f;box-shadow:0 0 0 3px #fff,0 3px 0 rgba(0,0,0,.2)}
 #tools{display:flex;gap:6px;margin-top:6px;pointer-events:auto}
 .tb{width:38px;height:38px;border-radius:12px;border:0;background:rgba(0,30,60,.55);font-size:21px;position:relative;padding:0}
+.bb{position:relative}.bb.hint::after{content:"⬆️";position:absolute;top:-14px;right:-6px;font-size:18px;animation:pulse .6s infinite alternate}
+.buy.glow{box-shadow:0 0 0 3px #fff,0 0 14px 4px #4ade80,0 4px 0 #22a050;animation:pulse .6s infinite alternate}
 .tb.dot::after{content:"";position:absolute;top:3px;right:3px;width:11px;height:11px;border-radius:50%;background:#ff3b5c;border:2px solid #fff}
 #review{background:rgba(40,170,90,.85)}#review.bad{background:rgba(120,120,140,.85)}
 #wheelBox{position:relative;width:250px;height:250px;margin:6px auto 12px}
@@ -375,7 +377,7 @@ function newQuests(){const bp=bestPrice();let pool=["serve","crate","rush","stre
 function qp(k,n,max){if(!S.q)return;S.q.list.forEach(x=>{if(x.k!==k||x.claimed||x.have>=x.n)return;x.have=max?Math.max(x.have,n):x.have+n;if(x.have>=x.n){x.have=x.n;tip(`🎯 Quest done: ${QDEF[k][1].replace("{n}",k==="earn"?fmt(x.n):x.n)}! Claim it in 🎯 Quests`,4000);beep(988,.12);if(sheet==="q")renderSheet()}})}
 window.claimQ=(j)=>{const x=S.q&&S.q.list[j];if(!x||x.claimed||x.have<x.n)return;x.claimed=true;S.money+=x.rew;S.earned+=x.rew;beep(784,.1);setTimeout(()=>beep(1175,.15),110);tip(`🎯 +💰${fmt(x.rew)}!`);if(S.q.list.every(y=>y.claimed))tip("🎯 All quests done! New ones come tomorrow ☀️",4000);save();renderSheet()};
 /* ---------- franchise (prestige) ---------- */
-const frNeed=()=>1e8*Math.pow(12,S.fr);
+const frNeed=()=>4e7*Math.pow(12,S.fr);
 const canFr=()=>S.st.every(s=>s.own)&&S.run>=frNeed();
 window.askFr=()=>{if(!canFr())return;const T=THEMES[(S.fr+1)%THEMES.length];modal(`<div class="big">${T.ic}</div><h2>Open a ${T.n} franchise?</h2><p>You start a new shack in a new place with 💰30. Your foods and decor reset, but every food pays <b>×${S.fr+2}</b> forever.</p><button class="buy" onclick="goFr()">Let's go!</button> <button class="buy no" onclick="closeM()">Not yet</button>`)};
 window.goFr=()=>{if(!canFr())return;S.fr++;S.money=30;S.run=0;S.st=fresh().st;S.decor.forEach(i=>{if(decorObj[i])scene.remove(decorObj[i].g)});decorObj.length=0;S.decor=[];
@@ -555,7 +557,10 @@ function renderSheet(){const el=$("sheet");if(!sheet){el.classList.remove("open"
   h+=`<h3>🐾 Pets</h3>`;PETS.forEach((q,k)=>{h+=`<div class="card"><div class="ic">${q.ic}</div><div class="info"><b>${q.n}</b><small>${q.d}</small></div>${S.pets.includes(k)?'<button class="buy no">✓ Adopted</button>':b(S.money>=q.cost,"💰 "+fmt(q.cost),`buyPet(${k})`)}</div>`});
   h+=`<h3>🌴 Decor</h3>`;
   DECOR.forEach((d,i)=>{const own=S.decor.includes(i);h+=`<div class="card"><div class="ic">${d.ic}</div><div class="info"><b>${d.n}</b><small>⭐ +${d.pop}</small></div>${own?'<button class="buy no">✓ Built</button>':b(S.money>=d.cost,"💰 "+fmt(d.cost),`buyD(${i})`)}</div>`})}
- el.innerHTML=h}
+ el.innerHTML=h;markBest()}
+function bestBuy(){const nx=S.st.findIndex(x=>!x.own);if(nx>=0&&(nx===0||S.st[nx-1].own)&&S.money>=STATIONS[nx].cost)return `buySt(${nx})`;if(!S.mgr&&S.money>=MGR_COST&&S.st.filter(x=>x.own).length>=4)return "buyMgr()";
+ let best=null,bc=Infinity;S.st.forEach((x,i)=>{if(!x.own)return;if(x.lv<maxLv){const c=upCost(i)/(STATIONS[i].price+1);if(S.money>=upCost(i)&&c<bc){bc=c;best=`upg(${i})`}}if(x.chef<3){const c=chefCost(i)/(STATIONS[i].price+1)*.8;if(S.money>=chefCost(i)&&c<bc){bc=c;best=`hire(${i})`}}});return best}
+function markBest(){if(sheet!=="m")return;const f=bestBuy();document.querySelectorAll("#sheet .buy.glow").forEach(e=>e.classList.remove("glow"));if(f){const e=document.querySelector(`#sheet .buy[onclick="${f}"]`);if(e)e.classList.add("glow")}}
 window.buySt=(i)=>buyStation(i);
 
 /* ---------- game loop ---------- */
@@ -591,7 +596,7 @@ function step(t,dt){
  for(const c of cust){const p=c.p;if(c.hop>0){c.hop=Math.max(0,c.hop-dt*3);p.position.y=Math.sin((1-c.hop)*Math.PI)*.7}const goal=c.way&&c.way.length?c.way[0]:c.target;const d=goal.clone().sub(p.position);d.y=0;const dist=d.length();
   if(dist>.08){const sp=(c.state==="leave"?6:5)*dt;p.position.add(d.normalize().multiplyScalar(Math.min(sp,dist)));p.rotation.y=Math.atan2(d.x,d.z);c.t+=dt*10;p.userData.legL.rotation.x=Math.sin(c.t)*.6;p.userData.legR.rotation.x=-Math.sin(c.t)*.6}
   else if(c.way&&c.way.length){c.way.shift()}else{p.userData.legL.rotation.x=p.userData.legR.rotation.x=0;if(c.state==="walk"){c.state="wait";p.rotation.y=Math.PI;serveAll()}else if(c.state==="leave"){c.gone=true}}
-  if(c.state==="wait"){c.pat-=dt;if(c.pat<=0){S.lost++;leave(c,false);if(c.critic){reviewT=45;reviewGood=false;tip("📝 Bad review... fewer customers for a while.",4000)}beep(160,.15,"sawtooth");if(streak>=10)tip(`💔 Streak of ${streak} lost! Serve faster.`);streak=0}}
+  if(c.state==="wait"){c.pat-=dt;if(c.pat<=0){S.lost++;leave(c,false);if(c.critic){reviewT=45;reviewGood=false;tip("📝 Bad review... fewer customers for a while.",4000)}beep(160,.15,"sawtooth");if(streak>=10)tip(`💔 Streak cut in half: ${streak} → ${Math.floor(streak/2)}. Serve faster!`);streak=Math.floor(streak/2)}}
   if(c.state==="wait"||c.state==="walk"){const [x,y]=toScreen(p.position,2.7);c.el.style.left=x+"px";c.el.style.top=y+"px";const f=Math.max(0,c.pat/c.patMax);c.el.innerHTML=`<div class="bub${c.vip?" vip":""}">${c.vip?"👑":""}${c.critic?"📝":""}${c.rare!=null?STICK[c.rare].ic:""}${c.special!=null?RECIPES[c.special].ic+"=":""}${STATIONS[c.want].ic}${c.want2!=null?STATIONS[c.want2].ic:""}<i style="width:${f*100}%;background:${f>.6?"#4ade80":f>.3?"#ffd23f":"#ff5d73"}"></i></div>`}
   else if(c.state==="leave"){const [x,y]=toScreen(p.position,2.7);c.el.style.left=x+"px";c.el.style.top=y+"px"}}
  cust=cust.filter(c=>{if(c.gone){scene.remove(c.p);c.el.remove();return false}return true});
@@ -608,6 +613,7 @@ function step(t,dt){
   $("review").hidden=!(reviewT>0);if(reviewT>0){$("review").textContent=reviewGood?`📝 Great review ${Math.ceil(reviewT)}s`:`📝 Bad review ${Math.ceil(reviewT)}s`;$("review").classList.toggle("bad",!reviewGood)}
   if(nightF>.5)help("night");if(wxK()!=="sun")help("wx");if(evK())help("event");if(bossDay())help("boss");
   if(!S.empire&&S.fr>=4&&S.st.every(x=>x.own)&&$("modal").hidden){S.empire=1;confetti();setTimeout(confetti,700);shake();save();modal(`<div class="big">👑</div><h2>SNACK EMPIRE!</h2><p>You built shacks on the beach, in the city, in the snow, in Candy Land and in space!</p><p>🍽️ ${fmt(S.served)} customers served<br>💰 ${fmt(S.earned)} earned<br>🏆 ${S.ach.length} trophies · 📖 ${S.stickers.length} stickers · 🧪 ${S.disc.length} recipes</p><p>You beat the game! Keep playing to collect everything and open more franchises.</p><button class="buy" onclick="closeM()">👑 Keep playing</button>`);[523,659,784,1046,1318].forEach((f,j)=>setTimeout(()=>beep(f,.2),j*130))}
+  {const bb=bestBuy();$("manage").classList.toggle("hint",!!bb&&sheet!=="m");markBest()}
   $("spinB").classList.toggle("dot",spinReady());$("moreB").classList.toggle("dot",!!(S.trip&&Date.now()>=S.trip.end));
   {const E=evNow();$("evc").hidden=!E;$("evc").onclick=()=>{sheet="x";renderSheet()};if(E)$("evc").textContent=`${E.ic} ${E.n} · 🎟️${S.tok}`}
   if(bigLeft>0)$("bigc").textContent=`🔔 Big order! ${Math.ceil(bigLeft)}s`;
@@ -625,8 +631,8 @@ function step(t,dt){
 requestAnimationFrame(loop);
 
 /* ---------- welcome back: chefs kept cooking ---------- */
-(function(){const away=Math.min(4*3600,(Date.now()-S.last)/1000);let rate=0;S.st.forEach((s,i)=>{if(s.own&&(s.chef>0||S.mgr)){const perSec=Math.min(1/cookT(i)*(s.chef>0?1+.5*(s.chef-1):1),1/Math.max(.7,5/Math.pow(popularity(),.6))/S.st.filter(x=>x.own).length);rate+=perSec*price(i)}});
- if(away>60&&rate>0){const got=rate*away*(S.mgr?.6:.4);S.money+=got;S.earned+=got;save();modal(`<div class="big">💤</div><h2>Welcome back!</h2><p>Your ${S.mgr?"manager and chefs":"chefs"} kept the shack open for ${Math.floor(away/60)} min.</p><h2>💰 +${fmt(got)}</h2><button class="buy" onclick="closeM()">Collect</button>`)}
+(function(){const away=Math.min(8*3600,(Date.now()-S.last)/1000);let rate=0;S.st.forEach((s,i)=>{if(s.own&&(s.chef>0||S.mgr)){const perSec=Math.min(1/cookT(i)*(s.chef>0?1+.5*(s.chef-1):1),1/Math.max(.7,5/Math.pow(popularity(),.6))/S.st.filter(x=>x.own).length);rate+=perSec*price(i)}});
+ if(away>60&&rate>0){const got=rate*away*(S.mgr?.65:.5);S.money+=got;S.earned+=got;save();modal(`<div class="big">💤</div><h2>Welcome back!</h2><p>Your ${S.mgr?"manager and chefs":"chefs"} kept the shack open for ${Math.floor(away/60)} min.</p><h2>💰 +${fmt(got)}</h2><button class="buy" onclick="closeM()">Collect</button>`)}
  else if(S.tut===0)setTimeout(()=>tip("👆 A customer wants 🍋! Tap the lemonade stand to make one.",6000),2500)})();
 document.addEventListener("visibilitychange",()=>{if(document.hidden)save()});addEventListener("pagehide",save);addEventListener("beforeunload",save);
 window.__ty={S:()=>S,cr:()=>({v:crate.visible,p:crate.position.toArray(),life:crateLife,t:crateT}),rush:()=>{rushNext=0},crate:()=>{crateT=0},night:()=>{dayT=150},open:()=>openCrate(),streak:(n)=>{streak=n},gull:()=>{gullT=0},gs:()=>gs.st,wx:(k)=>{S.wx={day:S.day,k}},api:()=>({step,startCook,upCost,chefCost,price,cookT,crate,shoo,gs:()=>gs,canFr,popularity,cust:()=>cust,mult}),seenAll:()=>{Object.keys(HELP).forEach(k=>S.seen[k]=1)},spin:()=>openSpin(),big:()=>{bigT=0},day:(d)=>{S.day=d;dayT=0},boss:()=>bossGo(),bossT:(v)=>{bossT=v},sell:()=>cust.map(c=>[c.want,c.want2,c.special,c.rare])};
