@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kick Sim">
+<meta name="theme-color" content="#123">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Kick Simulator</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;overflow:hidden;font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;color:#fff;touch-action:manipulation;background:#123}
+body{display:flex;flex-direction:column;height:100dvh;transition:background .6s}
+#top{padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;display:flex;flex-direction:column;gap:6px;background:rgba(0,0,0,.25)}
+.trow{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#coins{font-size:30px;font-weight:900;text-shadow:0 3px 0 rgba(0,0,0,.3)}
+.tag{background:rgba(0,0,0,.3);border-radius:999px;padding:5px 10px;font-weight:800;font-size:13px;white-space:nowrap}
+#stage{flex:1;position:relative;overflow:hidden;touch-action:none}
+#zoneName{position:absolute;top:10px;left:0;right:0;text-align:center;font-weight:900;font-size:15px;opacity:.85;letter-spacing:1px}
+#ball{position:absolute;left:50%;top:44%;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;transition:transform .08s}
+#ball.hit{transform:scale(.88) rotate(-12deg)}
+#kid{position:absolute;left:50%;bottom:24px;font-size:64px;margin-left:-110px;transition:transform .08s}
+#kid.kick{transform:rotate(18deg) translateX(10px)}
+#petsOn{position:absolute;right:14px;bottom:28px;display:flex;flex-direction:column-reverse;gap:4px;font-size:34px}
+#petsOn span{animation:bob 1.2s ease-in-out infinite alternate}
+#petsOn span:nth-child(2){animation-delay:.3s}#petsOn span:nth-child(3){animation-delay:.6s}
+@keyframes bob{to{transform:translateY(-8px)}}
+.fl{position:absolute;font-weight:900;font-size:22px;pointer-events:none;text-shadow:0 2px 0 rgba(0,0,0,.4);animation:up .9s ease-out forwards;white-space:nowrap}
+.fl.crit{color:#ffd23f;font-size:32px}
+@keyframes up{to{transform:translateY(-90px);opacity:0}}
+.pt{position:absolute;width:7px;height:7px;border-radius:2px;pointer-events:none}
+#ground{position:absolute;left:0;right:0;bottom:0;height:40px;opacity:.9}
+#boost{position:absolute;left:12px;top:40px;font-weight:900;background:#ff4d6d;border-radius:12px;padding:6px 10px;font-size:13px}
+#boost[hidden]{display:none}
+#panel{height:42vh;background:#0d1626;border-top:3px solid rgba(255,255,255,.08);overflow:auto;padding:10px 10px 6px;-webkit-overflow-scrolling:touch}
+#tabs{display:flex;background:#08101c;padding:6px 6px calc(env(safe-area-inset-bottom) + 6px);gap:6px}
+#tabs button{flex:1;border:0;border-radius:12px;background:#17233a;color:#cfd8ee;font-weight:800;font-size:13px;padding:9px 0;font-family:inherit}
+#tabs button.on{background:#ffd23f;color:#132}
+.card{display:flex;align-items:center;gap:10px;background:#17233a;border-radius:14px;padding:10px;margin-bottom:8px}
+.ic{font-size:30px;width:44px;text-align:center}
+.info{flex:1;min-width:0}.info b{display:block;font-size:15px}.info small{opacity:.75;font-size:12px}
+.buy{border:0;border-radius:12px;background:#4ade80;color:#0b2a14;font-weight:900;font-size:14px;padding:10px 12px;min-width:92px;font-family:inherit;box-shadow:0 4px 0 #22a050}
+.buy:active{transform:translateY(3px);box-shadow:0 1px 0 #22a050}
+.buy.no{background:#3a465e;color:#9aa6c0;box-shadow:0 4px 0 #2a3448}
+.buy.gold{background:#ffd23f;color:#3a2a00;box-shadow:0 4px 0 #c99a00}
+h3{margin:4px 2px 8px;font-size:15px;opacity:.85}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.pet{background:#17233a;border-radius:12px;text-align:center;padding:6px 2px;font-size:28px;border:3px solid transparent;position:relative}
+.pet small{display:block;font-size:10px;font-weight:800}
+.pet.eq{border-color:#4ade80}
+.r0{color:#cfd8ee}.r1{color:#4dabf7}.r2{color:#b197fc}.r3{color:#ffd23f}.r4{color:#ff6b9d}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;z-index:9;padding:20px}
+#modal[hidden]{display:none}
+#mbox{background:#17233a;border-radius:22px;padding:22px;text-align:center;width:min(340px,92vw)}
+#mbox .bigic{font-size:86px;line-height:1.1}
+.egg{animation:shake .12s linear infinite}
+@keyframes shake{0%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}100%{transform:rotate(-12deg)}}
+.reveal{animation:popin .4s cubic-bezier(.2,1.6,.4,1)}
+@keyframes popin{from{transform:scale(.2)}to{transform:scale(1)}}
+.row2{display:flex;gap:8px;justify-content:center;margin-top:12px}
+</style>
+</head>
+<body>
+<div id="top">
+  <div class="trow"><div id="coins">🪙 0</div><div class="tag" id="rebTag">🔁 0</div></div>
+  <div class="trow"><span class="tag" id="perTap">👟 1 / kick</span><span class="tag" id="perSec">⏱️ 0 / s</span><span class="tag" id="multTag">✖️ 1</span></div>
+</div>
+<div id="stage">
+  <div id="zoneName"></div>
+  <div id="boost" hidden></div>
+  <canvas id="ball" width="300" height="300"></canvas>
+  <div id="kid">🧍</div>
+  <div id="petsOn"></div>
+  <div id="ground"></div>
+</div>
+<div id="panel"></div>
+<div id="tabs"><button data-t="up" class="on">⬆️ Upgrades</button><button data-t="pets">🥚 Pets</button><button data-t="world">🌍 Worlds</button><button data-t="reb">🔁 Rebirth</button></div>
+<div id="modal" hidden><div id="mbox"></div></div>
+
+<script>
+"use strict";
+const $=(id)=>document.getElementById(id);
+/* ---------- numbers ---------- */
+const SUF=["","K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc"];
+function fmt(n){if(n<1000)return (Math.round(n*10)/10).toLocaleString("en",{maximumFractionDigits:n<10?1:0});let i=0;while(n>=1000&&i<SUF.length-1){n/=1000;i++}return (n<10?n.toFixed(2):n<100?n.toFixed(1):n.toFixed(0))+SUF[i]}
+
+/* ---------- content ---------- */
+const WORLDS=[
+ {id:0,name:"Backyard",need:0,mult:1,bg:"linear-gradient(#5fb3ff,#bfe6ff 60%,#4caf50 60%)",ground:"#3f9b45",kid:"🧍"},
+ {id:1,name:"Beach",need:25e3,mult:4,bg:"linear-gradient(#36c5f0,#a8ecff 55%,#f5d491 55%)",ground:"#e6be6a",kid:"🏄"},
+ {id:2,name:"Stadium",need:2e6,mult:20,bg:"linear-gradient(#0b1a3a,#24427a 55%,#2fa84f 55%)",ground:"#24913f",kid:"⛹️"},
+ {id:3,name:"Volcano",need:3e8,mult:120,bg:"linear-gradient(#2a0505,#7a1d0b 55%,#3a1a14 55%)",ground:"#ff5a1f",kid:"🦸"},
+ {id:4,name:"Space",need:8e10,mult:900,bg:"linear-gradient(#000010,#1b1450 55%,#4a4a6a 55%)",ground:"#6a6a8a",kid:"🧑‍🚀"}];
+const GEAR=[
+ {n:"Flip-flops",ic:"🩴",m:1,c:0},{n:"Sneakers",ic:"👟",m:2,c:150},{n:"Cleats",ic:"⚽",m:4,c:2500},{n:"Pro Boots",ic:"🥾",m:9,c:6e4},
+ {n:"Golden Boots",ic:"🏆",m:22,c:1.5e6},{n:"Rocket Boots",ic:"🚀",m:60,c:4e7},{n:"Lava Boots",ic:"🌋",m:180,c:1.2e9},{n:"Galaxy Boots",ic:"🌌",m:600,c:5e10}];
+const UPS=[
+ {k:"power",n:"Kick Power",ic:"💪",d:"+1 coin every kick",base:15,g:1.17},
+ {k:"team",n:"Teammate",ic:"🧑‍🤝‍🧑",d:"Kicks for you: +1 / second",base:40,g:1.15},
+ {k:"coach",n:"Coach",ic:"📋",d:"Teaches the team: +12 / second",base:1200,g:1.16},
+ {k:"crit",n:"Lucky Kick",ic:"🍀",d:"+2% chance of a ×10 kick",base:500,g:1.6,max:20}];
+const RAR=[{n:"Common",w:60},{n:"Rare",w:27},{n:"Epic",w:10},{n:"Legendary",w:2.6},{n:"Mythic",w:.4}];
+const EGGS=[
+ {w:0,n:"Grass Egg",ic:"🥚",c:300,pets:[["🐶",1.2],["🐱",1.25],["🐰",1.35],["🦊",1.6],["🐲",2.5]]},
+ {w:1,n:"Shell Egg",ic:"🐚",c:4e4,pets:[["🦀",1.8],["🐢",2],["🐬",2.6],["🦈",3.5],["🐙",6]]},
+ {w:2,n:"Trophy Egg",ic:"🏅",c:4e6,pets:[["🐐",3],["🦁",3.6],["🐯",4.5],["🦅",6.5],["🦄",12]]},
+ {w:3,n:"Magma Egg",ic:"🔥",c:6e8,pets:[["🦎",6],["🐊",7.5],["🐉",10],["🔥",15],["☄️",30]]},
+ {w:4,n:"Star Egg",ic:"⭐",c:2e11,pets:[["👽",14],["🛸",18],["🪐",25],["🌟",40],["🌌",90]]}];
+
+/* ---------- save ---------- */
+const KEY="kicksim1";
+const fresh=()=>({coins:0,total:0,lv:{power:0,team:0,coach:0,crit:0},gear:0,world:0,maxWorld:0,pets:[],eq:[],reb:0,last:Date.now(),kicks:0,hatched:0,boostEnd:0,gift:""});
+let S=fresh();try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+S.lv=Object.assign(fresh().lv,S.lv);
+const save=()=>{S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ---------- math ---------- */
+const slots=()=>Math.min(6,3+Math.floor(S.reb/2));
+const rebMult=()=>1+S.reb*.6;
+const petMult=()=>S.eq.map(id=>S.pets.find(p=>p.id===id)).filter(Boolean).reduce((a,p)=>a*p.m,1);
+const boosting=()=>Date.now()<S.boostEnd;
+const mult=()=>WORLDS[S.world].mult*GEAR[S.gear].m*petMult()*rebMult()*(boosting()?2:1);
+const perKick=()=>(1+S.lv.power)*mult();
+const perSec=()=>(S.lv.team*1+S.lv.coach*12)*mult();
+const cost=(u)=>Math.ceil(u.base*Math.pow(u.g,S.lv[u.k]));
+const rebCost=()=>1e6*Math.pow(12,S.reb);
+function earn(n){S.coins+=n;S.total+=n}
+
+/* ---------- sound ---------- */
+let AC=null;function snd(f,d,t,v){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=t||"triangle";o.frequency.setValueAtTime(f,AC.currentTime);o.frequency.exponentialRampToValueAtTime(f*1.6,AC.currentTime+d);g.gain.setValueAtTime(v||.07,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+
+/* ---------- ball ---------- */
+function drawBall(){const g=$("ball").getContext("2d");g.clearRect(0,0,300,300);g.save();g.translate(150,150);const r=140;
+ g.beginPath();g.arc(0,0,r,0,7);g.fillStyle=S.world===3?"#ffb020":S.world===4?"#c9c3ff":"#fff";g.fill();g.fillStyle="#1b1b1b";
+ const p=(x,y,s)=>{g.beginPath();for(let i=0;i<5;i++){const t=i/5*6.283-1.57;g.lineTo(x+Math.cos(t)*s,y+Math.sin(t)*s)}g.fill()};p(0,0,r*.32);for(let i=0;i<5;i++){const t=i/5*6.283-1.57;p(Math.cos(t)*r*.82,Math.sin(t)*r*.82,r*.22)}
+ const gl=g.createRadialGradient(-50,-55,10,0,0,r);gl.addColorStop(0,"rgba(255,255,255,.5)");gl.addColorStop(.5,"rgba(255,255,255,0)");gl.addColorStop(1,"rgba(0,0,0,.3)");g.beginPath();g.arc(0,0,r,0,7);g.fillStyle=gl;g.fill();g.restore()}
+
+/* ---------- kicking ---------- */
+const stage=$("stage");
+function floatText(x,y,t,crit){const e=document.createElement("div");e.className="fl"+(crit?" crit":"");e.textContent=t;e.style.left=(x-30+Math.random()*30)+"px";e.style.top=(y-30)+"px";stage.appendChild(e);setTimeout(()=>e.remove(),900)}
+function burst(x,y,c,n){for(let i=0;i<n;i++){const e=document.createElement("div");e.className="pt";e.style.background=c;e.style.left=x+"px";e.style.top=y+"px";stage.appendChild(e);const a=Math.random()*6.28,s=40+Math.random()*90;e.animate([{transform:"translate(0,0)",opacity:1},{transform:`translate(${Math.cos(a)*s}px,${Math.sin(a)*s}px)`,opacity:0}],{duration:500+Math.random()*300,easing:"ease-out"}).onfinish=()=>e.remove()}}
+let combo=0,comboT=0;
+stage.addEventListener("pointerdown",(e)=>{e.preventDefault();const rc=stage.getBoundingClientRect(),x=e.clientX-rc.left,y=e.clientY-rc.top;
+ const crit=Math.random()<S.lv.crit*.02;combo=Date.now()-comboT<450?combo+1:0;comboT=Date.now();
+ const fever=combo>=20?1.5:1;const n=perKick()*(crit?10:1)*fever;earn(n);S.kicks++;
+ floatText(x,y,(crit?"💥 ":"+")+fmt(n),crit);burst(x,y,crit?"#ffd23f":"#fff",crit?14:5);
+ const b=$("ball");b.classList.add("hit");$("kid").classList.add("kick");setTimeout(()=>{b.classList.remove("hit");$("kid").classList.remove("kick")},80);
+ snd(crit?880:420+Math.min(20,combo)*15,.06,crit?"square":"triangle",crit?.08:.05);if(combo===20)toastIn("🔥 FEVER! ×1.5 kicks");
+ checkWorld();draw()},{passive:false});
+
+/* ---------- toast ---------- */
+function toastIn(t){const e=document.createElement("div");e.className="fl";e.style.cssText="left:0;right:0;text-align:center;top:60px;font-size:22px;color:#ffd23f";e.textContent=t;stage.appendChild(e);setTimeout(()=>e.remove(),900)}
+
+/* ---------- worlds ---------- */
+function checkWorld(){const nx=WORLDS[S.maxWorld+1];if(nx&&S.total>=nx.need){S.maxWorld++;modal(`<div class="bigic reveal">🌍</div><h2>New world unlocked!</h2><p><b>${nx.name}</b> gives ×${nx.mult} coins.</p><div class="row2"><button class="buy gold" onclick="goWorld(${nx.id});closeM()">Go there!</button><button class="buy no" onclick="closeM()">Later</button></div>`);snd(523,.15);setTimeout(()=>snd(784,.2),150)}}
+function goWorld(i){if(i>S.maxWorld)return;S.world=i;applyWorld();save();render()}
+function applyWorld(){const w=WORLDS[S.world];document.body.style.background=w.bg;$("ground").style.background=w.ground;$("zoneName").textContent="📍 "+w.name.toUpperCase();$("kid").textContent=w.kid;drawBall()}
+
+/* ---------- modal ---------- */
+function modal(h){$("mbox").innerHTML=h;$("modal").hidden=false}
+function closeM(){$("modal").hidden=true;render()}
+
+/* ---------- pets ---------- */
+let nextId=S.pets.reduce((a,p)=>Math.max(a,p.id),0)+1;
+function hatch(ei){const E=EGGS[ei];if(S.coins<E.c||S.pets.length>=40)return;S.coins-=E.c;
+ let r=Math.random()*100,k=0;for(;k<RAR.length-1;k++){if(r<RAR[k].w)break;r-=RAR[k].w}
+ const [ic,m]=E.pets[k];const pet={id:nextId++,ic,m,r:k};S.pets.push(pet);S.hatched++;
+ if(S.eq.length<slots())S.eq.push(pet.id);
+ modal(`<div class="bigic egg">${E.ic}</div><p>Hatching…</p>`);snd(300,.1);setTimeout(()=>snd(360,.1),150);setTimeout(()=>snd(430,.1),300);
+ setTimeout(()=>{modal(`<div class="bigic reveal">${ic}</div><h2 class="r${k}">${RAR[k].n}!</h2><p>×${m} coins</p><div class="row2"><button class="buy" onclick="closeM()">Nice!</button>${S.coins>=E.c?`<button class="buy gold" onclick="hatch(${ei})">Hatch again 🪙${fmt(E.c)}</button>`:""}</div>`);snd(k>=3?1046:660,.2,"square",.07);if(k>=3)setTimeout(()=>snd(1568,.3,"square",.07),180)},900);save()}
+function toggleEq(id){const i=S.eq.indexOf(id);if(i>=0)S.eq.splice(i,1);else if(S.eq.length<slots())S.eq.push(id);else{S.eq.shift();S.eq.push(id)}save();render()}
+function bestEq(){S.eq=[...S.pets].sort((a,b)=>b.m-a.m).slice(0,slots()).map(p=>p.id);save();render()}
+function delWeak(){const keep=new Set(S.eq);const sorted=[...S.pets].sort((a,b)=>b.m-a.m);S.pets=sorted.filter((p,i)=>keep.has(p.id)||p.r>=2||i<slots()*2);save();render()}
+
+/* ---------- panels ---------- */
+let tab="up";
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));render()});
+function btn(can,label,fn,cls){return `<button class="buy ${can?(cls||""):"no"}" data-k="${cls||""}" onclick="${fn}">${label}</button>`}
+function render(){let h="";
+ if(tab==="up"){const G=GEAR[S.gear],N=GEAR[S.gear+1];
+  h+=`<div class="card"><div class="ic">${G.ic}</div><div class="info"><b>${G.n} (×${G.m})</b><small>${N?`Next: ${N.ic} ${N.n} ×${N.m}`:"Best gear!"}</small></div>${N?btn(S.coins>=N.c,"🪙 "+fmt(N.c),"buyGear()","gold"):""}</div>`;
+  for(const u of UPS){const maxed=u.max&&S.lv[u.k]>=u.max,c=cost(u);h+=`<div class="card"><div class="ic">${u.ic}</div><div class="info"><b>${u.n} · Lv ${S.lv[u.k]}</b><small>${u.d}</small></div>${maxed?`<button class="buy no">MAX</button>`:btn(S.coins>=c,"🪙 "+fmt(c),`buyUp('${u.k}')`)}</div>`}
+  h+=`<div class="card"><div class="ic">⚡</div><div class="info"><b>2× Boost (3 min)</b><small>Free! Doubles every coin.</small></div>${boosting()?`<button class="buy no">${Math.ceil((S.boostEnd-Date.now())/1000)}s</button>`:btn(true,"Free","boost()","gold")}</div>`}
+ if(tab==="pets"){h+=`<h3>Eggs</h3>`;EGGS.forEach((E,i)=>{const open=i<=S.maxWorld;h+=`<div class="card"><div class="ic">${open?E.ic:"🔒"}</div><div class="info"><b>${E.n}</b><small>${open?E.pets.map((p,k)=>`<span class="r${k}">${p[0]}</span>`).join(" ")+" · up to ×"+E.pets[4][1]:"Unlock "+WORLDS[i].name}</small></div>${open?btn(S.coins>=E.c&&S.pets.length<40,"🪙 "+fmt(E.c),`hatch(${i})`):""}</div>`});
+  h+=`<h3>Your pets (${S.pets.length}/40) · using ${S.eq.length}/${slots()} · ×${fmt(petMult())}</h3><div class="row2" style="margin:0 0 8px">${btn(S.pets.length>0,"⭐ Equip best","bestEq()","gold")}${btn(S.pets.length>slots(),"🗑️ Delete weak","delWeak()")}</div><div class="grid">`;
+  [...S.pets].sort((a,b)=>b.m-a.m).forEach(p=>{h+=`<div class="pet ${S.eq.includes(p.id)?"eq":""}" onclick="toggleEq(${p.id})">${p.ic}<small class="r${p.r}">×${p.m}</small></div>`});h+="</div>";if(!S.pets.length)h+=`<p style="opacity:.7;text-align:center">Hatch an egg to get your first pet!</p>`}
+ if(tab==="world"){WORLDS.forEach(w=>{const open=w.id<=S.maxWorld;h+=`<div class="card" style="background:${open?"#17233a":"#121a2b"}"><div class="ic">${["🏡","🏖️","🏟️","🌋","🚀"][w.id]}</div><div class="info"><b>${w.name} · ×${w.mult}</b><small>${open?(S.world===w.id?"You are here":"Unlocked"):`Earn 🪙 ${fmt(w.need)} in total (${Math.floor(Math.min(1,S.total/w.need)*100)}%)`}</small></div>${open?(S.world===w.id?`<button class="buy no">Here</button>`:btn(true,"Go",`goWorld(${w.id})`)):""}</div>`})}
+ if(tab==="reb"){const c=rebCost();h+=`<div class="card" style="flex-direction:column;text-align:center;gap:6px"><div style="font-size:48px">🔁</div><b style="font-size:18px">Rebirth ${S.reb+1}</b><small>Start over with coins, upgrades, gear and worlds… but get a <b>permanent ×${(1+(S.reb+1)*.6).toFixed(1)}</b> boost (now ×${rebMult().toFixed(1)}).<br>Every 2 rebirths: +1 pet slot (max 6). You keep your pets!</small>
+  <div style="width:100%;height:10px;background:#0d1626;border-radius:6px;overflow:hidden"><div style="height:100%;width:${Math.min(100,S.coins/c*100)}%;background:#ffd23f"></div></div><small>🪙 ${fmt(S.coins)} / ${fmt(c)}</small>${btn(S.coins>=c,"Rebirth!","rebirth()","gold")}</div>
+  <div class="card"><div class="ic">📊</div><div class="info"><b>Stats</b><small>Kicks: ${fmt(S.kicks)} · Total coins: ${fmt(S.total)} · Pets hatched: ${S.hatched}</small></div></div>`}
+ $("panel").innerHTML=h;draw()}
+function draw(){$("coins").textContent="🪙 "+fmt(S.coins);$("perTap").textContent=`${GEAR[S.gear].ic} ${fmt(perKick())} / kick`;$("perSec").textContent=`⏱️ ${fmt(perSec())} / s`;$("multTag").textContent="✖️ "+fmt(mult());$("rebTag").textContent="🔁 "+S.reb;
+ $("petsOn").innerHTML=S.eq.map(id=>S.pets.find(p=>p.id===id)).filter(Boolean).map(p=>`<span>${p.ic}</span>`).join("");
+ const bo=$("boost");bo.hidden=!boosting();if(boosting())bo.textContent=`⚡ 2× ${Math.ceil((S.boostEnd-Date.now())/1000)}s`;
+ document.querySelectorAll("#panel .buy").forEach(b=>{const m=b.textContent.match(/🪙 ([\d.]+)([A-Za-z]*)/);if(!m)return;const i=SUF.indexOf(m[2]);const v=parseFloat(m[1])*Math.pow(1000,Math.max(0,i));const ok=S.coins>=v*.999;b.className="buy "+(ok?(b.dataset.k||""):"no")})}
+function buyUp(k){const u=UPS.find(x=>x.k===k),c=cost(u);if(S.coins<c||(u.max&&S.lv[k]>=u.max))return;S.coins-=c;S.lv[k]++;snd(660,.08);save();render()}
+function buyGear(){const N=GEAR[S.gear+1];if(!N||S.coins<N.c)return;S.coins-=N.c;S.gear++;snd(523,.1);setTimeout(()=>snd(784,.15),100);modal(`<div class="bigic reveal">${N.ic}</div><h2>${N.n}!</h2><p>Every kick ×${N.m}</p><button class="buy gold" onclick="closeM()">Let's go!</button>`);save()}
+function boost(){S.boostEnd=Date.now()+180e3;snd(880,.2,"square");save();render()}
+function rebirth(){if(S.coins<rebCost())return;const keep={pets:S.pets,eq:S.eq,reb:S.reb+1,kicks:S.kicks,hatched:S.hatched,total:0,gift:S.gift};S=Object.assign(fresh(),keep);applyWorld();save();
+ modal(`<div class="bigic reveal">🔁</div><h2>Rebirth ${S.reb}!</h2><p>Permanent ×${rebMult().toFixed(1)} coins${S.reb%2===0&&slots()<=6?" and a new pet slot":""}.</p><button class="buy gold" onclick="closeM()">Go!</button>`);snd(392,.2);setTimeout(()=>snd(523,.2),150);setTimeout(()=>snd(784,.3),300)}
+
+/* ---------- idle loop ---------- */
+let acc=0,lastT=performance.now();
+setInterval(()=>{const t=performance.now(),dt=(t-lastT)/1000;lastT=t;const ps=perSec();if(ps>0){earn(ps*dt);acc+=dt;if(acc>1){acc=0;const r=stage.getBoundingClientRect();floatText(r.width*.75,r.height*.7,"+"+fmt(ps),false);checkWorld()}}draw()},250);
+setInterval(save,3000);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)save();else welcomeBack()});
+
+/* ---------- offline earnings + daily gift ---------- */
+function welcomeBack(){const away=Math.min(8*3600,(Date.now()-(S.last||Date.now()))/1000);const ps=perSec();if(away>60&&ps>0){const got=ps*away*.5;earn(got);save();modal(`<div class="bigic reveal">💤</div><h2>Welcome back!</h2><p>Your team kept kicking while you were away (${Math.floor(away/60)} min).</p><h2>🪙 +${fmt(got)}</h2><button class="buy gold" onclick="closeM()">Collect</button>`)}S.last=Date.now()}
+function dailyGift(){const d=new Date().toDateString();if(S.gift===d)return false;S.gift=d;const got=Math.max(200,perSec()*600+perKick()*100);earn(got);save();modal(`<div class="bigic reveal">🎁</div><h2>Daily gift!</h2><h2>🪙 +${fmt(got)}</h2><p>Come back tomorrow for another one.</p><button class="buy gold" onclick="closeM()">Collect</button>`);return true}
+
+applyWorld();render();if(!dailyGift())welcomeBack();else S.last=Date.now();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
