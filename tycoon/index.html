@@ -104,7 +104,11 @@ const DECOR=[
  {n:"Lights",ic:"💡",cost:2500,pop:1.2},{n:"Speakers",ic:"🔊",cost:7000,pop:1.5},{n:"Fountain",ic:"⛲",cost:20000,pop:2},{n:"Arcade",ic:"🕹️",cost:60000,pop:2.5},
  {n:"Statue",ic:"🗿",cost:180000,pop:3},{n:"Big Screen",ic:"📺",cost:500000,pop:4}];
 const SHACK=[{n:"Fresh paint",ic:"🎨",cost:2000},{n:"Neon sign",ic:"✨",cost:15000},{n:"String lights",ic:"💡",cost:90000},{n:"Flags + gold counter",ic:"🚩",cost:500000}];
-const PETS=[{n:"Dog",ic:"🐶",cost:5000,b:.1,d:"+10% pay, digs up coins"},{n:"Cat",ic:"🐱",cost:40000,b:.2,d:"+20% pay, finds coins"},{n:"Parrot",ic:"🦜",cost:300000,b:.35,d:"+35% pay, chases seagulls away"}];
+const PETS=[{n:"Dog",ic:"🐶",cost:5000,b:.1,d:"+10% pay, digs up coins"},{n:"Cat",ic:"🐱",cost:40000,b:.2,d:"+20% pay, finds coins"},{n:"Parrot",ic:"🦜",cost:300000,b:.35,d:"+35% pay, chases seagulls away",fly:1},
+ {n:"Bunny",ic:"🐰",cost:2e6,b:.45,d:"+45% pay, mystery crates come more often"},{n:"Penguin",ic:"🐧",cost:15e6,b:.6,d:"+60% pay, 🍦 and 🥤 sell for ×1.5"},
+ {n:"Dragon",ic:"🐉",cost:12e7,b:.8,d:"+80% pay, fire makes all cooking 20% faster",fly:1},{n:"Unicorn",ic:"🦄",cost:1e9,b:1.2,d:"+120% pay, rare customers come twice as often"}];
+const CHEFN=["Sam","Mia","Leo","Ava","Max","Zoe","Kai","Ivy","Ben","Lia","Tom","Nia","Rex","Eva","Jay","Uma","Oli","Pip","Ray","Sky","Ted","Vi","Wes","Ada"];
+const chefNames=(i)=>Array.from({length:S.st[i].chef},(_,j)=>CHEFN[(i*3+j)%24]).join(", ");
 const MGR_COST=50000,TRUCK_COST=100000;
 const RECIPES=[{n:"Lemon Sorbet",ic:"🍧",a:0,b:2,h:"Sour + frozen"},{n:"Fizzy Fruit Punch",ic:"🍹",a:0,b:5,h:"Two different drinks"},{n:"Pizza Dog",ic:"🥖",a:1,b:3,h:"Long sausage + cheesy slice"},{n:"Double Grill",ic:"🥙",a:1,b:4,h:"Two foods from the grill"},
  {n:"Sushi Sundae",ic:"🍡",a:2,b:7,h:"Something cold + rice"},{n:"Taco Pizza",ic:"🫓",a:3,b:6,h:"Two cheesy favourites from different countries"},{n:"Burger Shake",ic:"🧋",a:4,b:5,h:"A bun + a blended drink"},{n:"Sushi Taco",ic:"🌯",a:6,b:7,h:"Fish meets tortilla"}];
@@ -118,19 +122,20 @@ const SLOTS=[[-4.5,-2.3],[-1.5,-2.3],[1.5,-2.3],[4.5,-2.3],[-4.5,-5.9],[-1.5,-5.
 
 /* ---------- save ---------- */
 const KEY="snackshack1";
-const fresh=()=>({money:30,earned:0,st:STATIONS.map((s,i)=>({own:i===0,lv:0,chef:0,stock:0})),decor:[],served:0,lost:0,day:1,last:Date.now(),tut:0,fr:0,run:0,vips:0,crates:0,boostEnd:0,boostCD:0,q:null,mgr:0,pets:[],shack:0,gold:0,ach:[],spins:0,spinDay:"",vipNext:0,critics:0,gulls:0,combos:0,bestStreak:0,wx:null,mute:0,disc:[],tok:0,evItems:[],stickers:[],truck:0,trip:null,trips:0,outfit:0,outfits:[0],news:null,boss:0,bossWins:0,perfect:0});
+const fresh=()=>({money:30,earned:0,st:STATIONS.map((s,i)=>({own:i===0,lv:0,chef:0,stock:0})),decor:[],served:0,lost:0,day:1,last:Date.now(),tut:0,fr:0,run:0,vips:0,crates:0,boostEnd:0,boostCD:0,q:null,mgr:0,pets:[],shack:0,gold:0,ach:[],spins:0,spinDay:"",vipNext:0,critics:0,gulls:0,combos:0,bestStreak:0,wx:null,mute:0,disc:[],tok:0,evItems:[],stickers:[],truck:0,trip:null,trips:0,outfit:0,outfits:[0],news:null,boss:0,bossWins:0,perfect:0,seen:{},empire:0});
 let S=fresh();try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(o)S=Object.assign(fresh(),o)}catch(e){}
-const save=()=>{S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let noSave=false;const save=()=>{if(noSave)return;S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 const popularity=()=>1+S.decor.reduce((a,i)=>a+DECOR[i].pop,0)+S.shack+S.evItems.reduce((a,k)=>a+EVSHOP[k].pop,0);
 const evK=()=>S.day>=4&&S.day%4===0?EVENTS[(S.day/4)%3].k:null;
 const evNow=()=>EVENTS.find(e=>e.k===evK());
 const wxK=()=>S.wx&&S.wx.day===S.day?S.wx.k:"sun";
 const newsX=(i)=>S.news&&S.news.day===S.day&&S.news.i===i?2:1;
-const wxPrice=(i)=>newsX(i)*wxK()==="rain"?1.3:wxK()==="heat"&&(i===0||i===2||i===5)?2:1;
+const themeX=(i)=>{const T=THEMES[S.fr%THEMES.length];return T.bon.includes(i)?T.x:1};
+const wxPrice=(i)=>newsX(i)*themeX(i)*(S.pets.includes(4)&&(i===2||i===5)?1.5:1)*wxK()==="rain"?1.3:wxK()==="heat"&&(i===0||i===2||i===5)?2:1;
 const price=(i)=>STATIONS[i].price*(1+.4*S.st[i].lv)*(1+S.decor.length*.03)*(1+S.fr)*(S.st[i].lv>=10?1.5:1)*(S.st[i].lv>=25?2:1)*(1+.05*S.ach.length)*(1+.1*S.gold)*wxPrice(i);
 const bestPrice=()=>Math.max(...S.st.map((s,i)=>s.own?price(i):0));
-const cookT=(i)=>Math.max(.35,STATIONS[i].cook*Math.pow(.88,S.st[i].lv));
+const cookT=(i)=>Math.max(.3,STATIONS[i].cook*Math.pow(.88,S.st[i].lv)*(S.pets.includes(5)?.8:1));
 const upCost=(i)=>Math.ceil((STATIONS[i].cost*.5+25)*Math.pow(1.6,S.st[i].lv));
 const chefCost=(i)=>Math.ceil((STATIONS[i].cost+80)*2.2*Math.pow(3,S.st[i].chef));
 const maxLv=25;
@@ -159,7 +164,7 @@ const signC=document.createElement("canvas");signC.width=512;signC.height=128;{c
 const sign=new THREE.Mesh(new THREE.BoxGeometry(8,2,.3),[M(0xff5d73),M(0xff5d73),M(0xff5d73),M(0xff5d73),new THREE.MeshStandardMaterial({map:new THREE.CanvasTexture(signC)}),M(0xff5d73)]);sign.position.set(0,5.9,-8.2);scene.add(sign);
 
 /* themes: each new franchise opens somewhere new */
-const THEMES=[{n:"Beach",ic:"🏝️",sky:0x4cc3ff,water:0x2ba8ff,sand:0xf3d58a},{n:"City",ic:"🏙️",sky:0x8fb8e8,water:0x4a6d8c,sand:0xb7bcc4},{n:"Snow",ic:"❄️",sky:0xcde9ff,water:0x9fd8ff,sand:0xf4f8ff},{n:"Candy",ic:"🍭",sky:0xffc8ea,water:0xb98cff,sand:0xffb3d9},{n:"Space",ic:"🚀",sky:0x1b2250,water:0x2a1a5a,sand:0x9a98a8}];
+const THEMES=[{n:"Beach",ic:"🏝️",sky:0x4cc3ff,water:0x2ba8ff,sand:0xf3d58a,bon:[0,2],x:1.5,txt:"🍋 and 🍦 sell for ×1.5 at the beach"},{n:"City",ic:"🏙️",sky:0x8fb8e8,water:0x4a6d8c,sand:0xb7bcc4,bon:[1,3,4],x:1.5,txt:"🌭 🍕 🍔 sell for ×1.5 in the city"},{n:"Snow",ic:"❄️",sky:0xcde9ff,water:0x9fd8ff,sand:0xf4f8ff,bon:[3,4,6],x:2,txt:"Hot food 🍕 🍔 🌮 sells for ×2 in the snow"},{n:"Candy Land",ic:"🍭",sky:0xffc8ea,water:0xb98cff,sand:0xffb3d9,bon:[2,5],x:2,txt:"🍦 and 🥤 sell for ×2 in Candy Land"},{n:"Space",ic:"🚀",sky:0x1b2250,water:0x2a1a5a,sand:0x9a98a8,bon:[6,7],x:2,txt:"🌮 and 🍣 sell for ×2 in space"}];
 const theme=()=>THEMES[S.fr%THEMES.length];
 const skyBase=new THREE.Color(),skyNight=new THREE.Color(0x0b1430),skyNow=new THREE.Color();
 function applyTheme(){const T=theme();skyBase.setHex(T.sky);water.material.color.setHex(T.water);sand.material.color.setHex(T.sand);document.querySelector('meta[name=theme-color]').content="#"+skyBase.getHexString()}
@@ -217,8 +222,13 @@ const petObj=[];
 function buildPet(k){if(petObj[k])return;const g=new THREE.Group();
  if(k===0){const c=0xb5783a;box(.9,.45,.42,c,0,.5,0,g);box(.46,.42,.42,c,.55,.8,0,g);box(.14,.2,.1,0x6b4226,.55,1.06,.16,g);box(.14,.2,.1,0x6b4226,.55,1.06,-.16,g);box(.12,.1,.12,0x222222,.8,.78,0,g);[[-.3,.15],[-.3,-.15],[.3,.15],[.3,-.15]].forEach(([x,z])=>box(.14,.3,.14,c,x,.15,z,g));g.userData.tail=box(.3,.1,.1,c,-.55,.7,0,g)}
  else if(k===1){const c=0xff9f45;box(.7,.36,.32,c,0,.42,0,g);box(.38,.36,.36,c,.42,.68,0,g);box(.1,.16,.1,c,.42,.92,.12,g);box(.1,.16,.1,c,.42,.92,-.12,g);box(.06,.06,.02,0x2a7a2a,.62,.72,.08,g);[[-.22,.1],[-.22,-.1],[.22,.1],[.22,-.1]].forEach(([x,z])=>box(.1,.26,.1,c,x,.13,z,g));g.userData.tail=box(.08,.5,.08,c,-.38,.75,0,g)}
+ else if(k===3){const c=0xf4f4f4;box(.5,.4,.36,c,0,.3,0,g);box(.34,.32,.32,c,.32,.55,0,g);box(.08,.34,.08,c,.28,.86,.08,g);box(.08,.34,.08,c,.28,.86,-.08,g);box(.04,.2,.06,0xffb3d9,.33,.86,.08,g);box(.06,.06,.06,0xff7aa8,.5,.55,0,g);box(.05,.05,.02,0x222222,.46,.62,.1,g);box(.05,.05,.02,0x222222,.46,.62,-.1,g);g.userData.tail=box(.14,.14,.14,0xffffff,-.3,.36,0,g)}
+ else if(k===4){box(.4,.66,.38,0x222831,0,.4,0,g);box(.05,.48,.3,0xffffff,.21,.38,0,g);box(.34,.3,.34,0x222831,0,.86,0,g);box(.14,.06,.1,0xff9f1c,.22,.84,0,g);box(.04,.05,.02,0xffffff,.17,.92,.1,g);box(.04,.05,.02,0xffffff,.17,.92,-.1,g);box(.16,.06,.12,0xff9f1c,.06,.03,.1,g);box(.16,.06,.12,0xff9f1c,.06,.03,-.1,g);g.userData.waddle=1}
+ else if(k===5){const c=0x2fbf8a;box(.42,.42,.95,c,0,0,0,g);box(.38,.36,.42,c,0,.24,.62,g);box(.06,.06,.02,0xffd23f,-.1,.32,.84,g);box(.06,.06,.02,0xffd23f,.1,.32,.84,g);box(.07,.22,.07,0xfff3d6,-.12,.5,.55,g);box(.07,.22,.07,0xfff3d6,.12,.5,.55,g);box(.2,.2,.5,c,0,.05,-.66,g);box(.1,.3,.1,0xff5d73,0,.28,-.1,g);g.userData.w1=box(1,.06,.55,0x8f5bff,-.68,.12,0,g);g.userData.w2=box(1,.06,.55,0x8f5bff,.68,.12,0,g);g.scale.setScalar(1.15)}
+ else if(k===6){const c=0xffffff;box(.9,.48,.4,c,0,.72,0,g);[[-.32,.13],[-.32,-.13],[.32,.13],[.32,-.13]].forEach(([x,z])=>box(.13,.5,.13,c,x,.25,z,g));box(.3,.5,.3,c,.52,1.08,0,g);box(.34,.26,.28,c,.62,1.28,0,g);const h=new THREE.Mesh(new THREE.ConeGeometry(.07,.38,6),M(0xffd23f,{emissive:0xb08000,emissiveIntensity:.5}));h.position.set(.66,1.6,0);h.rotation.z=-.35;g.add(h);
+  box(.1,.42,.3,0xff7ad9,.38,1.22,0,g);box(.05,.05,.02,0x222222,.72,1.34,.15,g);box(.05,.05,.02,0x222222,.72,1.34,-.15,g);g.userData.tail=box(.32,.12,.14,0xa78bfa,-.58,.8,0,g)}
  else{box(.4,.5,.35,0x2fbf4a,0,0,0,g);box(.34,.32,.32,0xff3b3b,0,.38,.06,g);box(.1,.12,.16,0xffd23f,0,.34,.28,g);g.userData.w1=box(.5,.06,.3,0x2a6cff,-.42,.05,0,g);g.userData.w2=box(.5,.06,.3,0x2a6cff,.42,.05,0,g);box(.16,.4,.1,0x2a6cff,0,-.35,-.15,g)}
- g.position.set(k===2?0:-3+k*3,k===2?5:0,5.6);scene.add(g);petObj[k]={g,to:new THREE.Vector3(-3+k*3,0,5.6),wait:0,a:Math.random()*6}}
+ const sx=-4.5+(k*2.7)%9;g.position.set(sx,PETS[k].fly?5:0,5.6);scene.add(g);petObj[k]={g,to:new THREE.Vector3(sx,0,5.6),wait:0,a:k*1.7}}
 /* seagull */
 const gull=new THREE.Group();{box(.8,.45,.5,0xffffff,0,0,0,gull);box(.36,.36,.36,0xffffff,0,.28,.38,gull);box(.12,.1,.28,0xff9f1c,0,.24,.66,gull);box(.06,.06,.02,0x222222,-.11,.34,.57,gull);box(.06,.06,.02,0x222222,.11,.34,.57,gull);gull.userData.w1=box(.9,.08,.4,0xbfc7d2,-.8,.1,0,gull);gull.userData.w2=box(.9,.08,.4,0xbfc7d2,.8,.1,0,gull);const h=new THREE.Mesh(new THREE.SphereGeometry(1.4,8,6),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));gull.add(h);gull.userData.hit=h}
 gull.visible=false;scene.add(gull);
@@ -261,15 +271,16 @@ function spawn(){const slot=freeSlot();if(slot<0)return;const owned=S.st.map((s,
  let want2=!vip&&!critic&&owned.length>1&&S.served>=15&&Math.random()<.14?owned[Math.floor(Math.random()*owned.length)]:null;
  let special=null,w1=want;const av=S.disc.filter(k=>S.st[RECIPES[k].a].own&&S.st[RECIPES[k].b].own);
  if(!vip&&!critic&&av.length&&Math.random()<.12){special=av[Math.floor(Math.random()*av.length)];w1=RECIPES[special].a;want2=RECIPES[special].b}
- const rare=!vip&&!critic&&want2==null&&S.served>=20&&Math.random()<.035?Math.floor(Math.random()*STICK.length):null,L=rare!=null?STICK[rare]:null;
+ const rare=!vip&&!critic&&want2==null&&S.served>=20&&Math.random()<(S.pets.includes(6)?.07:.035)?Math.floor(Math.random()*STICK.length):null,L=rare!=null?STICK[rare]:null;
  const p=makePerson(L?L.s:vip?0xffd23f:critic?0x3b2a5c:SHIRTS[Math.floor(Math.random()*8)],SKINS[Math.floor(Math.random()*5)],[0x274472,0x333333,0x6b4e2e,0x1f5f3a][Math.floor(Math.random()*4)],false,L?L.h:null);if(L){p.userData.shirt.forEach(m=>m.material.color.setHex(L.s));[p.userData.legL,p.userData.legR].forEach(m=>m.material.color.setHex(L.pa));dress(p,L.k)}else if(!vip&&!critic&&evK())dress(p,evK());p.position.copy(ENTRY);scene.add(p);
+ if(L)setTimeout(()=>help("rare"),600);if(vip)setTimeout(()=>help("vip"),600);if(critic)setTimeout(()=>help("critic"),600);if(special!=null)setTimeout(()=>help("special"),600);else if(want2!=null)setTimeout(()=>help("combo"),600);
  if(L)tip(`${L.ic} A rare ${L.n} customer! They pay 3×${S.stickers.includes(L.k)?"":" and give a 📖 sticker"}!`);
  if(vip){const gm=M(0xffd23f,{emissive:0xb08000,emissiveIntensity:.6});box(.7,.22,.7,gm,0,2.4,0,p);[-.25,0,.25].forEach(x=>box(.14,.24,.14,gm,x,2.62,0,p));tip("👑 A VIP is coming! Serve them fast for 5× pay!");beep(1046,.1);setTimeout(()=>beep(1318,.15),110)}
  if(critic){box(.7,.08,.7,0x111111,0,2.33,0,p);box(.48,.5,.48,0x111111,0,2.6,0,p);box(.5,.08,.5,0xff3b5c,0,2.42,0,p);tip("📝 A food critic is here! Serve them fast for a great review.",4000);beep(392,.12);setTimeout(()=>beep(523,.15),130)}
  if(want2!=null&&special==null)p.scale.setScalar(.78);
  const el=document.createElement("div");el.className="lbl";$("labels").appendChild(el);
  cust.push({p,slot,want:w1,state:"walk",way:[new THREE.Vector3(QX[slot],0,4.4)],target:new THREE.Vector3(QX[slot],0,QZ),pat:vip?18:critic?16:want2!=null?36:30,patMax:vip?18:critic?16:want2!=null?36:30,vip,critic,want2,special,rare,el,t:0})}
-function leave(c,happy){c.state="leave";c.way=[new THREE.Vector3(c.p.position.x,0,4.4)];c.target=EXIT.clone();c.el.innerHTML=happy?'<div class="bub">😋</div>':'<div class="bub">😠</div>';setTimeout(()=>{if(c.el)c.el.innerHTML=""},1200)}
+function leave(c,happy){c.state="leave";if(happy)c.hop=1;c.way=[new THREE.Vector3(c.p.position.x,0,4.4)];c.target=EXIT.clone();c.el.innerHTML=happy?'<div class="bub">😋</div>':'<div class="bub">😠</div>';setTimeout(()=>{if(c.el)c.el.innerHTML=""},1200)}
 
 /* ---------- cooking + serving ---------- */
 function startCook(i){const o=stObj[i];if(!S.st[i].own||o.cooking||S.st[i].stock>=3)return false;o.cooking=true;o.cook=0;return true}
@@ -281,10 +292,10 @@ function canServe(c){const a=S.st[c.want];if(c.want2==null)return a.stock>0;if(c
 function serveAll(){for(const c of cust){if(c.state!=="wait"||!canServe(c))continue;S.st[c.want].stock--;if(c.want2!=null)S.st[c.want2].stock--;streak++;S.bestStreak=Math.max(S.bestStreak,streak);
    let base=price(c.want);if(c.want2!=null)base=(base+price(c.want2))*(c.special!=null?3:1.5);
    const v=base*(c.pat>c.patMax*.6?1.2:1)*(c.vip?5:1)*(c.critic?3:1)*(c.rare!=null?3:1)*mult();S.money+=v;S.earned+=v;S.run+=v;S.served++;earnLog.push([performance.now(),v]);
-   floatAt(c.p.position,(c.vip?"👑 +💰":c.critic?"📝 +💰":c.special!=null?RECIPES[c.special].ic+" +💰":c.rare!=null?STICK[c.rare].ic+" +💰":c.want2!=null?"🍱 +💰":"+💰")+fmt(v),c.vip||c.critic?"#fff36b":"#ffd23f");
+   flyCoin(c.p.position);floatAt(c.p.position,(c.vip?"👑 +💰":c.critic?"📝 +💰":c.special!=null?RECIPES[c.special].ic+" +💰":c.rare!=null?STICK[c.rare].ic+" +💰":c.want2!=null?"🍱 +💰":"+💰")+fmt(v),c.vip||c.critic?"#fff36b":"#ffd23f");
    qp("serve",1);qp("earn",v);qp("streak",streak,true);if(rushLeft>0)qp("rush",1);if(c.vip){S.vips++;qp("vip",1);beep(1318,.12)}
    if(c.want2!=null)S.combos++;if(evK())S.tok++;if(bossT>0)bossN++;
-   if(c.rare!=null&&!S.stickers.includes(STICK[c.rare].k)){S.stickers.push(STICK[c.rare].k);tip(`📖 New sticker: ${STICK[c.rare].ic} ${STICK[c.rare].n}! (${S.stickers.length}/${STICK.length})`,4000);beep(1046,.1);setTimeout(()=>beep(1568,.2),110)}
+   if(c.rare!=null&&!S.stickers.includes(STICK[c.rare].k)){S.stickers.push(STICK[c.rare].k);confetti();tip(`📖 New sticker: ${STICK[c.rare].ic} ${STICK[c.rare].n}! (${S.stickers.length}/${STICK.length})`,4000);beep(1046,.1);setTimeout(()=>beep(1568,.2),110)}
    if(c.critic){S.critics++;reviewT=90;reviewGood=true;tip("📝 ⭐⭐⭐⭐⭐ The critic loved it! Extra customers for 90 s!",4000);beep(784,.1);setTimeout(()=>beep(1046,.1),110);setTimeout(()=>beep(1318,.2),220)}
    if(streak>0&&streak%25===0){tip(`⚡ ${streak} in a row! Pay +${Math.round(Math.min(1,streak/50)*100)}%`);beep(1175,.15)}leave(c,true);beep(880,.08);if(S.tut===1){S.tut=2;tip("Nice! 💰 Use it to unlock new food and hire chefs in 🛠️ Manage.")}}}
 let earnLog=[];
@@ -313,7 +324,34 @@ let AC=null;function beep(f,d,t){if(S.mute)return;try{AC=AC||new (window.AudioCo
 /* ---------- tips + modal ---------- */
 let tipT=null;function tip(t,ms){const e=$("tip");e.textContent=t;e.style.opacity=1;clearTimeout(tipT);tipT=setTimeout(()=>e.style.opacity=0,ms||3500)}
 function modal(h){$("mb").innerHTML=h;$("modal").hidden=false}
-window.closeM=()=>{$("modal").hidden=true};
+let paused=false;
+window.closeM=()=>{$("modal").hidden=true;paused=false};
+const HELP={vip:["👑","VIP customer","VIPs wear gold and a crown. They only wait 18 seconds but pay <b>5×</b>. Serve them first!"],
+ critic:["📝","Food critic","Serve the critic in the top hat fast for a <b>great review</b> (lots of customers). If they leave angry, you get a bad review."],
+ rare:["📖","Rare customer","Rare customers pay <b>3×</b> and give you a sticker for your sticker book (in 🏆)."],
+ combo:["🍱","Combo order","Small kids want <b>2 foods</b>. Have both ready to serve them for ×1.5 pay."],
+ special:["🧪","Secret recipe order","This customer wants your secret recipe! Cook <b>both foods</b> in their bubble for 3× pay."],
+ gull:["🐦","Seagull!","<b>Tap the seagull</b> before it steals your food. Shooing it gives you a reward!"],
+ crate:["📦","Mystery crate","<b>Tap the crate</b> before its timer runs out: cash, 2× pay or free food inside!"],
+ rush:["🔥","Rush hour","Lots of customers for 40 seconds and <b>+25% pay</b>. Cook fast!"],
+ night:["🌙","Night time","At night every customer pays <b>+20%</b>."],
+ wx:["🌦️","Weather","🌧️ Rain: fewer customers but +30% prices.<br>🥵 Heatwave: 🍋 🍦 🥤 sell for double."],
+ event:["🎪","Event day!","Pay ×1.5 and every customer gives a <b>🎟️ ticket</b>. Spend them in ➕ → Events on things you can't get anywhere else."],
+ big:["🔔","Big order","Tap the <b>orange button</b> for a quick burger-flip game and a bonus."],
+ boss:["⚔️","Cook-off","Chef Blaze wants a cook-off! Tap the <b>red ⚔️ button</b> when you're ready."]};
+function help(k){if(S.seen[k]||!$("modal").hidden||S.tut<2)return;S.seen[k]=1;paused=true;const H=HELP[k];modal(`<div style="display:inline-block;background:#ff3b5c;border-radius:8px;padding:2px 8px;font-weight:900;font-size:12px">NEW!</div><div class="big">${H[0]}</div><h2>${H[1]}</h2><p>${H[2]}</p><button class="buy" onclick="closeM()">Got it!</button>`);beep(880,.08);setTimeout(()=>beep(1175,.12),90);save()}
+let coinsOn=0;function flyCoin(pos){if(coinsOn>8)return;const [x,y]=toScreen(pos,2.2),r=$("money").getBoundingClientRect(),e=document.createElement("div");e.textContent="💰";e.style.cssText=`position:fixed;left:${x-11}px;top:${y-11}px;font-size:22px;pointer-events:none;z-index:4`;document.body.appendChild(e);coinsOn++;
+ const a=e.animate([{transform:"translate(0,0) scale(1)"},{transform:`translate(${r.left+18-x}px,${r.top+r.height/2-y}px) scale(.55)`}],{duration:650,easing:"cubic-bezier(.5,0,.8,.6)"});a.onfinish=()=>{e.remove();coinsOn--;$("money").animate([{transform:"scale(1.12)"},{transform:"scale(1)"}],{duration:180})}}
+let confT=0;function confetti(){const n=performance.now();if(n-confT<1500)return;confT=n;for(let i=0;i<60;i++){const e=document.createElement("div");e.style.cssText=`position:fixed;top:-14px;left:${Math.random()*100}vw;width:8px;height:13px;background:${["#ff5d73","#ffd23f","#4ade80","#3fa9ff","#a78bfa","#ff9f1c"][i%6]};z-index:30;pointer-events:none;border-radius:2px`;document.body.appendChild(e);
+ const a=e.animate([{transform:"translate(0,0) rotate(0)"},{transform:`translate(${(Math.random()-.5)*200}px,${innerHeight+40}px) rotate(${Math.random()*900}deg)`}],{duration:1700+Math.random()*1300,easing:"cubic-bezier(.2,.6,.4,1)",delay:Math.random()*350,fill:"forwards"});a.onfinish=()=>e.remove()}}
+function shake(){cv.animate([{transform:"translate(0,0)"},{transform:"translate(-7px,3px)"},{transform:"translate(6px,-4px)"},{transform:"translate(-4px,2px)"},{transform:"translate(0,0)"}],{duration:380})}
+/* save backup */
+window.copySave=()=>{const code="SS1:"+btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+ modal(`<h2>💾 Your save code</h2><p>Copy this and keep it somewhere safe (like Notes).</p><textarea id="svc" readonly style="width:100%;height:110px;border-radius:10px;font-size:11px;user-select:text;-webkit-user-select:text">${code}</textarea><br><button class="buy" onclick="cpy()">📋 Copy</button> <button class="buy no" onclick="closeM()">Close</button>`)};
+window.cpy=()=>{const t=$("svc");t.select();t.setSelectionRange(0,1e7);(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>tip("📋 Save code copied!")).catch(()=>{try{document.execCommand("copy");tip("📋 Save code copied!")}catch(e){tip("Press and hold the code to copy it")}})};
+window.loadSave=()=>{modal(`<h2>💾 Load a save code</h2><p>Paste your code. This replaces your current progress!</p><textarea id="svl" style="width:100%;height:110px;border-radius:10px;font-size:11px;user-select:text;-webkit-user-select:text"></textarea><br><button class="buy" onclick="doLoad()">Load</button> <button class="buy no" onclick="closeM()">Cancel</button>`)};
+window.doLoad=()=>{try{const v=$("svl").value.trim();if(!v.startsWith("SS1:"))throw 0;const o=JSON.parse(decodeURIComponent(escape(atob(v.slice(4)))));if(!o||!Array.isArray(o.st))throw 0;noSave=true;localStorage.setItem(KEY,JSON.stringify(o));location.reload()}catch(e){tip("❌ That code doesn't look right.")}};
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 
 /* ---------- buying ---------- */
 function buyStation(i){if(i>0&&!S.st[i-1].own)return;const c=STATIONS[i].cost;if(S.money<c){tip(`${STATIONS[i].ic} ${STATIONS[i].n} costs 💰${fmt(c)}. Keep selling!`);beep(150,.12,"sawtooth");return}
@@ -321,11 +359,11 @@ function buyStation(i){if(i>0&&!S.st[i-1].own)return;const c=STATIONS[i].cost;if
  modal(`<div class="big">${STATIONS[i].ic}</div><h2>${STATIONS[i].n} unlocked!</h2><p>Customers will start ordering ${STATIONS[i].ic}. Each one pays 💰${fmt(price(i))}.</p><button class="buy" onclick="closeM()">Let's cook!</button>`);renderSheet()}
 function burstStation(i){const o=stObj[i];o.bob=1.5;floatAt(o.g.position,"✨ NEW!","#4ade80")}
 window.upg=(i)=>{const c=upCost(i);if(S.money<c||S.st[i].lv>=maxLv)return;S.money-=c;S.st[i].lv++;beep(660,.08);stObj[i].bob=1;const L=S.st[i].lv;if(L===10||L===25){stObj[i].bob=2;floatAt(stObj[i].g.position,L===10?"⭐ ×1.5!":"💎 ×2!","#fff36b");tip(`${STATIONS[i].ic} ${STATIONS[i].n} hit Lv ${L}: price ${L===10?"×1.5":"×2"}!`);setTimeout(()=>beep(1046,.15),100)}refreshStations();save();renderSheet()};
-window.hire=(i)=>{const c=chefCost(i);if(S.money<c||S.st[i].chef>=3)return;S.money-=c;S.st[i].chef++;refreshStations();beep(587,.1);setTimeout(()=>beep(880,.12),100);save();renderSheet();if(S.st[i].chef===1)tip(`👨‍🍳 Your chef cooks ${STATIONS[i].ic} by themselves now!`)};
+window.hire=(i)=>{const c=chefCost(i);if(S.money<c||S.st[i].chef>=3)return;S.money-=c;S.st[i].chef++;refreshStations();beep(587,.1);setTimeout(()=>beep(880,.12),100);save();renderSheet();tip(`👨‍🍳 ${CHEFN[(i*3+S.st[i].chef-1)%24]} joined! ${S.st[i].chef===1?"They cook "+STATIONS[i].ic+" by themselves now.":"Cooking gets faster."}`)};
 window.buyD=(i)=>{const d=DECOR[i];if(S.money<d.cost||S.decor.includes(i))return;S.money-=d.cost;S.decor.push(i);buildDecor(i);beep(700,.1);setTimeout(()=>beep(1046,.12),100);save();renderSheet();tip(`${d.ic} More customers will come! ⭐ ${popularity().toFixed(1)}`)};
 
 /* ---------- mystery crate ---------- */
-function openCrate(){crate.visible=false;S.crates++;qp("crate",1);const r=Math.random();
+function openCrate(){crate.visible=false;shake();S.crates++;qp("crate",1);const r=Math.random();
  if(r<.45){const v=bestPrice()*(10+Math.random()*15)*(Date.now()<S.boostEnd?2:1);S.money+=v;S.earned+=v;S.run+=v;floatAt(crate.position,"📦 +💰"+fmt(v),"#ffd23f");tip(`📦 The crate had 💰${fmt(v)} inside!`)}
  else if(r<.75){S.boostEnd=Math.max(Date.now(),S.boostEnd)+60000;floatAt(crate.position,"📦 ⚡ 2× PAY","#ff9f1c");tip("📦 Free 2× pay for 60 seconds!")}
  else{S.st.forEach(s=>{if(s.own)s.stock=3});floatAt(crate.position,"📦 🍽️ FULL!","#4ade80");tip("📦 Free food! Every station is full.");serveAll()}
@@ -342,7 +380,7 @@ const canFr=()=>S.st.every(s=>s.own)&&S.run>=frNeed();
 window.askFr=()=>{if(!canFr())return;const T=THEMES[(S.fr+1)%THEMES.length];modal(`<div class="big">${T.ic}</div><h2>Open a ${T.n} franchise?</h2><p>You start a new shack in a new place with 💰30. Your foods and decor reset, but every food pays <b>×${S.fr+2}</b> forever.</p><button class="buy" onclick="goFr()">Let's go!</button> <button class="buy no" onclick="closeM()">Not yet</button>`)};
 window.goFr=()=>{if(!canFr())return;S.fr++;S.money=30;S.run=0;S.st=fresh().st;S.decor.forEach(i=>{if(decorObj[i])scene.remove(decorObj[i].g)});decorObj.length=0;S.decor=[];
  stObj.forEach(o=>{o.cooking=false;o.cook=0});cust.forEach(c=>{scene.remove(c.p);c.el.remove()});cust=[];applyTheme();refreshStations();S.q=null;newWeather(false);save();sheet=null;renderSheet();
- const T=theme();modal(`<div class="big">${T.ic}</div><h2>Welcome to ${T.n}!</h2><p>Franchise #${S.fr+1}. Everything pays ×${S.fr+1} here.</p><button class="buy" onclick="closeM()">Open the shack!</button>`);beep(523,.1);setTimeout(()=>beep(659,.1),120);setTimeout(()=>beep(1046,.2),240)};
+ const T=theme();confetti();modal(`<div class="big">${T.ic}</div><h2>Welcome to ${T.n}!</h2><p>Franchise #${S.fr+1}. Everything pays ×${S.fr+1} here.<br><b>${T.txt}!</b></p><button class="buy" onclick="closeM()">Open the shack!</button>`);beep(523,.1);setTimeout(()=>beep(659,.1),120);setTimeout(()=>beep(1046,.2),240)};
 /* ---------- 2x boost ---------- */
 $("boost").onclick=()=>{const now=Date.now();if(now<S.boostEnd)return tip("⚡ 2× pay is already on!");if(now<S.boostCD)return tip(`⚡ The 2× boost is recharging: ${Math.ceil((S.boostCD-now)/60000)} min left`);
  S.boostEnd=now+120000;S.boostCD=now+600000;save();tip("⚡ 2× PAY for 2 minutes! Cook cook cook!");beep(660,.08);setTimeout(()=>beep(990,.08),90);setTimeout(()=>beep(1320,.15),180)};
@@ -351,7 +389,7 @@ function shoo(byTap){if(gs.st==="off"||gs.st==="out")return;gs.st="out";gs.t=0;g
  if(byTap){S.gulls++;const v=bestPrice()*3;S.money+=v;S.earned+=v;S.run+=v;floatAt(gull.position,"🐦 Shoo! +💰"+fmt(v),"#fff");beep(1200,.06);setTimeout(()=>beep(900,.08),70)}}
 function gullStep(dt,t){if(gs.st==="off"){if(S.served<20)return;gullT-=dt;if(gullT>0)return;gullT=50+Math.random()*35;
   const c=S.st.map((s,i)=>s.own&&s.stock>0?i:-1).filter(i=>i>=0);if(!c.length)return;gs.i=c[Math.floor(Math.random()*c.length)];
-  const side=Math.random()<.5?-1:1;gs.a.set(side*14,12,7);gs.b.copy(stObj[gs.i].g.position).add(new THREE.Vector3(.5,1.85,.3));gs.st="in";gs.t=0;gull.visible=true;gull.position.copy(gs.a);beep(1500,.05);setTimeout(()=>beep(1300,.07),80);tip("🐦 A seagull wants your food! Tap it to shoo it away!");return}
+  const side=Math.random()<.5?-1:1;gs.a.set(side*14,12,7);gs.b.copy(stObj[gs.i].g.position).add(new THREE.Vector3(.5,1.85,.3));gs.st="in";gs.t=0;gull.visible=true;gull.position.copy(gs.a);beep(1500,.05);setTimeout(()=>beep(1300,.07),80);tip("🐦 A seagull wants your food! Tap it to shoo it away!");help("gull");return}
  gs.t+=dt;const w=gs.st==="sit"?Math.sin(t/300)*.15:Math.sin(t/70)*.7;gull.userData.w1.rotation.z=w;gull.userData.w2.rotation.z=-w;
  if(gs.st==="in"){const k=Math.min(1,gs.t/1.8);gull.position.lerpVectors(gs.a,gs.b,k);gull.position.y+=Math.sin(k*Math.PI)*2;gull.rotation.y=Math.atan2(gs.b.x-gs.a.x,gs.b.z-gs.a.z);if(k>=1){gs.st="sit";gs.t=0;gull.rotation.y=0}}
  else if(gs.st==="sit"){if(S.pets.includes(2)&&gs.t>.8){shoo(false);tip("🦜 Your parrot chased the seagull away!");S.gulls++;return}
@@ -369,11 +407,11 @@ const ACH=[["serve1","🍽️","Serve 100 customers",()=>S.served>=100],["serve2
  ["vip1","👑","Serve 10 VIPs",()=>S.vips>=10],["vip2","👑","Serve 100 VIPs",()=>S.vips>=100],["crate","📦","Open 10 mystery crates",()=>S.crates>=10],["streak","⚡","Get a 50 streak",()=>S.bestStreak>=50],
  ["combo","🍱","Serve 25 combo orders",()=>S.combos>=25],["critic","📝","Impress 5 food critics",()=>S.critics>=5],["gull","🐦","Shoo 10 seagulls",()=>S.gulls>=10],
  ["foods","🍣","Own all 8 foods",()=>S.st.every(s=>s.own)],["decor","🌴","Build all decor",()=>S.decor.length>=DECOR.length],["max","💎","Get a food to level 25",()=>S.st.some(s=>s.lv>=25)],
- ["chefs","👨‍🍳","Have 24 chefs",()=>S.st.reduce((a,s)=>a+s.chef,0)>=24],["mgr","🧑‍💼","Hire a manager",()=>S.mgr>0],["shack","🏠","Fully upgrade the shack",()=>S.shack>=SHACK.length],["pets","🐾","Adopt all 3 pets",()=>S.pets.length>=3],
+ ["chefs","👨‍🍳","Have 24 chefs",()=>S.st.reduce((a,s)=>a+s.chef,0)>=24],["mgr","🧑‍💼","Hire a manager",()=>S.mgr>0],["shack","🏠","Fully upgrade the shack",()=>S.shack>=SHACK.length],["pets","🐾","Adopt 3 pets",()=>S.pets.length>=3],["zoo","🦄","Adopt every pet",()=>S.pets.length>=PETS.length],["empire","👑","Build the Snack Empire",()=>S.empire>0],
  ["gold","🗿","Win a golden statue",()=>S.gold>0],["fr1","🏙️","Open a franchise",()=>S.fr>=1],["fr4","🚀","Reach the Space franchise",()=>S.fr>=4],["rich","💰","Earn 💰1B in total",()=>S.earned>=1e9],
  ["recipes","🧪","Discover all 8 secret recipes",()=>S.disc.length>=RECIPES.length],["stickers","📖","Fill the sticker book",()=>S.stickers.length>=STICK.length],["boss","⚔️","Beat Chef Blaze in a cook-off",()=>S.bossWins>0],
  ["perfect","🍔","Get a perfect big order",()=>S.perfect>0],["truck","🚚","Finish 10 food truck trips",()=>S.trips>=10],["event","🎪","Get all 3 event decorations",()=>S.evItems.length>=3],["style","👔","Own every chef outfit",()=>S.outfits.length>=OUTFITS.length]];
-function checkAch(){for(const a of ACH){if(!S.ach.includes(a[0])&&a[3]()){S.ach.push(a[0]);S.spins++;tip(`🏆 Trophy: ${a[2]}! +5% pay forever + a free 🎰 spin`,4500);beep(784,.1);setTimeout(()=>beep(988,.1),110);setTimeout(()=>beep(1318,.25),220);save();if(sheet==="a")renderSheet()}}}
+function checkAch(){for(const a of ACH){if(!S.ach.includes(a[0])&&a[3]()){S.ach.push(a[0]);S.spins++;tip(`🏆 Trophy: ${a[2]}! +5% pay forever + a free 🎰 spin`,4500);confetti();beep(784,.1);setTimeout(()=>beep(988,.1),110);setTimeout(()=>beep(1318,.25),220);save();if(sheet==="a")renderSheet()}}}
 /* ---------- daily spin ---------- */
 const today=()=>new Date().toDateString();
 const spinReady=()=>S.spinDay!==today()||S.spins>0;
@@ -392,7 +430,7 @@ window.doSpin=()=>{if(spinning||!spinReady())return;spinning=true;window.__sp=1;
  const tot=PRIZES.reduce((a,p)=>a+p.w,0);let r=Math.random()*tot,k=0;while(r>PRIZES[k].w){r-=PRIZES[k].w;k++}
  const seg=360/PRIZES.length,deg=360*6+(360-(k*seg+seg/2))+(Math.random()-.5)*seg*.6;$("spinGo").remove();
  const w=$("wheel");requestAnimationFrame(()=>{w.style.transform=`rotate(${deg}deg)`});let tick=0;const ti=setInterval(()=>{beep(900+Math.random()*200,.03);if(++tick>24)clearInterval(ti)},160);
- setTimeout(()=>{const P=PRIZES[k];P.f();spinning=false;window.__sp=0;save();$("spinMsg").innerHTML=`<b style="font-size:22px">${P.ic} ${P.t}${P.ic==="💰"||P.ic==="💎"?" +💰"+fmt(lastCash):""}!</b>`;beep(784,.1);setTimeout(()=>beep(1046,.1),110);setTimeout(()=>beep(1568,.25),220);
+ setTimeout(()=>{const P=PRIZES[k];P.f();if(P.ic==="💎"||P.ic==="🗿"){confetti();shake()}spinning=false;window.__sp=0;save();$("spinMsg").innerHTML=`<b style="font-size:22px">${P.ic} ${P.t}${P.ic==="💰"||P.ic==="💎"?" +💰"+fmt(lastCash):""}!</b>`;beep(784,.1);setTimeout(()=>beep(1046,.1),110);setTimeout(()=>beep(1568,.25),220);
   if(spinReady())$("spinMsg").insertAdjacentHTML("afterend",'<button class="buy" id="spinGo" onclick="openSpin()">Spin again</button> ')},4400)};
 $("spinB").onclick=()=>openSpin();
 $("achB").onclick=()=>{sheet=sheet==="a"?null:"a";renderSheet()};
@@ -410,9 +448,9 @@ window.buyShack=()=>{const u=SHACK[S.shack];if(!u||S.money<u.cost)return;S.money
 window.buyPet=(k)=>{if(S.pets.includes(k)||S.money<PETS[k].cost)return;S.money-=PETS[k].cost;S.pets.push(k);buildPet(k);save();renderSheet();beep(880,.08);setTimeout(()=>beep(1175,.12),90);tip(`${PETS[k].ic} Welcome, ${PETS[k].n}! ${PETS[k].d}`,4000)};
 let petCoinT=30;
 function petStep(dt,t){petObj.forEach((o,k)=>{if(!o)return;const g=o.g;
- if(k===2){o.a+=dt*.6;g.position.set(Math.cos(o.a)*4.5,5.2+Math.sin(t/400)*.3,3+Math.sin(o.a)*2.2);g.rotation.y=-o.a;const w=Math.sin(t/80)*.6;g.userData.w1.rotation.z=w;g.userData.w2.rotation.z=-w;return}
+ if(PETS[k].fly){const big=k===5;o.a+=dt*(big?.4:.6);g.position.set(Math.cos(o.a)*(big?5.4:4.5),(big?6.4:5.2)+Math.sin(t/400+k)*.3,(big?2:3)+Math.sin(o.a)*2.2);g.rotation.y=-o.a;const w=Math.sin(t/(big?140:80))*.6;g.userData.w1.rotation.z=w;g.userData.w2.rotation.z=-w;return}
  const d=o.to.clone().sub(g.position);d.y=0;const L=d.length();
- if(L>.1){g.position.add(d.normalize().multiplyScalar(Math.min(L,dt*1.6)));g.rotation.y=Math.atan2(d.x,d.z)-Math.PI/2;g.position.y=Math.abs(Math.sin(t/90))*.06}
+ if(L>.1){g.position.add(d.normalize().multiplyScalar(Math.min(L,dt*(k===4?1:1.6))));g.rotation.y=Math.atan2(d.x,d.z)-Math.PI/2;g.position.y=k===3?Math.abs(Math.sin(t/120))*.3:Math.abs(Math.sin(t/90))*.06;if(g.userData.waddle)g.rotation.x=Math.sin(t/110)*.15}
  else{o.wait-=dt;if(o.wait<=0){o.wait=1+Math.random()*3;o.to.set(-5+Math.random()*10,0,5.1+Math.random()*1.1)}}
  if(g.userData.tail)g.userData.tail.rotation.z=Math.sin(t/(k?300:90))*.5});
  if(S.pets.length){petCoinT-=dt;if(petCoinT<=0){petCoinT=25+Math.random()*15;const k=S.pets[Math.floor(Math.random()*S.pets.length)],o=petObj[k];if(o){const v=bestPrice()*2;S.money+=v;S.earned+=v;S.run+=v;floatAt(o.g.position,PETS[k].ic+" found 💰"+fmt(v),"#ffd23f");beep(1318,.06)}}}}
@@ -438,7 +476,7 @@ window.labPick=(i)=>{const j=labSel.indexOf(i);if(j>=0)labSel.splice(j,1);else{i
 window.labMix=()=>{if(labSel.length<2||S.money<mixCost())return;S.money-=mixCost();const [a,b]=[...labSel].sort((x,y)=>x-y);const k=RECIPES.findIndex(r=>r.a===a&&r.b===b);labSel=[];
  if(k<0){tip("🤢 Yuck! That mix didn't work. Try another pair!");beep(180,.2,"sawtooth")}
  else if(S.disc.includes(k))tip(`You already know ${RECIPES[k].ic} ${RECIPES[k].n}!`);
- else{S.disc.push(k);const r=RECIPES[k];modal(`<div class="big">${r.ic}</div><h2>New recipe: ${r.n}!</h2><p>${STATIONS[r.a].ic} + ${STATIONS[r.b].ic}<br>Customers will now order it, paying <b>3×</b> for both foods!</p><button class="buy" onclick="closeM()">Yum!</button>`);beep(784,.1);setTimeout(()=>beep(988,.1),110);setTimeout(()=>beep(1318,.1),220);setTimeout(()=>beep(1568,.25),330)}
+ else{S.disc.push(k);confetti();const r=RECIPES[k];modal(`<div class="big">${r.ic}</div><h2>New recipe: ${r.n}!</h2><p>${STATIONS[r.a].ic} + ${STATIONS[r.b].ic}<br>Customers will now order it, paying <b>3×</b> for both foods!</p><button class="buy" onclick="closeM()">Yum!</button>`);beep(784,.1);setTimeout(()=>beep(988,.1),110);setTimeout(()=>beep(1318,.1),220);setTimeout(()=>beep(1568,.25),330)}
  save();renderSheet()};
 $("labB").onclick=()=>{sheet=sheet==="l"?null:"l";renderSheet()};
 $("moreB").onclick=()=>{sheet=sheet==="x"?null:"x";renderSheet()};
@@ -450,7 +488,7 @@ window.openBig=()=>{if(bigLeft<=0)return;bigLeft=0;$("bigc").hidden=true;closeS(
 function mgZone(){const w=[30,22,15][mg.r];mg.z0=8+Math.random()*(84-w);mg.z1=mg.z0+w;$("mgZ").style.left=mg.z0+"%";$("mgZ").style.width=w+"%"}
 function mgStep(ts){if(!mg||!mg.run)return;const dt=Math.min(.05,(ts-(mgLast||ts))/1000);mgLast=ts;mg.x+=mg.dir*dt*(75+mg.r*40);if(mg.x>100){mg.x=100;mg.dir=-1}if(mg.x<0){mg.x=0;mg.dir=1}const m=$("mgM");if(m)m.style.left=`calc(${mg.x}% - 3px)`;requestAnimationFrame(mgStep)}
 function mgTap(){if(!mg||!mg.run)return;const hit=mg.x>=mg.z0-1&&mg.x<=mg.z1+1;if(hit){mg.hits++;beep(988,.1);$("mgF").style.transform=`rotateX(${360*mg.hits}deg)`}else beep(180,.15,"sawtooth");mg.r++;
- if(mg.r>=3){mg.run=false;const v=bestPrice()*(5+mg.hits*15)*(mg.hits===3?2:1);S.money+=v;S.earned+=v;S.run+=v;if(mg.hits===3){S.perfect++;S.tok+=3}
+ if(mg.r>=3){mg.run=false;const v=bestPrice()*(5+mg.hits*15)*(mg.hits===3?2:1);S.money+=v;S.earned+=v;S.run+=v;if(mg.hits===3){S.perfect++;S.tok+=3;confetti()}
   $("mgT").innerHTML=`<b style="font-size:20px">${["😬 Oops!","🙂 Not bad!","😃 Great!","🤩 PERFECT!"][mg.hits]} ${mg.hits}/3</b><br>+💰${fmt(v)}${mg.hits===3?" + 🎟️3":""}`;const bt=$("mgB");bt.textContent="Collect";bt.onpointerdown=null;setTimeout(()=>{bt.onclick=closeM},350);save()}
  else{$("mgT").textContent=(hit?"✅ Nice! ":"❌ Missed! ")+`Try ${mg.r+1} of 3`;mgZone()}}
 $("bigc").onclick=()=>openBig();
@@ -458,7 +496,7 @@ $("bigc").onclick=()=>openBig();
 const bossDay=()=>S.day>=5&&S.day%5===0&&S.boss!==S.day;
 window.bossGo=()=>{if(!bossDay())return;S.boss=S.day;bossGoal=20+Math.min(30,Math.floor(S.day/2));bossT=75;bossN=0;closeM();tip(`⚔️ GO! Serve ${bossGoal} customers in 75 seconds!`,3000);beep(523,.1,"square");setTimeout(()=>beep(784,.2,"square"),150);save()};
 $("bossc").onclick=()=>{if(bossT>0)return;closeS();modal(`<div class="big">👨‍🍳🔥</div><h2>Chef Blaze challenges you!</h2><p>Cook-off: serve <b>${20+Math.min(30,Math.floor(S.day/2))}</b> customers in <b>75 seconds</b>. Lots of customers will come!</p><p>Win: big 💰, 🎟️15 and a free 🎰 spin</p><button class="buy" onclick="bossGo()">Accept!</button> <button class="buy no" onclick="closeM()">Later</button>`)};
-function bossEnd(){const win=bossN>=bossGoal;if(win){const v=bestPrice()*150;S.money+=v;S.earned+=v;S.run+=v;S.tok+=15;S.spins++;S.bossWins++;modal(`<div class="big">🏆</div><h2>You beat Chef Blaze!</h2><p>${bossN}/${bossGoal} served</p><h2>💰 +${fmt(v)} · 🎟️ +15 · 🎰 +1</h2><button class="buy" onclick="closeM()">Woohoo!</button>`);beep(784,.1);setTimeout(()=>beep(1046,.1),110);setTimeout(()=>beep(1568,.3),220)}
+function bossEnd(){const win=bossN>=bossGoal;if(win){confetti();shake();const v=bestPrice()*150;S.money+=v;S.earned+=v;S.run+=v;S.tok+=15;S.spins++;S.bossWins++;modal(`<div class="big">🏆</div><h2>You beat Chef Blaze!</h2><p>${bossN}/${bossGoal} served</p><h2>💰 +${fmt(v)} · 🎟️ +15 · 🎰 +1</h2><button class="buy" onclick="closeM()">Woohoo!</button>`);beep(784,.1);setTimeout(()=>beep(1046,.1),110);setTimeout(()=>beep(1568,.3),220)}
  else{const v=bestPrice()*20;S.money+=v;S.earned+=v;modal(`<div class="big">😤</div><h2>Chef Blaze won this time</h2><p>${bossN}/${bossGoal} served. Upgrades and chefs help a lot! He'll be back in 5 days.</p><h2>💰 +${fmt(v)}</h2><button class="buy" onclick="closeM()">OK</button>`)}save()}
 /* ---------- food truck ---------- */
 window.buyTruck=()=>{if(S.truck||S.money<TRUCK_COST)return;S.money-=TRUCK_COST;S.truck=1;beep(523,.1);setTimeout(()=>beep(784,.15),110);tip("🚚 Your food truck is ready for trips!");save();renderSheet()};
@@ -482,10 +520,10 @@ $("quests").onclick=()=>{sheet=sheet==="q"?null:"q";renderSheet()};$("manage").o
 window.closeS=()=>{sheet=null;renderSheet()};
 function b(can,label,fn,fix){return `<button class="buy ${can?"":"no"}${fix?" fix":""}" onclick="${fn}">${label}</button>`}
 function renderSheet(){const el=$("sheet");if(!sheet){el.classList.remove("open");return}el.classList.add("open");let h="";
- if(sheet==="m"){h+=`<h2>🛠️ Manage <button class="x" onclick="closeS()">✕</button></h2>`;
+ if(sheet==="m"){h+=`<h2>🛠️ Manage <button class="x" onclick="closeS()">✕</button></h2><h3>${theme().ic} ${theme().n}: ${theme().txt}</h3>`;
   h+=`<div class="card"><div class="ic">🧑‍💼</div><div class="info"><b>Manager</b><small>Cooks at every station with no chef, even while you're away</small></div>${S.mgr?'<button class="buy no">✓ Hired</button>':b(S.money>=MGR_COST,"💰 "+fmt(MGR_COST),"buyMgr()")}</div>`;
   S.st.forEach((s,i)=>{const T=STATIONS[i];if(!s.own){if(i===0||S.st[i-1].own)h+=`<div class="card"><div class="ic">🔒</div><div class="info"><b>${T.ic} ${T.n}</b><small>New food: 💰${fmt(T.price)} each</small></div>${b(S.money>=T.cost,"💰 "+fmt(T.cost),`buySt(${i})`)}</div>`;return}
-   h+=`<div class="card"><div class="ic">${T.ic}</div><div class="info"><b>${T.n} · Lv ${s.lv}${s.lv>=25?" 💎":s.lv>=10?" ⭐":""}</b><small>💰${fmt(price(i))} each · ${cookT(i).toFixed(1)}s to cook · 👨‍🍳 ${s.chef}/3${s.lv<10?` · ⭐ ×1.5 at Lv 10`:s.lv<25?` · 💎 ×2 at Lv 25`:""}</small></div><div style="display:flex;flex-direction:column;gap:6px">${s.lv>=maxLv?'<button class="buy no">MAX</button>':b(S.money>=upCost(i),"⬆️ "+fmt(upCost(i)),`upg(${i})`)}${s.chef>=3?'<button class="buy no">3 chefs</button>':b(S.money>=chefCost(i),"👨‍🍳 "+fmt(chefCost(i)),`hire(${i})`)}</div></div>`});
+   h+=`<div class="card"><div class="ic">${T.ic}</div><div class="info"><b>${T.n} · Lv ${s.lv}${s.lv>=25?" 💎":s.lv>=10?" ⭐":""}</b><small>💰${fmt(price(i))} each · ${cookT(i).toFixed(1)}s to cook · 👨‍🍳 ${s.chef?chefNames(i):"no chef"}${s.lv<10?` · ⭐ ×1.5 at Lv 10`:s.lv<25?` · 💎 ×2 at Lv 25`:""}</small></div><div style="display:flex;flex-direction:column;gap:6px">${s.lv>=maxLv?'<button class="buy no">MAX</button>':b(S.money>=upCost(i),"⬆️ "+fmt(upCost(i)),`upg(${i})`)}${s.chef>=3?'<button class="buy no">3 chefs</button>':b(S.money>=chefCost(i),"👨‍🍳 "+fmt(chefCost(i)),`hire(${i})`)}</div></div>`});
   {const T=THEMES[(S.fr+1)%THEMES.length],all=S.st.every(s=>s.own),f=Math.min(1,S.run/frNeed());
    h+=`<h3>🏢 Franchise</h3><div class="card"><div class="ic">${T.ic}</div><div class="info"><b>New shack: ${T.n}</b><small>${all?"✅":"⬜"} All 8 foods · ${f>=1?"✅":"⬜"} Earn 💰${fmt(frNeed())} here (${fmt(S.run)})<br>Reward: everything pays ×${S.fr+2} forever</small><div class="qbar"><i style="width:${f*100}%"></i></div></div>${b(canFr(),"Open",`askFr()`,1)}</div>`}
   h+=`<h3>📊 Served ${S.served} · 👑 VIPs ${S.vips} · 📦 Crates ${S.crates} · Walked away ${S.lost} · Earned 💰${fmt(S.earned)}${S.fr?` · Franchise #${S.fr+1} ${theme().ic}`:""}</h3>`}
@@ -504,8 +542,10 @@ function renderSheet(){const el=$("sheet");if(!sheet){el.classList.remove("open"
   else TRIPS.forEach((T,k)=>{h+=`<div class="card"><div class="ic">${T.ic}</div><div class="info"><b>${T.n}</b><small>${T.min} min · about 💰${fmt(bestPrice()*T.r)}${k===2?" · maybe a 🗿":k===1?" · maybe a 🎰":""}</small></div>${b(true,"🚚 Go","sendTruck("+k+")",1)}</div>`});
   h+=`<h3>👨‍🍳 Chef outfits (+2% pay each)</h3>`;
   OUTFITS.forEach((o,k)=>{const own=S.outfits.includes(k);h+=`<div class="card"><div class="ic"><span style="display:inline-block;width:30px;height:30px;border-radius:8px;background:#${o.c.toString(16).padStart(6,"0")};border:2px solid #fff"></span></div><div class="info"><b>${o.n}</b><small>${S.outfit===k?"Wearing now":own?"Owned":""}</small></div>${S.outfit===k?'<button class="buy no">✓ Wearing</button>':own?b(true,"Wear",`wearO(${k})`,1):b(S.money>=o.cost,"💰 "+fmt(o.cost),`wearO(${k})`)}</div>`});
-  h+=`<h3>📸 Photo mode</h3><div class="card"><div class="ic">📸</div><div class="info"><b>Take a picture of your shack</b><small>Spin the camera and save it</small></div>${b(true,"Open","photoOn()",1)}</div>`}
+  h+=`<h3>📸 Photo mode</h3><div class="card"><div class="ic">📸</div><div class="info"><b>Take a picture of your shack</b><small>Spin the camera and save it</small></div>${b(true,"Open","photoOn()",1)}</div>`;
+  h+=`<h3>💾 Backup</h3><div class="card"><div class="ic">💾</div><div class="info"><b>Save code</b><small>Keep a copy of your progress (like in Notes). If it ever gets lost, load it back.</small></div><div style="display:flex;flex-direction:column;gap:6px">${b(true,"Copy","copySave()",1)}${b(true,"Load","loadSave()",1)}</div></div>`}
  else if(sheet==="a"){h+=`<h2>🏆 Trophies ${S.ach.length}/${ACH.length} <button class="x" onclick="closeS()">✕</button></h2><h3>Each trophy: +5% pay forever and a free 🎰 spin. Now: +${S.ach.length*5}%${S.gold?` · 🗿 ×${S.gold} statues +${S.gold*10}%`:""}</h3>`;
+  h+=S.empire?`<div class="card"><div class="ic">👑</div><div class="info"><b>Snack Empire complete!</b><small>You beat the game. Now collect everything!</small></div></div>`:`<div class="card"><div class="ic">👑</div><div class="info"><b>Final goal: Snack Empire</b><small>Reach the 🚀 Space shack (franchise #5) and own all 8 foods there. You're at #${S.fr+1}.</small><div class="qbar"><i style="width:${Math.min(1,(S.fr+S.st.filter(x=>x.own).length/8)/5)*100}%"></i></div></div></div>`;
   h+=`<h3>📖 Sticker book ${S.stickers.length}/${STICK.length} · rare customers pay 3×</h3><div>`+STICK.map(t=>S.stickers.includes(t.k)?`<div class="stk">${t.ic}<small>${t.n}</small></div>`:`<div class="stk" style="opacity:.4">❔<small>???</small></div>`).join("")+`</div><h3>🏆 Trophies</h3>`;
   ACH.forEach(a=>{const got=S.ach.includes(a[0]);h+=`<div class="card ach ${got?"got":""}"><div class="ic">${got?a[1]:"🔒"}</div><div class="info"><b>${a[2]}</b><small>${got?"✅ Done":"Not yet"}</small></div></div>`})}
  else if(sheet==="q"){h+=`<h2>🎯 Quests <button class="x" onclick="closeS()">✕</button></h2><h3>Finish them for big rewards. New quests every day once these are claimed.</h3>`;
@@ -521,20 +561,20 @@ window.buySt=(i)=>buyStation(i);
 /* ---------- game loop ---------- */
 let achT=2,spawnT=1,lastT=performance.now(),saveT=0,uiT=0,dayT=0;
 refreshStations();applyShack();buildGold();buildMgr();S.pets.forEach(k=>buildPet(k));S.evItems.forEach(k=>buildEv(k));applyOutfit();
-function loop(){const t=performance.now(),dt=Math.min(.05,(t-lastT)/1000);lastT=t;
+function loop(){const t=performance.now(),dt=paused?0:Math.min(.05,(t-lastT)/1000);lastT=t;
  /* customers arrive faster with more popularity */
  spawnT-=dt;if(spawnT<=0){spawn();spawnT=Math.max(.7,5/Math.pow(popularity(),.6))*(.6+Math.random()*.8)/spawnMul()}
  /* rush hour */
- if(rushLeft>0){rushLeft-=dt;if(rushLeft<=0)tip("😮‍💨 Rush hour is over. Nice work!")}else if(S.served>=5){rushNext-=dt;if(rushNext<=0){rushLeft=40;rushNext=140+Math.random()*80;spawnT=.2;tip("🔥 RUSH HOUR! Lots of hungry customers and +25% pay!",4000);beep(440,.1,"square");setTimeout(()=>beep(660,.1,"square"),120);setTimeout(()=>beep(880,.2,"square"),240)}}
+ if(rushLeft>0){rushLeft-=dt;if(rushLeft<=0)tip("😮‍💨 Rush hour is over. Nice work!")}else if(S.served>=5){rushNext-=dt;if(rushNext<=0){rushLeft=40;rushNext=140+Math.random()*80;spawnT=.2;help("rush");tip("🔥 RUSH HOUR! Lots of hungry customers and +25% pay!",4000);beep(440,.1,"square");setTimeout(()=>beep(660,.1,"square"),120);setTimeout(()=>beep(880,.2,"square"),240)}}
  /* mystery crate drops in */
  if(crate.visible){crateLife-=dt;crate.position.y=Math.max(.7,crate.position.y-dt*14);crate.rotation.y+=dt*1.2;crate.scale.setScalar(crateLife<4&&Math.floor(t/150)%2?.9:1);if(crateLife<=0)crate.visible=false;const [cx,cy]=toScreen(crate.position,1.1);crLbl.style.left=cx+"px";crLbl.style.top=cy+"px";crLbl.innerHTML=`<div class="pad" style="background:#ff9f1c;border-color:#fff">📦 TAP! ${Math.ceil(crateLife)}s</div>`}
  else if(crLbl.innerHTML)crLbl.innerHTML="";
  if(!crate.visible){
- if(S.served>=3){crateT-=dt;if(crateT<=0){crateT=60+Math.random()*30;crateLife=15;crate.visible=true;crate.position.set(.3+Math.random(),9,5.9);tip("📦 A mystery crate dropped! Tap it quick!");beep(330,.1)}}}
+ if(S.served>=3){crateT-=dt;if(crateT<=0){crateT=(60+Math.random()*30)*(S.pets.includes(3)?.7:1);crateLife=15;crate.visible=true;crate.position.set(.3+Math.random(),9,5.9);help("crate");tip("📦 A mystery crate dropped! Tap it quick!");beep(330,.1)}}}
  gullStep(dt,t);petStep(dt,t);if(mgrObj){mgrObj.position.x=Math.sin(t/2600)*5.6;const w=Math.cos(t/2600);mgrObj.rotation.y=w>0?Math.PI/2:-Math.PI/2;mgrObj.userData.legL.rotation.x=Math.sin(t/110)*.5;mgrObj.userData.legR.rotation.x=-Math.sin(t/110)*.5}
  if(reviewT>0)reviewT-=dt;criticCD-=dt;evStep(t);
  if(bossT>0){bossT-=dt;if(bossT<=0)bossEnd()}
- if(bigLeft>0){bigLeft-=dt;if(bigLeft<=0)$("bigc").hidden=true}else if(S.served>=40&&$("modal").hidden){bigT-=dt;if(bigT<=0){bigT=160+Math.random()*120;bigLeft=20;$("bigc").hidden=false;tip("🔔 A BIG order came in! Tap the orange button for a bonus.",4000);beep(1046,.08);setTimeout(()=>beep(1046,.08),150)}}
+ if(bigLeft>0){bigLeft-=dt;if(bigLeft<=0)$("bigc").hidden=true}else if(S.served>=40&&$("modal").hidden){bigT-=dt;if(bigT<=0){bigT=160+Math.random()*120;bigLeft=20;help("big");$("bigc").hidden=false;tip("🔔 A BIG order came in! Tap the orange button for a bonus.",4000);beep(1046,.08);setTimeout(()=>beep(1046,.08),150)}}
  achT-=dt;if(achT<=0){achT=1;checkAch()}
  {const wk=wxK();rain.visible=wk==="rain";if(rain.visible){for(let k=0;k<RN;k++){const j=k*6;let y=rainPos[j+1]-dt*26;if(y<0)y+=20;rainPos[j+1]=y;rainPos[j+4]=y+.8}rainGeo.attributes.position.needsUpdate=true}}
  if(!S.q||(S.q.day!==S.day&&S.q.list.every(x=>x.claimed)))newQuests();
@@ -547,7 +587,7 @@ function loop(){const t=performance.now(),dt=Math.min(.05,(t-lastT)/1000);lastT=
   o.icon.position.y=2.4+Math.sin(t/400+i)*.12;if(o.bob>0){o.bob=Math.max(0,o.bob-dt*4);o.g.scale.setScalar(1+o.bob*.06)}
   if(o.chef.visible){o.chef.rotation.y=Math.sin(t/300+i)*.3;o.chef.position.y=o.cooking?Math.abs(Math.sin(t/120))*.12:0}});
  /* people */
- for(const c of cust){const p=c.p;const goal=c.way&&c.way.length?c.way[0]:c.target;const d=goal.clone().sub(p.position);d.y=0;const dist=d.length();
+ for(const c of cust){const p=c.p;if(c.hop>0){c.hop=Math.max(0,c.hop-dt*3);p.position.y=Math.sin((1-c.hop)*Math.PI)*.7}const goal=c.way&&c.way.length?c.way[0]:c.target;const d=goal.clone().sub(p.position);d.y=0;const dist=d.length();
   if(dist>.08){const sp=(c.state==="leave"?6:5)*dt;p.position.add(d.normalize().multiplyScalar(Math.min(sp,dist)));p.rotation.y=Math.atan2(d.x,d.z);c.t+=dt*10;p.userData.legL.rotation.x=Math.sin(c.t)*.6;p.userData.legR.rotation.x=-Math.sin(c.t)*.6}
   else if(c.way&&c.way.length){c.way.shift()}else{p.userData.legL.rotation.x=p.userData.legR.rotation.x=0;if(c.state==="walk"){c.state="wait";p.rotation.y=Math.PI;serveAll()}else if(c.state==="leave"){c.gone=true}}
   if(c.state==="wait"){c.pat-=dt;if(c.pat<=0){S.lost++;leave(c,false);if(c.critic){reviewT=45;reviewGood=false;tip("📝 Bad review... fewer customers for a while.",4000)}beep(160,.15,"sawtooth");if(streak>=10)tip(`💔 Streak of ${streak} lost! Serve faster.`);streak=0}}
@@ -565,6 +605,8 @@ function loop(){const t=performance.now(),dt=Math.min(.05,(t-lastT)/1000);lastT=
   const rdy=S.q&&S.q.list.some(x=>!x.claimed&&x.have>=x.n);$("quests").textContent=rdy?"🎯 Quests ❗":"🎯 Quests";
   $("rush").hidden=!(rushLeft>0);if(rushLeft>0)$("rush").textContent=`🔥 RUSH ${Math.ceil(rushLeft)}s`;
   $("review").hidden=!(reviewT>0);if(reviewT>0){$("review").textContent=reviewGood?`📝 Great review ${Math.ceil(reviewT)}s`:`📝 Bad review ${Math.ceil(reviewT)}s`;$("review").classList.toggle("bad",!reviewGood)}
+  if(nightF>.5)help("night");if(wxK()!=="sun")help("wx");if(evK())help("event");if(bossDay())help("boss");
+  if(!S.empire&&S.fr>=4&&S.st.every(x=>x.own)&&$("modal").hidden){S.empire=1;confetti();setTimeout(confetti,700);shake();save();modal(`<div class="big">👑</div><h2>SNACK EMPIRE!</h2><p>You built shacks on the beach, in the city, in the snow, in Candy Land and in space!</p><p>🍽️ ${fmt(S.served)} customers served<br>💰 ${fmt(S.earned)} earned<br>🏆 ${S.ach.length} trophies · 📖 ${S.stickers.length} stickers · 🧪 ${S.disc.length} recipes</p><p>You beat the game! Keep playing to collect everything and open more franchises.</p><button class="buy" onclick="closeM()">👑 Keep playing</button>`);[523,659,784,1046,1318].forEach((f,j)=>setTimeout(()=>beep(f,.2),j*130))}
   $("spinB").classList.toggle("dot",spinReady());$("moreB").classList.toggle("dot",!!(S.trip&&Date.now()>=S.trip.end));
   {const E=evNow();$("evc").hidden=!E;$("evc").onclick=()=>{sheet="x";renderSheet()};if(E)$("evc").textContent=`${E.ic} ${E.n} · 🎟️${S.tok}`}
   if(bigLeft>0)$("bigc").textContent=`🔔 Big order! ${Math.ceil(bigLeft)}s`;
@@ -586,7 +628,7 @@ requestAnimationFrame(loop);
  if(away>60&&rate>0){const got=rate*away*(S.mgr?.6:.4);S.money+=got;S.earned+=got;save();modal(`<div class="big">💤</div><h2>Welcome back!</h2><p>Your ${S.mgr?"manager and chefs":"chefs"} kept the shack open for ${Math.floor(away/60)} min.</p><h2>💰 +${fmt(got)}</h2><button class="buy" onclick="closeM()">Collect</button>`)}
  else if(S.tut===0)setTimeout(()=>tip("👆 A customer wants 🍋! Tap the lemonade stand to make one.",6000),2500)})();
 document.addEventListener("visibilitychange",()=>{if(document.hidden)save()});
-window.__ty={S:()=>S,cr:()=>({v:crate.visible,p:crate.position.toArray(),life:crateLife,t:crateT}),rush:()=>{rushNext=0},crate:()=>{crateT=0},night:()=>{dayT=150},open:()=>openCrate(),streak:(n)=>{streak=n},gull:()=>{gullT=0},gs:()=>gs.st,wx:(k)=>{S.wx={day:S.day,k}},spin:()=>openSpin(),big:()=>{bigT=0},day:(d)=>{S.day=d;dayT=0},boss:()=>bossGo(),bossT:(v)=>{bossT=v},sell:()=>cust.map(c=>[c.want,c.want2,c.special,c.rare])};
+window.__ty={S:()=>S,cr:()=>({v:crate.visible,p:crate.position.toArray(),life:crateLife,t:crateT}),rush:()=>{rushNext=0},crate:()=>{crateT=0},night:()=>{dayT=150},open:()=>openCrate(),streak:(n)=>{streak=n},gull:()=>{gullT=0},gs:()=>gs.st,wx:(k)=>{S.wx={day:S.day,k}},seenAll:()=>{Object.keys(HELP).forEach(k=>S.seen[k]=1)},spin:()=>openSpin(),big:()=>{bigT=0},day:(d)=>{S.day=d;dayT=0},boss:()=>bossGo(),bossT:(v)=>{bossT=v},sell:()=>cust.map(c=>[c.want,c.want2,c.special,c.rare])};
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
