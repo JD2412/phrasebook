@@ -43,7 +43,7 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:-apple-system,system-
 .buy{border:0;border-radius:12px;background:#4ade80;color:#0b2a14;font-weight:900;font-size:13px;padding:9px 10px;min-width:84px;font-family:inherit;box-shadow:0 4px 0 #22a050}
 .buy.no{background:#3a465e;color:#9aa6c0;box-shadow:0 4px 0 #2a3448}
 .x{border:0;background:#1a2a44;color:#fff;font-size:18px;border-radius:10px;padding:4px 10px}
-#tip{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 96px);transform:translateX(-50%);background:#fff;color:#123;font-weight:800;border-radius:14px;padding:8px 14px;font-size:14px;text-align:center;width:max-content;max-width:90vw;pointer-events:none;transition:opacity .3s;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+#tip{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 182px);transform:translateX(-50%);background:#fff;color:#123;font-weight:800;border-radius:14px;padding:8px 14px;font-size:14px;text-align:center;width:max-content;max-width:90vw;pointer-events:none;transition:opacity .3s;box-shadow:0 4px 0 rgba(0,0,0,.2)}
 #modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:9}
 #modal[hidden]{display:none}
 #mb{background:#0f1b2e;border-radius:22px;padding:22px;text-align:center;width:min(330px,90vw)}
@@ -54,13 +54,21 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:-apple-system,system-
 .bb{font-size:15px;padding:12px 12px}
 .bb.q{background:#a78bfa;box-shadow:0 5px 0 #6d4fd1;color:#fff}.bb.z{background:#ff9f1c;box-shadow:0 5px 0 #c26d00}.bb.z.off{background:#8b95a8;box-shadow:0 5px 0 #5c6578;color:#e8ecf3}
 .bub.vip{background:#ffd23f;box-shadow:0 0 0 3px #fff,0 3px 0 rgba(0,0,0,.2)}
+#tools{display:flex;gap:6px;margin-top:6px;pointer-events:auto}
+.tb{width:42px;height:42px;border-radius:13px;border:0;background:rgba(0,30,60,.55);font-size:21px;position:relative;padding:0}
+.tb.dot::after{content:"";position:absolute;top:3px;right:3px;width:11px;height:11px;border-radius:50%;background:#ff3b5c;border:2px solid #fff}
+#review{background:rgba(40,170,90,.85)}#review.bad{background:rgba(120,120,140,.85)}
+#wheelBox{position:relative;width:250px;height:250px;margin:6px auto 12px}
+#wheel{width:250px;height:250px;transition:transform 4.2s cubic-bezier(.15,.7,.15,1)}
+#wheelBox::before{content:"";position:absolute;left:50%;top:-6px;transform:translateX(-50%);border:13px solid transparent;border-top:24px solid #fff;z-index:2;filter:drop-shadow(0 2px 0 rgba(0,0,0,.4))}
+.ach{opacity:.45}.ach.got{opacity:1}
 .qbar{height:8px;border-radius:6px;background:#2a3a58;margin-top:5px;overflow:hidden}.qbar i{display:block;height:100%;background:#a78bfa}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="labels"></div>
-<div id="hud"><div><div class="chip" id="money">💰 0</div><div class="chip" style="margin-top:6px;font-size:13px" id="rate">⭐ 1 · 0/min</div><div class="chip" id="mult" hidden></div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"><div class="chip" id="day">☀️ Day 1</div><div class="chip ev" id="rush" hidden></div><div class="chip ev" id="streak" hidden></div></div></div>
+<div id="hud"><div><div class="chip" id="money">💰 0</div><div class="chip" style="margin-top:6px;font-size:13px" id="rate">⭐ 1 · 0/min</div><div class="chip" id="mult" hidden></div><div id="tools"><button class="tb" id="spinB">🎰</button><button class="tb" id="achB">🏆</button><button class="tb" id="muteB">🔊</button></div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"><div class="chip" id="day">☀️ Day 1</div><div class="chip ev" id="rush" hidden></div><div class="chip ev" id="streak" hidden></div><div class="chip" id="review" hidden></div></div></div>
 <div id="tip"></div>
 <div id="bar"><button class="bb" id="manage">🛠️ Manage</button><button class="bb w" id="decor">🌴 Decor</button><button class="bb q" id="quests">🎯 Quests</button><button class="bb z" id="boost">⚡ 2×</button></div>
 <div id="sheet"></div>
@@ -86,16 +94,21 @@ const DECOR=[
  {n:"Sign",ic:"🪧",cost:60,pop:.5},{n:"Umbrella",ic:"⛱️",cost:200,pop:.6},{n:"Palm tree",ic:"🌴",cost:450,pop:.8},{n:"Flowers",ic:"🌺",cost:900,pop:.8},
  {n:"Lights",ic:"💡",cost:2500,pop:1.2},{n:"Speakers",ic:"🔊",cost:7000,pop:1.5},{n:"Fountain",ic:"⛲",cost:20000,pop:2},{n:"Arcade",ic:"🕹️",cost:60000,pop:2.5},
  {n:"Statue",ic:"🗿",cost:180000,pop:3},{n:"Big Screen",ic:"📺",cost:500000,pop:4}];
+const SHACK=[{n:"Fresh paint",ic:"🎨",cost:2000},{n:"Neon sign",ic:"✨",cost:15000},{n:"String lights",ic:"💡",cost:90000},{n:"Flags + gold counter",ic:"🚩",cost:500000}];
+const PETS=[{n:"Dog",ic:"🐶",cost:5000,b:.1,d:"+10% pay, digs up coins"},{n:"Cat",ic:"🐱",cost:40000,b:.2,d:"+20% pay, finds coins"},{n:"Parrot",ic:"🦜",cost:300000,b:.35,d:"+35% pay, chases seagulls away"}];
+const MGR_COST=50000;
 const SLOTS=[[-4.5,-2.3],[-1.5,-2.3],[1.5,-2.3],[4.5,-2.3],[-4.5,-5.9],[-1.5,-5.9],[1.5,-5.9],[4.5,-5.9]];
 
 /* ---------- save ---------- */
 const KEY="snackshack1";
-const fresh=()=>({money:30,earned:0,st:STATIONS.map((s,i)=>({own:i===0,lv:0,chef:0,stock:0})),decor:[],served:0,lost:0,day:1,last:Date.now(),tut:0,fr:0,run:0,vips:0,crates:0,boostEnd:0,boostCD:0,q:null});
+const fresh=()=>({money:30,earned:0,st:STATIONS.map((s,i)=>({own:i===0,lv:0,chef:0,stock:0})),decor:[],served:0,lost:0,day:1,last:Date.now(),tut:0,fr:0,run:0,vips:0,crates:0,boostEnd:0,boostCD:0,q:null,mgr:0,pets:[],shack:0,gold:0,ach:[],spins:0,spinDay:"",vipNext:0,critics:0,gulls:0,combos:0,bestStreak:0,wx:null,mute:0});
 let S=fresh();try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(o)S=Object.assign(fresh(),o)}catch(e){}
 const save=()=>{S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
-const popularity=()=>1+S.decor.reduce((a,i)=>a+DECOR[i].pop,0);
-const price=(i)=>STATIONS[i].price*(1+.4*S.st[i].lv)*(1+S.decor.length*.03)*(1+S.fr);
+const popularity=()=>1+S.decor.reduce((a,i)=>a+DECOR[i].pop,0)+S.shack;
+const wxK=()=>S.wx&&S.wx.day===S.day?S.wx.k:"sun";
+const wxPrice=(i)=>wxK()==="rain"?1.3:wxK()==="heat"&&(i===0||i===2||i===5)?2:1;
+const price=(i)=>STATIONS[i].price*(1+.4*S.st[i].lv)*(1+S.decor.length*.03)*(1+S.fr)*(S.st[i].lv>=10?1.5:1)*(S.st[i].lv>=25?2:1)*(1+.05*S.ach.length)*(1+.1*S.gold)*wxPrice(i);
 const bestPrice=()=>Math.max(...S.st.map((s,i)=>s.own?price(i):0));
 const cookT=(i)=>Math.max(.35,STATIONS[i].cook*Math.pow(.88,S.st[i].lv));
 const upCost=(i)=>Math.ceil((STATIONS[i].cost*.5+25)*Math.pow(1.6,S.st[i].lv));
@@ -117,10 +130,10 @@ const sand=new THREE.Mesh(new THREE.CylinderGeometry(30,32,1.2,40),M(0xf3d58a));
 box(20,.12,3.4,0xe8c070,0,.06,3.4);/* queue path */
 /* floor, back wall, awning */
 box(13.6,.1,8.6,0xd9b48a,0,.05,-3.9);box(13.6,1.1,3.6,0xc49a6c,0,.55,-6.2);
-box(14,4.2,.4,0xfff3d6,0,2.1,-8.3);box(.4,4.2,8.4,0xfff3d6,-6.9,2.1,-4.1);box(.4,4.2,8.4,0xfff3d6,6.9,2.1,-4.1);
+const walls=[box(14,4.2,.4,0xfff3d6,0,2.1,-8.3),box(.4,4.2,8.4,0xfff3d6,-6.9,2.1,-4.1),box(.4,4.2,8.4,0xfff3d6,6.9,2.1,-4.1)];
 for(let i=0;i<7;i++){const a=box(2,.25,2.4,i%2?0xffffff:0xff5d73,-6+i*2,4.5,-7.4);a.rotation.x=.35}
 /* counter */
-box(13.6,1.2,1,0x9c6b3e,0,.6,.6);box(13.9,.18,1.3,0xfff3d6,0,1.28,.6);
+box(13.6,1.2,1,0x9c6b3e,0,.6,.6);const ctop=box(13.9,.18,1.3,0xfff3d6,0,1.28,.6);
 /* sign */
 const signC=document.createElement("canvas");signC.width=512;signC.height=128;{const g=signC.getContext("2d");g.fillStyle="#ff5d73";g.fillRect(0,0,512,128);g.fillStyle="#fff";g.font="900 64px system-ui";g.textAlign="center";g.fillText("SNACK SHACK",256,88)}
 const sign=new THREE.Mesh(new THREE.BoxGeometry(8,2,.3),[M(0xff5d73),M(0xff5d73),M(0xff5d73),M(0xff5d73),new THREE.MeshStandardMaterial({map:new THREE.CanvasTexture(signC)}),M(0xff5d73)]);sign.position.set(0,5.9,-8.2);scene.add(sign);
@@ -145,7 +158,7 @@ for(let i=0;i<STATIONS.length;i++){const g=new THREE.Group();g.position.set(SLOT
  const chef=makePerson(0xffffff,0xf2c9a0,0x333333,true);chef.position.set(0,0,-1.25);chef.scale.setScalar(.85);chef.visible=false;g.add(chef);
  [body,top,pad].forEach(m=>m.userData.slot=i);icon.userData.slot=i;
  stObj.push({g,body,top,icon,pad,chef,cook:0,cooking:false,bob:0})}
-function refreshStations(){stObj.forEach((o,i)=>{const own=S.st[i].own;o.body.visible=o.top.visible=o.icon.visible=own;o.pad.visible=!own&&(i===0||S.st[i-1].own);o.chef.visible=own&&S.st[i].chef>0})}
+function refreshStations(){stObj.forEach((o,i)=>{const own=S.st[i].own;o.body.visible=o.top.visible=o.icon.visible=own;o.pad.visible=!own&&(i===0||S.st[i-1].own);o.chef.visible=own&&S.st[i].chef>0;o.top.material.color.setHex(S.st[i].lv>=25?0x7fe3ff:S.st[i].lv>=10?0xffd23f:0xffffff)})}
 
 /* people */
 function makePerson(shirt,skin,pants,hat){const p=new THREE.Group();
@@ -156,6 +169,32 @@ function makePerson(shirt,skin,pants,hat){const p=new THREE.Group();
  p.userData={legL,legR};return p}
 const SHIRTS=[0xff5d73,0x3fa9ff,0x4ade80,0xffd23f,0xa78bfa,0xff9f1c,0x2dd4bf,0xf472b6],SKINS=[0xf2c9a0,0xd9a066,0xa86b3c,0x6b4226,0xffe0bd];
 
+/* shack upgrades you can see */
+let bulbs=null,flags=null;
+function applyShack(){const L=S.shack;walls.forEach(w=>w.material.color.setHex(L>=1?0xc9f2e0:0xfff3d6));
+ sign.material.forEach(m=>{if(L>=2){m.emissive.setHex(m.map?0xffffff:0xff2d55);if(m.map)m.emissiveMap=m.map;m.emissiveIntensity=.6}else m.emissiveIntensity=0;m.needsUpdate=true});
+ if(L>=3&&!bulbs){bulbs=[];for(let k=0;k<14;k++){const c=[0xff5d73,0xffd23f,0x4ade80,0x3fa9ff][k%4];bulbs.push(box(.22,.22,.22,M(c,{emissive:c,emissiveIntensity:.5}),-6.5+k,3.75+.18*Math.abs(Math.sin(k*Math.PI/2.5)),-6.1))}}
+ if(L>=4&&!flags){flags=[];[-6.9,6.9].forEach((x,j)=>{box(.12,3,.12,0xdddddd,x,5.7,-8.3);flags.push(box(1.1,.65,.05,j?0x3fa9ff:0xff5d73,x+(j?-.55:.55),6.85,-8.3))})}
+ ctop.material.color.setHex(L>=4?0xffd23f:0xfff3d6);ctop.material.emissive.setHex(L>=4?0x6a4a00:0)}
+/* golden statues on the counter */
+const golds=[];function buildGold(){while(golds.length<Math.min(6,S.gold)){const k=golds.length,g=new THREE.Group(),gm=M(0xffd23f,{emissive:0x8a6a00,emissiveIntensity:.4,roughness:.3,metalness:.6});box(.36,.36,.3,gm,0,.18,0,g);box(.28,.28,.28,gm,0,.5,0,g);const h=new THREE.Mesh(new THREE.ConeGeometry(.18,.35,6),gm);h.position.y=.8;g.add(h);g.position.set(k%2?6.4-(k>>1)*.5:-6.4+(k>>1)*.5,1.37,.6);scene.add(g);golds.push(g)}}
+/* manager */
+let mgrObj=null;function buildMgr(){if(mgrObj||!S.mgr)return;mgrObj=makePerson(0x2b4c9e,0xd9a066,0x1d2b4f);box(.14,.5,.04,0xff5d73,0,1.15,.24,mgrObj);box(.4,.5,.06,0x9c6b3e,.45,1.15,.3,mgrObj);mgrObj.position.set(0,0,-.55);scene.add(mgrObj)}
+/* pets */
+const petObj=[];
+function buildPet(k){if(petObj[k])return;const g=new THREE.Group();
+ if(k===0){const c=0xb5783a;box(.9,.45,.42,c,0,.5,0,g);box(.46,.42,.42,c,.55,.8,0,g);box(.14,.2,.1,0x6b4226,.55,1.06,.16,g);box(.14,.2,.1,0x6b4226,.55,1.06,-.16,g);box(.12,.1,.12,0x222222,.8,.78,0,g);[[-.3,.15],[-.3,-.15],[.3,.15],[.3,-.15]].forEach(([x,z])=>box(.14,.3,.14,c,x,.15,z,g));g.userData.tail=box(.3,.1,.1,c,-.55,.7,0,g)}
+ else if(k===1){const c=0xff9f45;box(.7,.36,.32,c,0,.42,0,g);box(.38,.36,.36,c,.42,.68,0,g);box(.1,.16,.1,c,.42,.92,.12,g);box(.1,.16,.1,c,.42,.92,-.12,g);box(.06,.06,.02,0x2a7a2a,.62,.72,.08,g);[[-.22,.1],[-.22,-.1],[.22,.1],[.22,-.1]].forEach(([x,z])=>box(.1,.26,.1,c,x,.13,z,g));g.userData.tail=box(.08,.5,.08,c,-.38,.75,0,g)}
+ else{box(.4,.5,.35,0x2fbf4a,0,0,0,g);box(.34,.32,.32,0xff3b3b,0,.38,.06,g);box(.1,.12,.16,0xffd23f,0,.34,.28,g);g.userData.w1=box(.5,.06,.3,0x2a6cff,-.42,.05,0,g);g.userData.w2=box(.5,.06,.3,0x2a6cff,.42,.05,0,g);box(.16,.4,.1,0x2a6cff,0,-.35,-.15,g)}
+ g.position.set(k===2?0:-3+k*3,k===2?5:0,5.6);scene.add(g);petObj[k]={g,to:new THREE.Vector3(-3+k*3,0,5.6),wait:0,a:Math.random()*6}}
+/* seagull */
+const gull=new THREE.Group();{box(.8,.45,.5,0xffffff,0,0,0,gull);box(.36,.36,.36,0xffffff,0,.28,.38,gull);box(.12,.1,.28,0xff9f1c,0,.24,.66,gull);box(.06,.06,.02,0x222222,-.11,.34,.57,gull);box(.06,.06,.02,0x222222,.11,.34,.57,gull);gull.userData.w1=box(.9,.08,.4,0xbfc7d2,-.8,.1,0,gull);gull.userData.w2=box(.9,.08,.4,0xbfc7d2,.8,.1,0,gull);const h=new THREE.Mesh(new THREE.SphereGeometry(1.4,8,6),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));gull.add(h);gull.userData.hit=h}
+gull.visible=false;scene.add(gull);
+let gs={st:"off",t:0,i:0,a:new THREE.Vector3(),b:new THREE.Vector3()},gullT=55+Math.random()*30;
+/* rain */
+const RN=350,rainPos=new Float32Array(RN*6);for(let k=0;k<RN;k++){const x=-14+Math.random()*28,y=Math.random()*20,z=-8+Math.random()*24;rainPos.set([x,y,z,x+.15,y+.8,z],k*6)}
+const rainGeo=new THREE.BufferGeometry();rainGeo.setAttribute("position",new THREE.BufferAttribute(rainPos,3));
+const rain=new THREE.LineSegments(rainGeo,new THREE.LineBasicMaterial({color:0xd8ecff,transparent:true,opacity:.7}));rain.visible=false;rain.frustumCulled=false;scene.add(rain);
 /* decor spots */
 const DSPOT=[[-5.5,1,7.4],[5.5,1,7.4],[-2,1,7.6],[2,1,7.6],[-5,1,10.4],[5,1,10.4],[0,1,10.6],[-2.6,1,13],[2.6,1,13],[0,1,15.2]];
 const decorObj=[];
@@ -185,20 +224,32 @@ const QX=[-5,-3,-1,1,3,5],QZ=2.6;
 let cust=[];const ENTRY=new THREE.Vector3(11,0,4.4),EXIT=new THREE.Vector3(-11,0,4.4);
 function freeSlot(){const used=new Set(cust.filter(c=>c.state!=="leave").map(c=>c.slot));const free=QX.map((_,i)=>i).filter(i=>!used.has(i));return free.length?free[Math.floor(Math.random()*free.length)]:-1}
 function spawn(){const slot=freeSlot();if(slot<0)return;const owned=S.st.map((s,i)=>s.own?i:-1).filter(i=>i>=0);const want=owned[Math.floor(Math.random()*owned.length)];
- const vip=S.served>=10&&Math.random()<.08;
- const p=makePerson(vip?0xffd23f:SHIRTS[Math.floor(Math.random()*8)],SKINS[Math.floor(Math.random()*5)],[0x274472,0x333333,0x6b4e2e,0x1f5f3a][Math.floor(Math.random()*4)]);p.position.copy(ENTRY);scene.add(p);
+ let vip=S.served>=10&&Math.random()<.08;if(S.vipNext>0){vip=true;S.vipNext--}
+ const critic=!vip&&S.served>=30&&criticCD<=0&&Math.random()<.15;if(critic)criticCD=60+Math.random()*60;
+ const want2=!vip&&!critic&&owned.length>1&&S.served>=15&&Math.random()<.14?owned[Math.floor(Math.random()*owned.length)]:null;
+ const p=makePerson(vip?0xffd23f:critic?0x3b2a5c:SHIRTS[Math.floor(Math.random()*8)],SKINS[Math.floor(Math.random()*5)],[0x274472,0x333333,0x6b4e2e,0x1f5f3a][Math.floor(Math.random()*4)]);p.position.copy(ENTRY);scene.add(p);
  if(vip){const gm=M(0xffd23f,{emissive:0xb08000,emissiveIntensity:.6});box(.7,.22,.7,gm,0,2.4,0,p);[-.25,0,.25].forEach(x=>box(.14,.24,.14,gm,x,2.62,0,p));tip("👑 A VIP is coming! Serve them fast for 5× pay!");beep(1046,.1);setTimeout(()=>beep(1318,.15),110)}
+ if(critic){box(.7,.08,.7,0x111111,0,2.33,0,p);box(.48,.5,.48,0x111111,0,2.6,0,p);box(.5,.08,.5,0xff3b5c,0,2.42,0,p);tip("📝 A food critic is here! Serve them fast for a great review.",4000);beep(392,.12);setTimeout(()=>beep(523,.15),130)}
+ if(want2!=null)p.scale.setScalar(.78);
  const el=document.createElement("div");el.className="lbl";$("labels").appendChild(el);
- cust.push({p,slot,want,state:"walk",way:[new THREE.Vector3(QX[slot],0,4.4)],target:new THREE.Vector3(QX[slot],0,QZ),pat:vip?18:30,patMax:vip?18:30,vip,el,t:0})}
+ cust.push({p,slot,want,state:"walk",way:[new THREE.Vector3(QX[slot],0,4.4)],target:new THREE.Vector3(QX[slot],0,QZ),pat:vip?18:critic?16:want2!=null?36:30,patMax:vip?18:critic?16:want2!=null?36:30,vip,critic,want2,el,t:0})}
 function leave(c,happy){c.state="leave";c.way=[new THREE.Vector3(c.p.position.x,0,4.4)];c.target=EXIT.clone();c.el.innerHTML=happy?'<div class="bub">😋</div>':'<div class="bub">😠</div>';setTimeout(()=>{if(c.el)c.el.innerHTML=""},1200)}
 
 /* ---------- cooking + serving ---------- */
 function startCook(i){const o=stObj[i];if(!S.st[i].own||o.cooking||S.st[i].stock>=3)return false;o.cooking=true;o.cook=0;return true}
 let streak=0,rushLeft=0,rushNext=100+Math.random()*80,nightF=0;
-function mult(){return (Date.now()<S.boostEnd?2:1)*(rushLeft>0?1.25:1)*(1+Math.min(1,streak/50))*(nightF>.5?1.2:1)}
-function serveAll(){for(const c of cust){if(c.state!=="wait")continue;const s=S.st[c.want];if(s.stock>0){s.stock--;streak++;const v=price(c.want)*(c.pat>c.patMax*.6?1.2:1)*(c.vip?5:1)*mult();S.money+=v;S.earned+=v;S.run+=v;S.served++;earnLog.push([performance.now(),v]);floatAt(c.p.position,(c.vip?"👑 +💰":"+💰")+fmt(v),c.vip?"#fff36b":"#ffd23f");
+function mult(){return (Date.now()<S.boostEnd?2:1)*(rushLeft>0?1.25:1)*(1+Math.min(1,streak/50))*(nightF>.5?1.2:1)*(1+S.pets.reduce((a,k)=>a+PETS[k].b,0))}
+function spawnMul(){return (rushLeft>0?2.5:1)*(reviewT>0?(reviewGood?1.6:.7):1)*(wxK()==="rain"?.75:wxK()==="heat"?1.15:1)}
+let reviewT=0,reviewGood=true,criticCD=40;
+function canServe(c){const a=S.st[c.want];if(c.want2==null)return a.stock>0;if(c.want2===c.want)return a.stock>1;return a.stock>0&&S.st[c.want2].stock>0}
+function serveAll(){for(const c of cust){if(c.state!=="wait"||!canServe(c))continue;S.st[c.want].stock--;if(c.want2!=null)S.st[c.want2].stock--;streak++;S.bestStreak=Math.max(S.bestStreak,streak);
+   let base=price(c.want);if(c.want2!=null)base=(base+price(c.want2))*1.5;
+   const v=base*(c.pat>c.patMax*.6?1.2:1)*(c.vip?5:1)*(c.critic?3:1)*mult();S.money+=v;S.earned+=v;S.run+=v;S.served++;earnLog.push([performance.now(),v]);
+   floatAt(c.p.position,(c.vip?"👑 +💰":c.critic?"📝 +💰":c.want2!=null?"🍱 +💰":"+💰")+fmt(v),c.vip||c.critic?"#fff36b":"#ffd23f");
    qp("serve",1);qp("earn",v);qp("streak",streak,true);if(rushLeft>0)qp("rush",1);if(c.vip){S.vips++;qp("vip",1);beep(1318,.12)}
-   if(streak>0&&streak%25===0){tip(`⚡ ${streak} in a row! Pay +${Math.round(Math.min(1,streak/50)*100)}%`);beep(1175,.15)}leave(c,true);beep(880,.08);if(S.tut===1){S.tut=2;tip("Nice! 💰 Use it to unlock new food and hire chefs in 🛠️ Manage.")}}}}
+   if(c.want2!=null)S.combos++;
+   if(c.critic){S.critics++;reviewT=90;reviewGood=true;tip("📝 ⭐⭐⭐⭐⭐ The critic loved it! Extra customers for 90 s!",4000);beep(784,.1);setTimeout(()=>beep(1046,.1),110);setTimeout(()=>beep(1318,.2),220)}
+   if(streak>0&&streak%25===0){tip(`⚡ ${streak} in a row! Pay +${Math.round(Math.min(1,streak/50)*100)}%`);beep(1175,.15)}leave(c,true);beep(880,.08);if(S.tut===1){S.tut=2;tip("Nice! 💰 Use it to unlock new food and hire chefs in 🛠️ Manage.")}}}
 let earnLog=[];
 
 /* ---------- labels ---------- */
@@ -212,11 +263,12 @@ const stLbl=STATIONS.map((s,i)=>{const e=document.createElement("div");e.classNa
 const ray=new THREE.Raycaster(),mv=new THREE.Vector2();
 cv.addEventListener("pointerdown",(e)=>{mv.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(mv,cam);
  if(crate.visible&&ray.intersectObject(crate,false).length){openCrate();return}
+ if((gs.st==="in"||gs.st==="sit")&&ray.intersectObject(gull.userData.hit,false).length){shoo(true);return}
  const hits=ray.intersectObjects(stObj.flatMap(o=>[o.body,o.top,o.pad,o.icon]),false).filter(h=>h.object.visible);
  if(hits.length){const i=hits[0].object.userData.slot;if(S.st[i].own){if(startCook(i)){beep(520,.05);stObj[i].bob=1;if(S.tut===0){S.tut=1;tip("Cooking! When it's ready, the customer who wants it pays you.")}}else if(S.st[i].stock>=3)tip("That station is full (3 ready). Wait for a customer!")}else buyStation(i)}});
 
 /* ---------- sound ---------- */
-let AC=null;function beep(f,d,t){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=t||"triangle";o.frequency.setValueAtTime(f,AC.currentTime);o.frequency.exponentialRampToValueAtTime(f*1.5,AC.currentTime+d);g.gain.setValueAtTime(.06,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+let AC=null;function beep(f,d,t){if(S.mute)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=t||"triangle";o.frequency.setValueAtTime(f,AC.currentTime);o.frequency.exponentialRampToValueAtTime(f*1.5,AC.currentTime+d);g.gain.setValueAtTime(.06,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
 
 /* ---------- tips + modal ---------- */
 let tipT=null;function tip(t,ms){const e=$("tip");e.textContent=t;e.style.opacity=1;clearTimeout(tipT);tipT=setTimeout(()=>e.style.opacity=0,ms||3500)}
@@ -228,7 +280,7 @@ function buyStation(i){if(i>0&&!S.st[i-1].own)return;const c=STATIONS[i].cost;if
  S.money-=c;S.st[i].own=true;refreshStations();save();beep(523,.1);setTimeout(()=>beep(784,.15),120);burstStation(i);
  modal(`<div class="big">${STATIONS[i].ic}</div><h2>${STATIONS[i].n} unlocked!</h2><p>Customers will start ordering ${STATIONS[i].ic}. Each one pays 💰${fmt(price(i))}.</p><button class="buy" onclick="closeM()">Let's cook!</button>`);renderSheet()}
 function burstStation(i){const o=stObj[i];o.bob=1.5;floatAt(o.g.position,"✨ NEW!","#4ade80")}
-window.upg=(i)=>{const c=upCost(i);if(S.money<c||S.st[i].lv>=maxLv)return;S.money-=c;S.st[i].lv++;beep(660,.08);stObj[i].bob=1;save();renderSheet()};
+window.upg=(i)=>{const c=upCost(i);if(S.money<c||S.st[i].lv>=maxLv)return;S.money-=c;S.st[i].lv++;beep(660,.08);stObj[i].bob=1;const L=S.st[i].lv;if(L===10||L===25){stObj[i].bob=2;floatAt(stObj[i].g.position,L===10?"⭐ ×1.5!":"💎 ×2!","#fff36b");tip(`${STATIONS[i].ic} ${STATIONS[i].n} hit Lv ${L}: price ${L===10?"×1.5":"×2"}!`);setTimeout(()=>beep(1046,.15),100)}refreshStations();save();renderSheet()};
 window.hire=(i)=>{const c=chefCost(i);if(S.money<c||S.st[i].chef>=3)return;S.money-=c;S.st[i].chef++;refreshStations();beep(587,.1);setTimeout(()=>beep(880,.12),100);save();renderSheet();if(S.st[i].chef===1)tip(`👨‍🍳 Your chef cooks ${STATIONS[i].ic} by themselves now!`)};
 window.buyD=(i)=>{const d=DECOR[i];if(S.money<d.cost||S.decor.includes(i))return;S.money-=d.cost;S.decor.push(i);buildDecor(i);beep(700,.1);setTimeout(()=>beep(1046,.12),100);save();renderSheet();tip(`${d.ic} More customers will come! ⭐ ${popularity().toFixed(1)}`)};
 
@@ -249,11 +301,79 @@ const frNeed=()=>5e6*Math.pow(10,S.fr);
 const canFr=()=>S.st.every(s=>s.own)&&S.run>=frNeed();
 window.askFr=()=>{if(!canFr())return;const T=THEMES[(S.fr+1)%THEMES.length];modal(`<div class="big">${T.ic}</div><h2>Open a ${T.n} franchise?</h2><p>You start a new shack in a new place with 💰30. Your foods and decor reset, but every food pays <b>×${S.fr+2}</b> forever.</p><button class="buy" onclick="goFr()">Let's go!</button> <button class="buy no" onclick="closeM()">Not yet</button>`)};
 window.goFr=()=>{if(!canFr())return;S.fr++;S.money=30;S.run=0;S.st=fresh().st;S.decor.forEach(i=>{if(decorObj[i])scene.remove(decorObj[i].g)});decorObj.length=0;S.decor=[];
- stObj.forEach(o=>{o.cooking=false;o.cook=0});cust.forEach(c=>{scene.remove(c.p);c.el.remove()});cust=[];applyTheme();refreshStations();S.q=null;save();sheet=null;renderSheet();
+ stObj.forEach(o=>{o.cooking=false;o.cook=0});cust.forEach(c=>{scene.remove(c.p);c.el.remove()});cust=[];applyTheme();refreshStations();S.q=null;newWeather(false);save();sheet=null;renderSheet();
  const T=theme();modal(`<div class="big">${T.ic}</div><h2>Welcome to ${T.n}!</h2><p>Franchise #${S.fr+1}. Everything pays ×${S.fr+1} here.</p><button class="buy" onclick="closeM()">Open the shack!</button>`);beep(523,.1);setTimeout(()=>beep(659,.1),120);setTimeout(()=>beep(1046,.2),240)};
 /* ---------- 2x boost ---------- */
 $("boost").onclick=()=>{const now=Date.now();if(now<S.boostEnd)return tip("⚡ 2× pay is already on!");if(now<S.boostCD)return tip(`⚡ The 2× boost is recharging: ${Math.ceil((S.boostCD-now)/60000)} min left`);
  S.boostEnd=now+120000;S.boostCD=now+600000;save();tip("⚡ 2× PAY for 2 minutes! Cook cook cook!");beep(660,.08);setTimeout(()=>beep(990,.08),90);setTimeout(()=>beep(1320,.15),180)};
+/* ---------- seagull ---------- */
+function shoo(byTap){if(gs.st==="off"||gs.st==="out")return;gs.st="out";gs.t=0;gs.a.copy(gull.position);gs.b.set(gull.position.x>0?14:-14,12,-6);
+ if(byTap){S.gulls++;const v=bestPrice()*3;S.money+=v;S.earned+=v;S.run+=v;floatAt(gull.position,"🐦 Shoo! +💰"+fmt(v),"#fff");beep(1200,.06);setTimeout(()=>beep(900,.08),70)}}
+function gullStep(dt,t){if(gs.st==="off"){if(S.served<20)return;gullT-=dt;if(gullT>0)return;gullT=50+Math.random()*35;
+  const c=S.st.map((s,i)=>s.own&&s.stock>0?i:-1).filter(i=>i>=0);if(!c.length)return;gs.i=c[Math.floor(Math.random()*c.length)];
+  const side=Math.random()<.5?-1:1;gs.a.set(side*14,12,7);gs.b.copy(stObj[gs.i].g.position).add(new THREE.Vector3(.5,1.85,.3));gs.st="in";gs.t=0;gull.visible=true;gull.position.copy(gs.a);beep(1500,.05);setTimeout(()=>beep(1300,.07),80);tip("🐦 A seagull wants your food! Tap it to shoo it away!");return}
+ gs.t+=dt;const w=gs.st==="sit"?Math.sin(t/300)*.15:Math.sin(t/70)*.7;gull.userData.w1.rotation.z=w;gull.userData.w2.rotation.z=-w;
+ if(gs.st==="in"){const k=Math.min(1,gs.t/1.8);gull.position.lerpVectors(gs.a,gs.b,k);gull.position.y+=Math.sin(k*Math.PI)*2;gull.rotation.y=Math.atan2(gs.b.x-gs.a.x,gs.b.z-gs.a.z);if(k>=1){gs.st="sit";gs.t=0;gull.rotation.y=0}}
+ else if(gs.st==="sit"){if(S.pets.includes(2)&&gs.t>.8){shoo(false);tip("🦜 Your parrot chased the seagull away!");S.gulls++;return}
+  if(gs.t>3.8){const s=S.st[gs.i];if(s.stock>0){s.stock--;floatAt(gull.position,"🐦 stole "+STATIONS[gs.i].ic,"#ff5d73");beep(200,.12,"sawtooth")}shoo(false)}}
+ else{const k=Math.min(1,gs.t/1.6);gull.position.lerpVectors(gs.a,gs.b,k);gull.rotation.y=Math.atan2(gs.b.x-gs.a.x,gs.b.z-gs.a.z);if(k>=1){gs.st="off";gull.visible=false}}
+ if(gs.st==="in"||gs.st==="sit"){const [x,y]=toScreen(gull.position,1.2);gLbl.style.left=x+"px";gLbl.style.top=y+"px";gLbl.innerHTML='<div class="pad" style="background:#ff5d73;border-color:#fff">🐦 SHOO!</div>'}else gLbl.innerHTML=""}
+const gLbl=document.createElement("div");gLbl.className="lbl";$("labels").appendChild(gLbl);
+/* ---------- weather ---------- */
+const WX={sun:["☀️","Sunny"],rain:["🌧️","Rainy day: fewer customers, but prices +30%"],heat:["🥵","Heatwave! 🍋 🍦 🥤 sell for double"]};
+function newWeather(announce){const r=Math.random();S.wx={day:S.day,k:S.day<2?"sun":r<.6?"sun":r<.8?"rain":"heat"};if(announce&&S.wx.k!=="sun")setTimeout(()=>tip(WX[S.wx.k][0]+" "+WX[S.wx.k][1],4500),3800)}
+if(!S.wx||S.wx.day!==S.day)newWeather(false);
+const wxTint={rain:new THREE.Color(0x7d8b9c),heat:new THREE.Color(0xffc27a)};
+/* ---------- trophies ---------- */
+const ACH=[["serve1","🍽️","Serve 100 customers",()=>S.served>=100],["serve2","🍽️","Serve 1,000 customers",()=>S.served>=1000],["serve3","🏅","Serve 10,000 customers",()=>S.served>=10000],
+ ["vip1","👑","Serve 10 VIPs",()=>S.vips>=10],["vip2","👑","Serve 100 VIPs",()=>S.vips>=100],["crate","📦","Open 10 mystery crates",()=>S.crates>=10],["streak","⚡","Get a 50 streak",()=>S.bestStreak>=50],
+ ["combo","🍱","Serve 25 combo orders",()=>S.combos>=25],["critic","📝","Impress 5 food critics",()=>S.critics>=5],["gull","🐦","Shoo 10 seagulls",()=>S.gulls>=10],
+ ["foods","🍣","Own all 8 foods",()=>S.st.every(s=>s.own)],["decor","🌴","Build all decor",()=>S.decor.length>=DECOR.length],["max","💎","Get a food to level 25",()=>S.st.some(s=>s.lv>=25)],
+ ["chefs","👨‍🍳","Have 24 chefs",()=>S.st.reduce((a,s)=>a+s.chef,0)>=24],["mgr","🧑‍💼","Hire a manager",()=>S.mgr>0],["shack","🏠","Fully upgrade the shack",()=>S.shack>=SHACK.length],["pets","🐾","Adopt all 3 pets",()=>S.pets.length>=3],
+ ["gold","🗿","Win a golden statue",()=>S.gold>0],["fr1","🏙️","Open a franchise",()=>S.fr>=1],["fr4","🚀","Reach the Space franchise",()=>S.fr>=4],["rich","💰","Earn 💰1B in total",()=>S.earned>=1e9]];
+function checkAch(){for(const a of ACH){if(!S.ach.includes(a[0])&&a[3]()){S.ach.push(a[0]);S.spins++;tip(`🏆 Trophy: ${a[2]}! +5% pay forever + a free 🎰 spin`,4500);beep(784,.1);setTimeout(()=>beep(988,.1),110);setTimeout(()=>beep(1318,.25),220);save();if(sheet==="a")renderSheet()}}}
+/* ---------- daily spin ---------- */
+const today=()=>new Date().toDateString();
+const spinReady=()=>S.spinDay!==today()||S.spins>0;
+const PRIZES=[{ic:"💰",t:"Cash",w:20,c:"#ffd23f",f:()=>cash(25)},{ic:"⚡",t:"2× pay for 3 min",w:14,c:"#ff9f1c",f:()=>{S.boostEnd=Math.max(Date.now(),S.boostEnd)+180000}},
+ {ic:"💰",t:"Big cash",w:14,c:"#4ade80",f:()=>cash(70)},{ic:"🍽️",t:"Every station full",w:14,c:"#3fa9ff",f:()=>{S.st.forEach(s=>{if(s.own)s.stock=3});serveAll()}},
+ {ic:"👑",t:"Next 5 customers are VIPs",w:12,c:"#a78bfa",f:()=>{S.vipNext+=5}},{ic:"💰",t:"Cash",w:16,c:"#ff5d73",f:()=>cash(25)},
+ {ic:"💎",t:"JACKPOT",w:5,c:"#2dd4bf",f:()=>cash(250)},{ic:"🗿",t:"Golden statue: +10% pay forever",w:5,c:"#f5b400",f:()=>{S.gold++;buildGold()}}];
+let lastCash=0;function cash(n){const v=Math.max(100,bestPrice()*n);lastCash=v;S.money+=v;S.earned+=v;S.run+=v}
+function drawWheel(){const c=document.createElement("canvas");c.width=c.height=500;const g=c.getContext("2d"),n=PRIZES.length;
+ PRIZES.forEach((p,k)=>{const a0=-Math.PI/2+k*2*Math.PI/n,a1=a0+2*Math.PI/n;g.beginPath();g.moveTo(250,250);g.arc(250,250,245,a0,a1);g.closePath();g.fillStyle=p.c;g.fill();g.strokeStyle="#fff";g.lineWidth=5;g.stroke();
+  g.save();g.translate(250,250);g.rotate((a0+a1)/2);g.font="64px system-ui";g.textAlign="center";g.textBaseline="middle";g.fillText(p.ic,165,4);g.restore()});
+ g.beginPath();g.arc(250,250,38,0,7);g.fillStyle="#fff";g.fill();return c.toDataURL()}
+let spinning=false;
+window.openSpin=()=>{const ready=spinReady();modal(`<h2>🎰 Lucky Spin</h2><div id="wheelBox"><img id="wheel" src="${drawWheel()}"></div><p id="spinMsg">${ready?(S.spins>0&&S.spinDay===today()?`You have ${S.spins} bonus spin${S.spins>1?"s":""} from trophies!`:"One free spin every day!"):"Come back tomorrow for another free spin! 🏆 Trophies also give spins."}</p>${ready?'<button class="buy" id="spinGo" onclick="doSpin()">SPIN!</button> ':""}<button class="buy no" onclick="if(!window.__sp)closeM()">Close</button>`)};
+window.doSpin=()=>{if(spinning||!spinReady())return;spinning=true;window.__sp=1;if(S.spinDay!==today())S.spinDay=today();else S.spins--;save();
+ const tot=PRIZES.reduce((a,p)=>a+p.w,0);let r=Math.random()*tot,k=0;while(r>PRIZES[k].w){r-=PRIZES[k].w;k++}
+ const seg=360/PRIZES.length,deg=360*6+(360-(k*seg+seg/2))+(Math.random()-.5)*seg*.6;$("spinGo").remove();
+ const w=$("wheel");requestAnimationFrame(()=>{w.style.transform=`rotate(${deg}deg)`});let tick=0;const ti=setInterval(()=>{beep(900+Math.random()*200,.03);if(++tick>24)clearInterval(ti)},160);
+ setTimeout(()=>{const P=PRIZES[k];P.f();spinning=false;window.__sp=0;save();$("spinMsg").innerHTML=`<b style="font-size:22px">${P.ic} ${P.t}${P.ic==="💰"||P.ic==="💎"?" +💰"+fmt(lastCash):""}!</b>`;beep(784,.1);setTimeout(()=>beep(1046,.1),110);setTimeout(()=>beep(1568,.25),220);
+  if(spinReady())$("spinMsg").insertAdjacentHTML("afterend",'<button class="buy" id="spinGo" onclick="openSpin()">Spin again</button> ')},4400)};
+$("spinB").onclick=()=>openSpin();
+$("achB").onclick=()=>{sheet=sheet==="a"?null:"a";renderSheet()};
+/* ---------- music ---------- */
+let musI=null,mk=0;const MEL=[523,659,784,659,587,698,880,698,523,659,784,1046,880,784,659,587],BASS=[131,175,196,165];
+function tone(f,d,v,type){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d+.05)}
+function music(){if(S.mute||musI)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){return}
+ musI=setInterval(()=>{if(S.mute||document.hidden||AC.state!=="running")return;if(mk%2===0)tone(MEL[(mk>>1)%16],.22,.022,"triangle");if(mk%8===0)tone(BASS[(mk>>3)%4],.7,.035,"sine");if(mk%4===2)tone(BASS[(mk>>3)%4]*2,.12,.012,"square");mk++},150)}
+document.addEventListener("pointerdown",()=>music());
+function muteUI(){$("muteB").textContent=S.mute?"🔇":"🔊"}muteUI();
+$("muteB").onclick=()=>{S.mute=S.mute?0:1;if(S.mute){clearInterval(musI);musI=null}else music();muteUI();save()};
+/* ---------- manager, shack, pets ---------- */
+window.buyMgr=()=>{if(S.mgr||S.money<MGR_COST)return;S.money-=MGR_COST;S.mgr=1;buildMgr();save();renderSheet();beep(587,.1);setTimeout(()=>beep(880,.15),110);tip("🧑‍💼 Your manager now cooks at every station that has no chef!",4500)};
+window.buyShack=()=>{const u=SHACK[S.shack];if(!u||S.money<u.cost)return;S.money-=u.cost;S.shack++;applyShack();save();renderSheet();beep(700,.1);setTimeout(()=>beep(1046,.15),100);tip(`${u.ic} ${u.n}! ⭐ +1 popularity`)};
+window.buyPet=(k)=>{if(S.pets.includes(k)||S.money<PETS[k].cost)return;S.money-=PETS[k].cost;S.pets.push(k);buildPet(k);save();renderSheet();beep(880,.08);setTimeout(()=>beep(1175,.12),90);tip(`${PETS[k].ic} Welcome, ${PETS[k].n}! ${PETS[k].d}`,4000)};
+let petCoinT=30;
+function petStep(dt,t){petObj.forEach((o,k)=>{if(!o)return;const g=o.g;
+ if(k===2){o.a+=dt*.6;g.position.set(Math.cos(o.a)*4.5,5.2+Math.sin(t/400)*.3,3+Math.sin(o.a)*2.2);g.rotation.y=-o.a;const w=Math.sin(t/80)*.6;g.userData.w1.rotation.z=w;g.userData.w2.rotation.z=-w;return}
+ const d=o.to.clone().sub(g.position);d.y=0;const L=d.length();
+ if(L>.1){g.position.add(d.normalize().multiplyScalar(Math.min(L,dt*1.6)));g.rotation.y=Math.atan2(d.x,d.z)-Math.PI/2;g.position.y=Math.abs(Math.sin(t/90))*.06}
+ else{o.wait-=dt;if(o.wait<=0){o.wait=1+Math.random()*3;o.to.set(-5+Math.random()*10,0,5.1+Math.random()*1.1)}}
+ if(g.userData.tail)g.userData.tail.rotation.z=Math.sin(t/(k?300:90))*.5});
+ if(S.pets.length){petCoinT-=dt;if(petCoinT<=0){petCoinT=25+Math.random()*15;const k=S.pets[Math.floor(Math.random()*S.pets.length)],o=petObj[k];if(o){const v=bestPrice()*2;S.money+=v;S.earned+=v;S.run+=v;floatAt(o.g.position,PETS[k].ic+" found 💰"+fmt(v),"#ffd23f");beep(1318,.06)}}}}
 /* ---------- sheet ---------- */
 let sheet=null;
 $("quests").onclick=()=>{sheet=sheet==="q"?null:"q";renderSheet()};$("manage").onclick=()=>{sheet=sheet==="m"?null:"m";renderSheet()};$("decor").onclick=()=>{sheet=sheet==="d"?null:"d";renderSheet()};
@@ -261,24 +381,30 @@ window.closeS=()=>{sheet=null;renderSheet()};
 function b(can,label,fn,fix){return `<button class="buy ${can?"":"no"}${fix?" fix":""}" onclick="${fn}">${label}</button>`}
 function renderSheet(){const el=$("sheet");if(!sheet){el.classList.remove("open");return}el.classList.add("open");let h="";
  if(sheet==="m"){h+=`<h2>🛠️ Manage <button class="x" onclick="closeS()">✕</button></h2>`;
+  h+=`<div class="card"><div class="ic">🧑‍💼</div><div class="info"><b>Manager</b><small>Cooks at every station with no chef, even while you're away</small></div>${S.mgr?'<button class="buy no">✓ Hired</button>':b(S.money>=MGR_COST,"💰 "+fmt(MGR_COST),"buyMgr()")}</div>`;
   S.st.forEach((s,i)=>{const T=STATIONS[i];if(!s.own){if(i===0||S.st[i-1].own)h+=`<div class="card"><div class="ic">🔒</div><div class="info"><b>${T.ic} ${T.n}</b><small>New food: 💰${fmt(T.price)} each</small></div>${b(S.money>=T.cost,"💰 "+fmt(T.cost),`buySt(${i})`)}</div>`;return}
-   h+=`<div class="card"><div class="ic">${T.ic}</div><div class="info"><b>${T.n} · Lv ${s.lv}</b><small>💰${fmt(price(i))} each · ${cookT(i).toFixed(1)}s to cook · 👨‍🍳 ${s.chef}/3</small></div><div style="display:flex;flex-direction:column;gap:6px">${s.lv>=maxLv?'<button class="buy no">MAX</button>':b(S.money>=upCost(i),"⬆️ "+fmt(upCost(i)),`upg(${i})`)}${s.chef>=3?'<button class="buy no">3 chefs</button>':b(S.money>=chefCost(i),"👨‍🍳 "+fmt(chefCost(i)),`hire(${i})`)}</div></div>`});
+   h+=`<div class="card"><div class="ic">${T.ic}</div><div class="info"><b>${T.n} · Lv ${s.lv}${s.lv>=25?" 💎":s.lv>=10?" ⭐":""}</b><small>💰${fmt(price(i))} each · ${cookT(i).toFixed(1)}s to cook · 👨‍🍳 ${s.chef}/3${s.lv<10?` · ⭐ ×1.5 at Lv 10`:s.lv<25?` · 💎 ×2 at Lv 25`:""}</small></div><div style="display:flex;flex-direction:column;gap:6px">${s.lv>=maxLv?'<button class="buy no">MAX</button>':b(S.money>=upCost(i),"⬆️ "+fmt(upCost(i)),`upg(${i})`)}${s.chef>=3?'<button class="buy no">3 chefs</button>':b(S.money>=chefCost(i),"👨‍🍳 "+fmt(chefCost(i)),`hire(${i})`)}</div></div>`});
   {const T=THEMES[(S.fr+1)%THEMES.length],all=S.st.every(s=>s.own),f=Math.min(1,S.run/frNeed());
    h+=`<h3>🏢 Franchise</h3><div class="card"><div class="ic">${T.ic}</div><div class="info"><b>New shack: ${T.n}</b><small>${all?"✅":"⬜"} All 8 foods · ${f>=1?"✅":"⬜"} Earn 💰${fmt(frNeed())} here (${fmt(S.run)})<br>Reward: everything pays ×${S.fr+2} forever</small><div class="qbar"><i style="width:${f*100}%"></i></div></div>${b(canFr(),"Open",`askFr()`,1)}</div>`}
   h+=`<h3>📊 Served ${S.served} · 👑 VIPs ${S.vips} · 📦 Crates ${S.crates} · Walked away ${S.lost} · Earned 💰${fmt(S.earned)}${S.fr?` · Franchise #${S.fr+1} ${theme().ic}`:""}</h3>`}
+ else if(sheet==="a"){h+=`<h2>🏆 Trophies ${S.ach.length}/${ACH.length} <button class="x" onclick="closeS()">✕</button></h2><h3>Each trophy: +5% pay forever and a free 🎰 spin. Now: +${S.ach.length*5}%${S.gold?` · 🗿 ×${S.gold} statues +${S.gold*10}%`:""}</h3>`;
+  ACH.forEach(a=>{const got=S.ach.includes(a[0]);h+=`<div class="card ach ${got?"got":""}"><div class="ic">${got?a[1]:"🔒"}</div><div class="info"><b>${a[2]}</b><small>${got?"✅ Done":"Not yet"}</small></div></div>`})}
  else if(sheet==="q"){h+=`<h2>🎯 Quests <button class="x" onclick="closeS()">✕</button></h2><h3>Finish them for big rewards. New quests every day once these are claimed.</h3>`;
   (S.q?S.q.list:[]).forEach((x,j)=>{const D=QDEF[x.k],done=x.have>=x.n;h+=`<div class="card"><div class="ic">${D[0]}</div><div class="info"><b>${D[1].replace("{n}",x.k==="earn"?fmt(x.n):x.n)}</b><small>${x.k==="earn"?fmt(x.have):Math.floor(x.have)} / ${x.k==="earn"?fmt(x.n):x.n}</small><div class="qbar"><i style="width:${Math.min(1,x.have/x.n)*100}%"></i></div></div>${x.claimed?'<button class="buy no fix">✓ Done</button>':b(done,"🎁 💰"+fmt(x.rew),`claimQ(${j})`,1)}</div>`})}
  else{h+=`<h2>🌴 Decor · ⭐ ${popularity().toFixed(1)} <button class="x" onclick="closeS()">✕</button></h2><h3>Decor brings more customers and +3% tips each.</h3>`;
+  h+=`<h3>🏠 Shack upgrades (+1 ⭐ each)</h3>`;SHACK.forEach((u,k)=>{h+=`<div class="card"><div class="ic">${u.ic}</div><div class="info"><b>${u.n}</b><small>⭐ +1</small></div>${S.shack>k?'<button class="buy no">✓ Built</button>':S.shack===k?b(S.money>=u.cost,"💰 "+fmt(u.cost),"buyShack()"):'<button class="buy no fix">🔒</button>'}</div>`});
+  h+=`<h3>🐾 Pets</h3>`;PETS.forEach((q,k)=>{h+=`<div class="card"><div class="ic">${q.ic}</div><div class="info"><b>${q.n}</b><small>${q.d}</small></div>${S.pets.includes(k)?'<button class="buy no">✓ Adopted</button>':b(S.money>=q.cost,"💰 "+fmt(q.cost),`buyPet(${k})`)}</div>`});
+  h+=`<h3>🌴 Decor</h3>`;
   DECOR.forEach((d,i)=>{const own=S.decor.includes(i);h+=`<div class="card"><div class="ic">${d.ic}</div><div class="info"><b>${d.n}</b><small>⭐ +${d.pop}</small></div>${own?'<button class="buy no">✓ Built</button>':b(S.money>=d.cost,"💰 "+fmt(d.cost),`buyD(${i})`)}</div>`})}
  el.innerHTML=h}
 window.buySt=(i)=>buyStation(i);
 
 /* ---------- game loop ---------- */
-let spawnT=1,lastT=performance.now(),saveT=0,uiT=0,dayT=0;
-refreshStations();
+let achT=2,spawnT=1,lastT=performance.now(),saveT=0,uiT=0,dayT=0;
+refreshStations();applyShack();buildGold();buildMgr();S.pets.forEach(k=>buildPet(k));
 function loop(){const t=performance.now(),dt=Math.min(.05,(t-lastT)/1000);lastT=t;
  /* customers arrive faster with more popularity */
- spawnT-=dt;if(spawnT<=0){spawn();spawnT=Math.max(.7,5/Math.pow(popularity(),.6))*(.6+Math.random()*.8)/(rushLeft>0?2.5:1)}
+ spawnT-=dt;if(spawnT<=0){spawn();spawnT=Math.max(.7,5/Math.pow(popularity(),.6))*(.6+Math.random()*.8)/spawnMul()}
  /* rush hour */
  if(rushLeft>0){rushLeft-=dt;if(rushLeft<=0)tip("😮‍💨 Rush hour is over. Nice work!")}else if(S.served>=5){rushNext-=dt;if(rushNext<=0){rushLeft=40;rushNext=140+Math.random()*80;spawnT=.2;tip("🔥 RUSH HOUR! Lots of hungry customers and +25% pay!",4000);beep(440,.1,"square");setTimeout(()=>beep(660,.1,"square"),120);setTimeout(()=>beep(880,.2,"square"),240)}}
  /* mystery crate drops in */
@@ -286,12 +412,16 @@ function loop(){const t=performance.now(),dt=Math.min(.05,(t-lastT)/1000);lastT=
  else if(crLbl.innerHTML)crLbl.innerHTML="";
  if(!crate.visible){
  if(S.served>=3){crateT-=dt;if(crateT<=0){crateT=60+Math.random()*30;crateLife=15;crate.visible=true;crate.position.set(.3+Math.random(),9,5.9);tip("📦 A mystery crate dropped! Tap it quick!");beep(330,.1)}}}
+ gullStep(dt,t);petStep(dt,t);if(mgrObj){mgrObj.position.x=Math.sin(t/2600)*5.6;const w=Math.cos(t/2600);mgrObj.rotation.y=w>0?Math.PI/2:-Math.PI/2;mgrObj.userData.legL.rotation.x=Math.sin(t/110)*.5;mgrObj.userData.legR.rotation.x=-Math.sin(t/110)*.5}
+ if(reviewT>0)reviewT-=dt;criticCD-=dt;
+ achT-=dt;if(achT<=0){achT=1;checkAch()}
+ {const wk=wxK();rain.visible=wk==="rain";if(rain.visible){for(let k=0;k<RN;k++){const j=k*6;let y=rainPos[j+1]-dt*26;if(y<0)y+=20;rainPos[j+1]=y;rainPos[j+4]=y+.8}rainGeo.attributes.position.needsUpdate=true}}
  if(!S.q||(S.q.day!==S.day&&S.q.list.every(x=>x.claimed)))newQuests();
  /* day and night */
- {const ph=dayT/180;nightF=ph<.7?0:ph<.78?(ph-.7)/.08:ph<.95?1:(1-ph)/.05;skyNow.copy(skyBase).lerp(skyNight,nightF*.75);scene.background.copy(skyNow);scene.fog.color.copy(skyNow);hemi.intensity=1.1-.7*nightF;sun.intensity=2.1-1.75*nightF}
+ {const ph=dayT/180;nightF=ph<.7?0:ph<.78?(ph-.7)/.08:ph<.95?1:(1-ph)/.05;skyNow.copy(skyBase);const wk=wxK();if(wk!=="sun")skyNow.lerp(wxTint[wk],wk==="rain"?.55:.3);skyNow.lerp(skyNight,nightF*.75);if(bulbs)bulbs.forEach((b,k)=>b.material.emissiveIntensity=.5+nightF*1.5*(.6+.4*Math.sin(t/200+k)));scene.background.copy(skyNow);scene.fog.color.copy(skyNow);hemi.intensity=1.1-.7*nightF;sun.intensity=(2.1-1.75*nightF)*(wk==="rain"?.55:1)}
  /* stations */
  stObj.forEach((o,i)=>{const s=S.st[i];if(!s.own)return;
-  if(!o.cooking&&s.chef>0){const want=cust.filter(c=>c.want===i&&(c.state==="wait"||c.state==="walk")).length;if(s.stock<Math.min(3,want+ (s.chef>1?1:0)))startCook(i)}
+  if(!o.cooking&&(s.chef>0||S.mgr)){const want=cust.filter(c=>(c.want===i||c.want2===i)&&(c.state==="wait"||c.state==="walk")).length;if(s.stock<Math.min(3,want+ (s.chef>1?1:0)))startCook(i)}
   if(o.cooking){o.cook+=dt*(s.chef>0?(1+.5*(s.chef-1)):1)/cookT(i);if(o.cook>=1){o.cooking=false;o.cook=0;s.stock++;o.bob=.6;serveAll()}}
   o.icon.position.y=2.4+Math.sin(t/400+i)*.12;if(o.bob>0){o.bob=Math.max(0,o.bob-dt*4);o.g.scale.setScalar(1+o.bob*.06)}
   if(o.chef.visible){o.chef.rotation.y=Math.sin(t/300+i)*.3;o.chef.position.y=o.cooking?Math.abs(Math.sin(t/120))*.12:0}});
@@ -299,8 +429,8 @@ function loop(){const t=performance.now(),dt=Math.min(.05,(t-lastT)/1000);lastT=
  for(const c of cust){const p=c.p;const goal=c.way&&c.way.length?c.way[0]:c.target;const d=goal.clone().sub(p.position);d.y=0;const dist=d.length();
   if(dist>.08){const sp=(c.state==="leave"?6:5)*dt;p.position.add(d.normalize().multiplyScalar(Math.min(sp,dist)));p.rotation.y=Math.atan2(d.x,d.z);c.t+=dt*10;p.userData.legL.rotation.x=Math.sin(c.t)*.6;p.userData.legR.rotation.x=-Math.sin(c.t)*.6}
   else if(c.way&&c.way.length){c.way.shift()}else{p.userData.legL.rotation.x=p.userData.legR.rotation.x=0;if(c.state==="walk"){c.state="wait";p.rotation.y=Math.PI;serveAll()}else if(c.state==="leave"){c.gone=true}}
-  if(c.state==="wait"){c.pat-=dt;if(c.pat<=0){S.lost++;leave(c,false);beep(160,.15,"sawtooth");if(streak>=10)tip(`💔 Streak of ${streak} lost! Serve faster.`);streak=0}}
-  if(c.state==="wait"||c.state==="walk"){const [x,y]=toScreen(p.position,2.7);c.el.style.left=x+"px";c.el.style.top=y+"px";const f=Math.max(0,c.pat/c.patMax);c.el.innerHTML=`<div class="bub${c.vip?" vip":""}">${c.vip?"👑":""}${STATIONS[c.want].ic}<i style="width:${f*100}%;background:${f>.6?"#4ade80":f>.3?"#ffd23f":"#ff5d73"}"></i></div>`}
+  if(c.state==="wait"){c.pat-=dt;if(c.pat<=0){S.lost++;leave(c,false);if(c.critic){reviewT=45;reviewGood=false;tip("📝 Bad review... fewer customers for a while.",4000)}beep(160,.15,"sawtooth");if(streak>=10)tip(`💔 Streak of ${streak} lost! Serve faster.`);streak=0}}
+  if(c.state==="wait"||c.state==="walk"){const [x,y]=toScreen(p.position,2.7);c.el.style.left=x+"px";c.el.style.top=y+"px";const f=Math.max(0,c.pat/c.patMax);c.el.innerHTML=`<div class="bub${c.vip?" vip":""}">${c.vip?"👑":""}${c.critic?"📝":""}${STATIONS[c.want].ic}${c.want2!=null?STATIONS[c.want2].ic:""}<i style="width:${f*100}%;background:${f>.6?"#4ade80":f>.3?"#ffd23f":"#ff5d73"}"></i></div>`}
   else if(c.state==="leave"){const [x,y]=toScreen(p.position,2.7);c.el.style.left=x+"px";c.el.style.top=y+"px"}}
  cust=cust.filter(c=>{if(c.gone){scene.remove(c.p);c.el.remove();return false}return true});
  /* decor grows in */
@@ -313,23 +443,25 @@ function loop(){const t=performance.now(),dt=Math.min(.05,(t-lastT)/1000);lastT=
   const nowD=Date.now(),bt=$("boost");if(nowD<S.boostEnd){const r=Math.ceil((S.boostEnd-nowD)/1000);bt.textContent=`⚡ ${Math.floor(r/60)}:${String(r%60).padStart(2,"0")}`;bt.classList.remove("off")}else if(nowD<S.boostCD){bt.textContent=`⚡ ${Math.ceil((S.boostCD-nowD)/60000)}m`;bt.classList.add("off")}else{bt.textContent="⚡ 2×";bt.classList.remove("off")}
   const rdy=S.q&&S.q.list.some(x=>!x.claimed&&x.have>=x.n);$("quests").textContent=rdy?"🎯 Quests ❗":"🎯 Quests";
   $("rush").hidden=!(rushLeft>0);if(rushLeft>0)$("rush").textContent=`🔥 RUSH ${Math.ceil(rushLeft)}s`;
+  $("review").hidden=!(reviewT>0);if(reviewT>0){$("review").textContent=reviewGood?`📝 Great review ${Math.ceil(reviewT)}s`:`📝 Bad review ${Math.ceil(reviewT)}s`;$("review").classList.toggle("bad",!reviewGood)}
+  $("spinB").classList.toggle("dot",spinReady());
   $("streak").hidden=streak<5;$("streak").textContent=`⚡ ${streak} streak`;
   const mu=mult()*(1+S.fr);$("mult").hidden=mu<1.05;$("mult").textContent=`✨ ×${mu<10?mu.toFixed(1):fmt(mu)} pay`+(nightF>.5?" 🌙":"")+(nowD<S.boostEnd?" ⚡":"");
   $("money").textContent="💰 "+fmt(S.money);$("rate").textContent=`⭐ ${popularity().toFixed(1)} · 💰${fmt(earnLog.reduce((a,x)=>a+x[1],0)*60/span)}/min`;
   if(sheet)document.querySelectorAll("#sheet .buy").forEach(bt=>{const m=bt.textContent.match(/([\d.]+)([A-Za-z]*)$/);if(!m||/MAX|chefs|Built/.test(bt.textContent)||bt.classList.contains("fix"))return;const v=parseFloat(m[1])*Math.pow(1000,Math.max(0,SUF.indexOf(m[2])));bt.classList.toggle("no",S.money<v*.999)})}
  /* a day lasts 3 minutes */
- dayT+=dt;if(dayT>180){dayT=0;S.day++;tip(`☀️ Day ${S.day}! Customers served so far: ${S.served}`)}
- $("day").textContent=`${nightF>.5?"🌙 Night":"☀️ Day"} ${S.day}${S.fr?" · "+theme().ic:""}`;
+ dayT+=dt;if(dayT>180){dayT=0;S.day++;tip(`☀️ Day ${S.day}! Customers served so far: ${S.served}`);newWeather(true)}
+ $("day").textContent=`${nightF>.5?"🌙 Night":"☀️ Day"} ${S.day}${wxK()!=="sun"?" "+WX[wxK()][0]:""}${S.fr?" · "+theme().ic:""}`;
  saveT+=dt;if(saveT>3){saveT=0;save()}
  R.render(scene,cam);requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 
 /* ---------- welcome back: chefs kept cooking ---------- */
-(function(){const away=Math.min(4*3600,(Date.now()-S.last)/1000);let rate=0;S.st.forEach((s,i)=>{if(s.own&&s.chef>0){const perSec=Math.min(1/cookT(i)*(1+.5*(s.chef-1)),1/Math.max(.7,5/Math.pow(popularity(),.6))/S.st.filter(x=>x.own).length);rate+=perSec*price(i)}});
- if(away>60&&rate>0){const got=rate*away*.4;S.money+=got;S.earned+=got;save();modal(`<div class="big">💤</div><h2>Welcome back!</h2><p>Your chefs kept the shack open for ${Math.floor(away/60)} min.</p><h2>💰 +${fmt(got)}</h2><button class="buy" onclick="closeM()">Collect</button>`)}
+(function(){const away=Math.min(4*3600,(Date.now()-S.last)/1000);let rate=0;S.st.forEach((s,i)=>{if(s.own&&(s.chef>0||S.mgr)){const perSec=Math.min(1/cookT(i)*(s.chef>0?1+.5*(s.chef-1):1),1/Math.max(.7,5/Math.pow(popularity(),.6))/S.st.filter(x=>x.own).length);rate+=perSec*price(i)}});
+ if(away>60&&rate>0){const got=rate*away*(S.mgr?.6:.4);S.money+=got;S.earned+=got;save();modal(`<div class="big">💤</div><h2>Welcome back!</h2><p>Your ${S.mgr?"manager and chefs":"chefs"} kept the shack open for ${Math.floor(away/60)} min.</p><h2>💰 +${fmt(got)}</h2><button class="buy" onclick="closeM()">Collect</button>`)}
  else if(S.tut===0)setTimeout(()=>tip("👆 A customer wants 🍋! Tap the lemonade stand to make one.",6000),2500)})();
 document.addEventListener("visibilitychange",()=>{if(document.hidden)save()});
-window.__ty={S:()=>S,cr:()=>({v:crate.visible,p:crate.position.toArray(),life:crateLife,t:crateT}),rush:()=>{rushNext=0},crate:()=>{crateT=0},night:()=>{dayT=150},open:()=>openCrate(),streak:(n)=>{streak=n}};
+window.__ty={S:()=>S,cr:()=>({v:crate.visible,p:crate.position.toArray(),life:crateLife,t:crateT}),rush:()=>{rushNext=0},crate:()=>{crateT=0},night:()=>{dayT=150},open:()=>openCrate(),streak:(n)=>{streak=n},gull:()=>{gullT=0},gs:()=>gs.st,wx:(k)=>{S.wx={day:S.day,k}},spin:()=>openSpin()};
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
