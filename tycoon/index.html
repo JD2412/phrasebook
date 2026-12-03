@@ -92,21 +92,21 @@ const fmt=(n)=>{if(n<1000)return Math.floor(n).toString();let i=0;while(n>=1000&
 /* ---------- content ---------- */
 const STATIONS=[
  {n:"Lemonade",ic:"🍋",cost:0,cook:1.6,price:5,col:0xffe14d},
- {n:"Hot Dogs",ic:"🌭",cost:120,cook:2.4,price:14,col:0xff7a45},
- {n:"Ice Cream",ic:"🍦",cost:650,cook:2.2,price:30,col:0xffb3d9},
- {n:"Pizza",ic:"🍕",cost:3000,cook:3.6,price:80,col:0xe0482f},
- {n:"Burgers",ic:"🍔",cost:12000,cook:3.2,price:170,col:0xa0622d},
- {n:"Smoothies",ic:"🥤",cost:45000,cook:2.6,price:330,col:0x8f5bff},
- {n:"Tacos",ic:"🌮",cost:160000,cook:3,price:800,col:0x46c46a},
- {n:"Sushi",ic:"🍣",cost:600000,cook:4,price:2400,col:0x3fa9ff}];
+ {n:"Hot Dogs",ic:"🌭",cost:150,cook:2.4,price:14,col:0xff7a45},
+ {n:"Ice Cream",ic:"🍦",cost:1000,cook:2.2,price:30,col:0xffb3d9},
+ {n:"Pizza",ic:"🍕",cost:6000,cook:3.6,price:80,col:0xe0482f},
+ {n:"Burgers",ic:"🍔",cost:30000,cook:3.2,price:170,col:0xa0622d},
+ {n:"Smoothies",ic:"🥤",cost:150000,cook:2.6,price:330,col:0x8f5bff},
+ {n:"Tacos",ic:"🌮",cost:800000,cook:3,price:800,col:0x46c46a},
+ {n:"Sushi",ic:"🍣",cost:4000000,cook:4,price:2400,col:0x3fa9ff}];
 const DECOR=[
  {n:"Sign",ic:"🪧",cost:60,pop:.5},{n:"Umbrella",ic:"⛱️",cost:200,pop:.6},{n:"Palm tree",ic:"🌴",cost:450,pop:.8},{n:"Flowers",ic:"🌺",cost:900,pop:.8},
  {n:"Lights",ic:"💡",cost:2500,pop:1.2},{n:"Speakers",ic:"🔊",cost:7000,pop:1.5},{n:"Fountain",ic:"⛲",cost:20000,pop:2},{n:"Arcade",ic:"🕹️",cost:60000,pop:2.5},
  {n:"Statue",ic:"🗿",cost:180000,pop:3},{n:"Big Screen",ic:"📺",cost:500000,pop:4}];
 const SHACK=[{n:"Fresh paint",ic:"🎨",cost:2000},{n:"Neon sign",ic:"✨",cost:15000},{n:"String lights",ic:"💡",cost:90000},{n:"Flags + gold counter",ic:"🚩",cost:500000}];
-const PETS=[{n:"Dog",ic:"🐶",cost:5000,b:.1,d:"+10% pay, digs up coins"},{n:"Cat",ic:"🐱",cost:40000,b:.2,d:"+20% pay, finds coins"},{n:"Parrot",ic:"🦜",cost:300000,b:.35,d:"+35% pay, chases seagulls away",fly:1},
- {n:"Bunny",ic:"🐰",cost:2e6,b:.45,d:"+45% pay, mystery crates come more often"},{n:"Penguin",ic:"🐧",cost:15e6,b:.6,d:"+60% pay, 🍦 and 🥤 sell for ×1.5"},
- {n:"Dragon",ic:"🐉",cost:12e7,b:.8,d:"+80% pay, fire makes all cooking 20% faster",fly:1},{n:"Unicorn",ic:"🦄",cost:1e9,b:1.2,d:"+120% pay, rare customers come twice as often"}];
+const PETS=[{n:"Dog",ic:"🐶",cost:5000,b:.05,d:"+5% pay, digs up coins"},{n:"Cat",ic:"🐱",cost:40000,b:.1,d:"+10% pay, finds coins"},{n:"Parrot",ic:"🦜",cost:300000,b:.15,d:"+15% pay, chases seagulls away",fly:1},
+ {n:"Bunny",ic:"🐰",cost:2e6,b:.2,d:"+20% pay, mystery crates come more often"},{n:"Penguin",ic:"🐧",cost:15e6,b:.25,d:"+25% pay, 🍦 and 🥤 sell for ×1.5"},
+ {n:"Dragon",ic:"🐉",cost:12e7,b:.35,d:"+35% pay, fire makes all cooking 20% faster",fly:1},{n:"Unicorn",ic:"🦄",cost:1e9,b:.5,d:"+50% pay, rare customers come twice as often"}];
 const CHEFN=["Sam","Mia","Leo","Ava","Max","Zoe","Kai","Ivy","Ben","Lia","Tom","Nia","Rex","Eva","Jay","Uma","Oli","Pip","Ray","Sky","Ted","Vi","Wes","Ada"];
 const chefNames=(i)=>Array.from({length:S.st[i].chef},(_,j)=>CHEFN[(i*3+j)%24]).join(", ");
 const MGR_COST=50000,TRUCK_COST=100000;
@@ -285,7 +285,7 @@ function leave(c,happy){c.state="leave";if(happy)c.hop=1;c.way=[new THREE.Vector
 /* ---------- cooking + serving ---------- */
 function startCook(i){const o=stObj[i];if(!S.st[i].own||o.cooking||S.st[i].stock>=3)return false;o.cooking=true;o.cook=0;return true}
 let streak=0,rushLeft=0,rushNext=100+Math.random()*80,nightF=0;
-function mult(){return (Date.now()<S.boostEnd?2:1)*(rushLeft>0?1.25:1)*(1+Math.min(1,streak/50))*(nightF>.5?1.2:1)*(1+S.pets.reduce((a,k)=>a+PETS[k].b,0))*(evK()?1.5:1)*(1+.02*(S.outfits.length-1))}
+function mult(){return (Date.now()<S.boostEnd?2:1)*(rushLeft>0?1.25:1)*(1+Math.min(.5,streak/100))*(nightF>.5?1.2:1)*(1+S.pets.reduce((a,k)=>a+PETS[k].b,0))*(evK()?1.25:1)*(1+.02*(S.outfits.length-1))}
 function spawnMul(){return (bossT>0?3:1)*(rushLeft>0?2.5:1)*(reviewT>0?(reviewGood?1.6:.7):1)*(wxK()==="rain"?.75:wxK()==="heat"?1.15:1)}
 let reviewT=0,reviewGood=true,criticCD=40,bossT=0,bossN=0,bossGoal=25,bigT=150+Math.random()*90,bigLeft=0;
 function canServe(c){const a=S.st[c.want];if(c.want2==null)return a.stock>0;if(c.want2===c.want)return a.stock>1;return a.stock>0&&S.st[c.want2].stock>0}
@@ -297,7 +297,7 @@ function serveAll(){for(const c of cust){if(c.state!=="wait"||!canServe(c))conti
    if(c.want2!=null)S.combos++;if(evK())S.tok++;if(bossT>0)bossN++;
    if(c.rare!=null&&!S.stickers.includes(STICK[c.rare].k)){S.stickers.push(STICK[c.rare].k);confetti();tip(`📖 New sticker: ${STICK[c.rare].ic} ${STICK[c.rare].n}! (${S.stickers.length}/${STICK.length})`,4000);beep(1046,.1);setTimeout(()=>beep(1568,.2),110)}
    if(c.critic){S.critics++;reviewT=90;reviewGood=true;tip("📝 ⭐⭐⭐⭐⭐ The critic loved it! Extra customers for 90 s!",4000);beep(784,.1);setTimeout(()=>beep(1046,.1),110);setTimeout(()=>beep(1318,.2),220)}
-   if(streak>0&&streak%25===0){tip(`⚡ ${streak} in a row! Pay +${Math.round(Math.min(1,streak/50)*100)}%`);beep(1175,.15)}leave(c,true);beep(880,.08);if(S.tut===1){S.tut=2;tip("Nice! 💰 Use it to unlock new food and hire chefs in 🛠️ Manage.")}}}
+   if(streak>0&&streak%25===0){tip(`⚡ ${streak} in a row! Pay +${Math.round(Math.min(.5,streak/100)*100)}%`);beep(1175,.15)}leave(c,true);beep(880,.08);if(S.tut===1){S.tut=2;tip("Nice! 💰 Use it to unlock new food and hire chefs in 🛠️ Manage.")}}}
 let earnLog=[];
 
 /* ---------- labels ---------- */
@@ -336,7 +336,7 @@ const HELP={vip:["👑","VIP customer","VIPs wear gold and a crown. They only wa
  rush:["🔥","Rush hour","Lots of customers for 40 seconds and <b>+25% pay</b>. Cook fast!"],
  night:["🌙","Night time","At night every customer pays <b>+20%</b>."],
  wx:["🌦️","Weather","🌧️ Rain: fewer customers but +30% prices.<br>🥵 Heatwave: 🍋 🍦 🥤 sell for double."],
- event:["🎪","Event day!","Pay ×1.5 and every customer gives a <b>🎟️ ticket</b>. Spend them in ➕ → Events on things you can't get anywhere else."],
+ event:["🎪","Event day!","Pay ×1.25 and every customer gives a <b>🎟️ ticket</b>. Spend them in ➕ → Events on things you can't get anywhere else."],
  big:["🔔","Big order","Tap the <b>orange button</b> for a quick burger-flip game and a bonus."],
  boss:["⚔️","Cook-off","Chef Blaze wants a cook-off! Tap the <b>red ⚔️ button</b> when you're ready."]};
 function help(k){if(S.seen[k]||!$("modal").hidden||S.tut<2)return;S.seen[k]=1;paused=true;const H=HELP[k];modal(`<div style="display:inline-block;background:#ff3b5c;border-radius:8px;padding:2px 8px;font-weight:900;font-size:12px">NEW!</div><div class="big">${H[0]}</div><h2>${H[1]}</h2><p>${H[2]}</p><button class="buy" onclick="closeM()">Got it!</button>`);beep(880,.08);setTimeout(()=>beep(1175,.12),90);save()}
@@ -375,7 +375,7 @@ function newQuests(){const bp=bestPrice();let pool=["serve","crate","rush","stre
 function qp(k,n,max){if(!S.q)return;S.q.list.forEach(x=>{if(x.k!==k||x.claimed||x.have>=x.n)return;x.have=max?Math.max(x.have,n):x.have+n;if(x.have>=x.n){x.have=x.n;tip(`🎯 Quest done: ${QDEF[k][1].replace("{n}",k==="earn"?fmt(x.n):x.n)}! Claim it in 🎯 Quests`,4000);beep(988,.12);if(sheet==="q")renderSheet()}})}
 window.claimQ=(j)=>{const x=S.q&&S.q.list[j];if(!x||x.claimed||x.have<x.n)return;x.claimed=true;S.money+=x.rew;S.earned+=x.rew;beep(784,.1);setTimeout(()=>beep(1175,.15),110);tip(`🎯 +💰${fmt(x.rew)}!`);if(S.q.list.every(y=>y.claimed))tip("🎯 All quests done! New ones come tomorrow ☀️",4000);save();renderSheet()};
 /* ---------- franchise (prestige) ---------- */
-const frNeed=()=>5e6*Math.pow(10,S.fr);
+const frNeed=()=>1e8*Math.pow(12,S.fr);
 const canFr=()=>S.st.every(s=>s.own)&&S.run>=frNeed();
 window.askFr=()=>{if(!canFr())return;const T=THEMES[(S.fr+1)%THEMES.length];modal(`<div class="big">${T.ic}</div><h2>Open a ${T.n} franchise?</h2><p>You start a new shack in a new place with 💰30. Your foods and decor reset, but every food pays <b>×${S.fr+2}</b> forever.</p><button class="buy" onclick="goFr()">Let's go!</button> <button class="buy no" onclick="closeM()">Not yet</button>`)};
 window.goFr=()=>{if(!canFr())return;S.fr++;S.money=30;S.run=0;S.st=fresh().st;S.decor.forEach(i=>{if(decorObj[i])scene.remove(decorObj[i].g)});decorObj.length=0;S.decor=[];
@@ -534,7 +534,7 @@ function renderSheet(){const el=$("sheet");if(!sheet){el.classList.remove("open"
  else if(sheet==="x"){const E=evNow(),nd=S.day+(4-S.day%4)%4||S.day+4;
   h+=`<h2>➕ More <button class="x" onclick="closeS()">✕</button></h2>`;
   if(S.news&&S.news.day===S.day)h+=`<div class="card"><div class="ic">📰</div><div class="info"><b>Today's news</b><small>"${S.news.h}" ${STATIONS[S.news.i].ic} sells for ×2 today!</small></div></div>`;
-  h+=`<h3>🎪 Events · 🎟️ ${S.tok} tickets</h3><div class="card"><div class="ic">${E?E.ic:"📅"}</div><div class="info"><b>${E?E.n+" is ON!":"Next event: Day "+(S.day>=4&&S.day%4===0?S.day+4:Math.max(4,S.day+(4-S.day%4)))}</b><small>${E?"Pay ×1.5 and every customer gives a 🎟️ ticket":"Events: 🏖️ Beach Party, 🎃 Spooky Night, 🚀 Space Week. Tickets also come from cook-offs, perfect big orders and the food truck."}</small></div></div>`;
+  h+=`<h3>🎪 Events · 🎟️ ${S.tok} tickets</h3><div class="card"><div class="ic">${E?E.ic:"📅"}</div><div class="info"><b>${E?E.n+" is ON!":"Next event: Day "+(S.day>=4&&S.day%4===0?S.day+4:Math.max(4,S.day+(4-S.day%4)))}</b><small>${E?"Pay ×1.25 and every customer gives a 🎟️ ticket":"Events: 🏖️ Beach Party, 🎃 Spooky Night, 🚀 Space Week. Tickets also come from cook-offs, perfect big orders and the food truck."}</small></div></div>`;
   EVSHOP.forEach((it,k)=>{const own=k<3&&S.evItems.includes(k);h+=`<div class="card"><div class="ic">${it.ic}</div><div class="info"><b>${it.n}</b><small>${it.pop?"⭐ +"+it.pop+" · event exclusive":k===3?"3 extra spins":"+10% pay forever"}</small></div>${own?'<button class="buy no">✓ Got it</button>':`<button class="buy fix ${S.tok>=it.cost?"":"no"}" onclick="buyEv(${k})">🎟️ ${it.cost}</button>`}</div>`});
   h+=`<h3>🚚 Food truck</h3>`;
   if(!S.truck)h+=`<div class="card"><div class="ic">🚚</div><div class="info"><b>Food truck</b><small>Send it on trips to other islands. It comes back with cash and surprises, even while you're away!</small></div>${b(S.money>=TRUCK_COST,"💰 "+fmt(TRUCK_COST),"buyTruck()")}</div>`;
@@ -561,7 +561,8 @@ window.buySt=(i)=>buyStation(i);
 /* ---------- game loop ---------- */
 let achT=2,spawnT=1,lastT=performance.now(),saveT=0,uiT=0,dayT=0;
 refreshStations();applyShack();buildGold();buildMgr();S.pets.forEach(k=>buildPet(k));S.evItems.forEach(k=>buildEv(k));applyOutfit();
-function loop(){const t=performance.now(),dt=paused?0:Math.min(.05,(t-lastT)/1000);lastT=t;
+function loop(){const t=performance.now(),dt=paused?0:Math.min(.05,(t-lastT)/1000);lastT=t;if(window.__noRender){requestAnimationFrame(loop);return}step(t,dt);R.render(scene,cam);requestAnimationFrame(loop)}
+function step(t,dt){
  /* customers arrive faster with more popularity */
  spawnT-=dt;if(spawnT<=0){spawn();spawnT=Math.max(.7,5/Math.pow(popularity(),.6))*(.6+Math.random()*.8)/spawnMul()}
  /* rush hour */
@@ -617,18 +618,18 @@ function loop(){const t=performance.now(),dt=paused?0:Math.min(.05,(t-lastT)/100
   $("money").textContent="💰 "+fmt(S.money);$("rate").textContent=`⭐ ${popularity().toFixed(1)} · 💰${fmt(earnLog.reduce((a,x)=>a+x[1],0)*60/span)}/min`;
   if(sheet)document.querySelectorAll("#sheet .buy").forEach(bt=>{const m=bt.textContent.match(/([\d.]+)([A-Za-z]*)$/);if(!m||/MAX|chefs|Built/.test(bt.textContent)||bt.classList.contains("fix"))return;const v=parseFloat(m[1])*Math.pow(1000,Math.max(0,SUF.indexOf(m[2])));bt.classList.toggle("no",S.money<v*.999)})}
  /* a day lasts 3 minutes */
- dayT+=dt;if(dayT>180){dayT=0;S.day++;tip(`☀️ Day ${S.day}! Customers served so far: ${S.served}`);newWeather(true);newNews(true);const E=evNow();if(E)setTimeout(()=>tip(`🎪 EVENT: ${E.ic} ${E.n}! Pay ×1.5 and every customer gives a 🎟️ ticket for the event shop (➕).`,5000),1500);if(bossDay())setTimeout(()=>tip("⚔️ Chef Blaze wants a cook-off! Tap the red button.",4500),13000)}
+ dayT+=dt;if(dayT>180){dayT=0;S.day++;tip(`☀️ Day ${S.day}! Customers served so far: ${S.served}`);newWeather(true);newNews(true);const E=evNow();if(E)setTimeout(()=>tip(`🎪 EVENT: ${E.ic} ${E.n}! Pay ×1.25 and every customer gives a 🎟️ ticket for the event shop (➕).`,5000),1500);if(bossDay())setTimeout(()=>tip("⚔️ Chef Blaze wants a cook-off! Tap the red button.",4500),13000)}
  $("day").textContent=`${nightF>.5?"🌙 Night":"☀️ Day"} ${S.day}${wxK()!=="sun"?" "+WX[wxK()][0]:""}${S.fr?" · "+theme().ic:""}`;
  saveT+=dt;if(saveT>3){saveT=0;save()}
- R.render(scene,cam);requestAnimationFrame(loop)}
+}
 requestAnimationFrame(loop);
 
 /* ---------- welcome back: chefs kept cooking ---------- */
 (function(){const away=Math.min(4*3600,(Date.now()-S.last)/1000);let rate=0;S.st.forEach((s,i)=>{if(s.own&&(s.chef>0||S.mgr)){const perSec=Math.min(1/cookT(i)*(s.chef>0?1+.5*(s.chef-1):1),1/Math.max(.7,5/Math.pow(popularity(),.6))/S.st.filter(x=>x.own).length);rate+=perSec*price(i)}});
  if(away>60&&rate>0){const got=rate*away*(S.mgr?.6:.4);S.money+=got;S.earned+=got;save();modal(`<div class="big">💤</div><h2>Welcome back!</h2><p>Your ${S.mgr?"manager and chefs":"chefs"} kept the shack open for ${Math.floor(away/60)} min.</p><h2>💰 +${fmt(got)}</h2><button class="buy" onclick="closeM()">Collect</button>`)}
  else if(S.tut===0)setTimeout(()=>tip("👆 A customer wants 🍋! Tap the lemonade stand to make one.",6000),2500)})();
-document.addEventListener("visibilitychange",()=>{if(document.hidden)save()});
-window.__ty={S:()=>S,cr:()=>({v:crate.visible,p:crate.position.toArray(),life:crateLife,t:crateT}),rush:()=>{rushNext=0},crate:()=>{crateT=0},night:()=>{dayT=150},open:()=>openCrate(),streak:(n)=>{streak=n},gull:()=>{gullT=0},gs:()=>gs.st,wx:(k)=>{S.wx={day:S.day,k}},seenAll:()=>{Object.keys(HELP).forEach(k=>S.seen[k]=1)},spin:()=>openSpin(),big:()=>{bigT=0},day:(d)=>{S.day=d;dayT=0},boss:()=>bossGo(),bossT:(v)=>{bossT=v},sell:()=>cust.map(c=>[c.want,c.want2,c.special,c.rare])};
+document.addEventListener("visibilitychange",()=>{if(document.hidden)save()});addEventListener("pagehide",save);addEventListener("beforeunload",save);
+window.__ty={S:()=>S,cr:()=>({v:crate.visible,p:crate.position.toArray(),life:crateLife,t:crateT}),rush:()=>{rushNext=0},crate:()=>{crateT=0},night:()=>{dayT=150},open:()=>openCrate(),streak:(n)=>{streak=n},gull:()=>{gullT=0},gs:()=>gs.st,wx:(k)=>{S.wx={day:S.day,k}},api:()=>({step,startCook,upCost,chefCost,price,cookT,crate,shoo,gs:()=>gs,canFr,popularity,cust:()=>cust,mult}),seenAll:()=>{Object.keys(HELP).forEach(k=>S.seen[k]=1)},spin:()=>openSpin(),big:()=>{bigT=0},day:(d)=>{S.day=d;dayT=0},boss:()=>bossGo(),bossT:(v)=>{bossT=v},sell:()=>cust.map(c=>[c.want,c.want2,c.special,c.rare])};
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
