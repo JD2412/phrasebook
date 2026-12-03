@@ -45,6 +45,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #toast{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);background:#000b;padding:.4em .9em;border-radius:99px;font-weight:700;pointer-events:none;opacity:0;transition:opacity .3s;white-space:nowrap}
 .sheet{position:absolute;inset:6% 8%;background:#1a1f2e;border:4px solid #000;border-radius:18px;padding:1.2em;display:none;flex-direction:column;box-shadow:0 1em 3em #000c}
 .sheet.on{display:flex}
+#news{z-index:50}#news ul{margin:.3em 0 0;padding-left:1.2em;overflow:auto;flex:1;font-size:1.05em;line-height:1.5}#news li{margin:.25em 0}#news small{opacity:.7}#newsOk{margin-top:.6em;align-self:center;padding:.5em 2em;border-radius:12px;border:3px solid #000a;background:#2fae6a;color:#fff;font-weight:900;font-size:1.1em}
 .sheet h2{margin:0 0 .4em;font-size:1.6em}
 .tabs{display:flex;gap:.4em;margin-bottom:.6em}.tabs button{flex:1;padding:.5em;border-radius:10px;border:2px solid #000;background:#2a3148;color:#fff;font-weight:800;font-size:1em}.tabs button.on{background:#f2b13a;color:#3a2100}
 .list{overflow:auto;flex:1;display:grid;grid-template-columns:1fr 1fr;gap:.5em;align-content:start}
@@ -73,7 +74,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
  <button class="btn" id="pot">🧪<div class="cd"></div></button>
  <div id="joy"><i></i></div>
  <div id="msg"></div><div id="toast"></div>
- <div class="sheet" id="shop"><button class="x" id="shopX">✕</button><h2 id="shT">🛒 Blacksmith</h2>
+ <div class="sheet" id="news"><button class="x" id="newsX">✕</button><h2>🎉 What's new</h2><small id="newsV"></small><ul id="newsL"></ul><button id="newsOk">Let's play!</button></div><div class="sheet" id="shop"><button class="x" id="shopX">✕</button><h2 id="shT">🛒 Blacksmith</h2>
   <div class="tabs"><button data-t="sword" class="on">⚔️ Forge</button><button data-t="armor">🛡️ Armor</button><button data-t="item">🧪 Items</button><button data-t="pet">🐾 Pets</button><button data-t="build">🔨 Build</button><button data-t="boss">👑 Bosses</button></div>
   <div class="list" id="list"></div></div>
 </div>
@@ -415,6 +416,19 @@ let last=performance.now();function loop(now){const dt=Math.min(.05,(now-last)/1
 $("play").onclick=()=>{$("menu").style.display="none";started=true;try{AC=AC||new AudioContext();AC.resume()}catch(e){}P.hp=maxHp();msg(S.kills?"Welcome back!":"Go fight in the meadow!");try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock("landscape").catch(()=>{})}catch(e){}};
 const potN=document.createElement("style");potN.textContent=`#pot::after{content:var(--n);position:absolute;right:-6%;bottom:-6%;background:#000;border-radius:99px;padding:0 .35em;font-size:.55em}`;document.head.appendChild(potN);
 populate();requestAnimationFrame(loop);
+
+/* ---------- what's new: add a line here every update ---------- */
+const NEWS=[
+ {v:7,d:"Update 7",l:["🎉 This box now pops up whenever the game updates, so you know what changed."]},
+ {v:6,d:"Update 6",l:["⛏️ One swing mines every tree and rock near you at the same time."]},
+ {v:5,d:"Update 5",l:["🔄 The game updates itself now. No more stuck old versions."]},
+ {v:4,d:"Update 4",l:["🔨 Build anywhere outside town, in any land.","👹 Wild monsters attack buildings close to them, so guard them with turrets."]},
+ {v:3,d:"Update 3",l:["🏰 Monsters can chase you into your base and fight there."]},
+ {v:2,d:"Update 2",l:["🪵 Collect wood, stone, iron and crystal.","🏹 Build turrets, cannons, lasers, walls and healing totems.","🪚 Mills, quarries, mines and drills collect resources by themselves, even while you're away.","⚔️ Raids attack your base.","👑 Monsters drop materials to summon each land's boss. Bosses can drop special swords."]}];
+(function(){const seen=+localStorage.getItem("sq_news")||0,top=NEWS[0].v;if(!localStorage.getItem("swordquest1")){localStorage.setItem("sq_news",top);return}if(seen>=top)return;
+ const items=NEWS.filter(n=>n.v>seen).slice(0,4);$("newsV").textContent=items.length>1?`${items.length} updates since you last played`:items[0].d;
+ $("newsL").innerHTML=items.flatMap(n=>n.l).map(x=>`<li>${x}</li>`).join("");$("news").classList.add("on");
+ const close=()=>{$("news").classList.remove("on");localStorage.setItem("sq_news",top)};$("newsOk").onclick=close;$("newsX").onclick=close})();
 window.__sq={S,P,get mobs(){return mobs},step,attack,spin,gainXp,joy,placeBuild,startRaid,deco,buy,openTab};
 if("serviceWorker" in navigator&&location.protocol!=="file:")addEventListener("load",()=>{navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();setInterval(()=>r.update(),60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)r.update()})}).catch(()=>{});let had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had){try{save()}catch(e){}location.reload()}had=true})});
 </script>
