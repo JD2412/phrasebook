@@ -263,7 +263,7 @@ function baseStep(dt){
  if(!raidOn&&S.builds.length&&S.lv>=3){S.raidIn-=dt;if(S.raidIn<15&&!raidWarn){raidWarn=true;msg("⚠️ Raid coming to your base!","#ff6b6b")}if(S.raidIn<=0){raidWarn=false;startRaid()}}
  $("raid").textContent=raidOn?`⚔️ RAID! ${raiders.length} monsters attacking your base`:S.builds.length&&S.lv>=3&&S.raidIn<30?`⚠️ Raid in ${Math.ceil(S.raidIn)}s`:"";
  for(const b of S.builds){const B=BUILD[b.k];b.hit=Math.max(0,(b.hit||0)-dt);b.cd=Math.max(0,(b.cd||0)-dt);
-  if(!raidOn&&b.hp<bMax(b))b.hp=Math.min(bMax(b),b.hp+bMax(b)*.04*dt);if(b.hp<=0)continue;
+  if(!raidOn&&!mobs.some(m=>m.inBase&&Math.hypot(m.x,m.y)<BASE_R+60)&&b.hp<bMax(b))b.hp=Math.min(bMax(b),b.hp+bMax(b)*.04*dt);if(b.hp<=0)continue;
   if(B.make){const id=b.x+","+b.y;prodAcc[id]=(prodAcc[id]||0)+dt*b.lv/B.every;if(prodAcc[id]>=1){const n=Math.floor(prodAcc[id]);prodAcc[id]-=n;S.res[B.make]+=n;if(Math.abs(b.x-cam.x)<W/2&&Math.abs(b.y-cam.y)<H/2)num(b.x,b.y-50,"+"+n+" "+RES.find(r=>r[0]===B.make)[1],"#ffe27a")}}
   if(B.range&&b.cd<=0){let tg=null,bd=B.range+b.lv*15;for(const m of mobs){const d=dist(m,b);if(d<bd){bd=d;tg=m}}if(tg){b.cd=B.rate;b.ang=Math.atan2(tg.y-b.y,tg.x-b.x);const dmg=B.dmg*(1+(b.lv-1)*.8)*(1+S.lv*.08);
     if(b.k==="laser"){tg.hp-=dmg;tg.hit=.1;fx.push({zap:1,x:b.x,y:b.y-30,x2:tg.x,y2:tg.y,life:.12})}else shots.push({x:b.x,y:b.y-26,tg,sp:b.k==="cannon"?520:760,dmg,splash:B.splash||0,k:b.k});tone(b.k==="cannon"?120:700,.04,"square",.025)}}
@@ -309,11 +309,11 @@ function step(dt){t+=dt;for(const d of deco){if(d.down>0)d.down-=dt;if(d.hit>0)d
  for(const m of mobs){m.hit=Math.max(0,m.hit-dt);m.cd=Math.max(0,m.cd-dt);m.slow=Math.max(0,m.slow-dt);
   if(m.burn>0){m.burn-=dt;if(Math.floor(m.burn*3)!==Math.floor((m.burn+dt)*3)){const d=Math.round(dmgOf()*.25);m.hp-=d;num(m.x,m.y-m.r,d,"#ff8a3a")}}
   const d=dist(m,P),sp=m.t.sp*(m.slow>0?.45:1)*(m.boss?.8:1);let tx,ty;
-  if(m.raid){const tb=nearestBuild(m);if(!P.dead&&(d<220||!tb)){tx=P.x;ty=P.y}else if(tb){tx=tb.x;ty=tb.y;if(dist(m,tb)<m.r+34){if(m.cd<=0){m.cd=.9;tb.hp-=m.t.dmg*m.mul*1.5;tb.hit=.15;if(tb.hp<=0){tb.hp=0;toast(`💥 Your ${BUILD[tb.k].n} broke! It fixes itself after the raid.`)}}tx=m.x;ty=m.y}}else{tx=0;ty=0}}else if(!P.dead&&d<(m.boss?420:300)&&zoneAt(P.x,P.y)===m.z){tx=P.x;ty=P.y}else{m.wt-=dt;if(m.wt<=0){m.wt=rnd(1.5,4);const a=Math.random()*6.28;m.wx=m.x+Math.cos(a)*160;m.wy=m.y+Math.sin(a)*160}tx=m.wx;ty=m.wy}
+  if(m.raid){const tb=nearestBuild(m);if(!P.dead&&(d<220||!tb)){tx=P.x;ty=P.y}else if(tb){tx=tb.x;ty=tb.y;if(dist(m,tb)<m.r+34){if(m.cd<=0){m.cd=.9;tb.hp-=m.t.dmg*m.mul*1.5;tb.hit=.15;if(tb.hp<=0){tb.hp=0;toast(`💥 Your ${BUILD[tb.k].n} broke! It fixes itself after the raid.`)}}tx=m.x;ty=m.y}}else{tx=0;ty=0}}else if(!P.dead&&d<(m.boss?420:300)&&(zoneAt(P.x,P.y)===m.z||zoneAt(P.x,P.y)===0)){tx=P.x;ty=P.y;m.inBase=1}else if(m.inBase&&Math.hypot(m.x,m.y)<RING[m.z]){const tb=nearestBuild(m);if(tb){tx=tb.x;ty=tb.y;if(dist(m,tb)<m.r+34){if(m.cd<=0){m.cd=.9;tb.hp-=m.t.dmg*m.mul;tb.hit=.15;if(tb.hp<=0){tb.hp=0;toast(`💥 A monster broke your ${BUILD[tb.k].n}!`)}}tx=m.x;ty=m.y}}else{tx=P.x;ty=P.y}}else{m.wt-=dt;if(m.wt<=0){m.wt=rnd(1.5,4);const a=Math.random()*6.28;m.wx=m.x+Math.cos(a)*160;m.wy=m.y+Math.sin(a)*160}tx=m.wx;ty=m.wy}
   const a=Math.atan2(ty-m.y,tx-m.x),dd=Math.hypot(tx-m.x,ty-m.y);if(dd>m.r+18){m.x+=Math.cos(a)*sp*dt;m.y+=Math.sin(a)*sp*dt}
   m.x+=m.kx*dt;m.y+=m.ky*dt;m.kx*=.85;m.ky*=.85;
   // stay inside its land
-  const md=Math.hypot(m.x,m.y);if(!m.raid&&md<RING[m.z]+20){m.x*=(RING[m.z]+20)/md;m.y*=(RING[m.z]+20)/md}if(!m.raid&&md>RING[m.z+1]-20){m.x*=(RING[m.z+1]-20)/md;m.y*=(RING[m.z+1]-20)/md}
+  const md=Math.hypot(m.x,m.y);if(!m.raid&&!m.inBase&&md<RING[m.z]+20){m.x*=(RING[m.z]+20)/md;m.y*=(RING[m.z]+20)/md}if(!m.raid&&md>RING[m.z+1]-20){m.x*=(RING[m.z+1]-20)/md;m.y*=(RING[m.z+1]-20)/md}
   if(!P.dead&&d<m.r+22&&m.cd<=0){m.cd=m.boss?1.1:.9;hurtPlayer(m.t.dmg*m.mul*(m.boss?2.2:1))}
   if(m.boss&&!P.dead&&d<260&&m.cd<=0&&Math.random()<dt*.6){m.cd=1.6;shake=8;SFX.boss();for(let i=0;i<20;i++)fx.push({x:m.x,y:m.y,vx:Math.cos(i/20*6.28)*300,vy:Math.sin(i/20*6.28)*300,life:.5,col:m.col,r:7});if(d<200)hurtPlayer(m.t.dmg*m.mul*2.6)}}
  for(const m of mobs)if(m.hp<=0){killMob(m)}
