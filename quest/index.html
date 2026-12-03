@@ -35,7 +35,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #menuB{position:absolute;left:1.2%;top:24%;padding:.45em .8em;border-radius:12px;border:3px solid #000a;background:#4a7fd8;color:#fff;font-weight:900;box-shadow:0 .25em 0 #0006}
 #bossB{position:absolute;left:1.2%;top:36%;padding:.45em .8em;border-radius:12px;border:3px solid #000a;background:#c9302c;color:#fff;font-weight:900;box-shadow:0 .25em 0 #0006}
 #upB{position:absolute;left:50%;bottom:16%;transform:translateX(-50%);padding:.45em .9em;border-radius:12px;border:3px solid #000a;background:#2fae6a;color:#fff;font-weight:900;box-shadow:0 .25em 0 #0006;white-space:nowrap}
-#upB.hide,#bossB.hide{display:none}
+#upB.hide,#bossB.hide,#placeBar.hide{display:none}
+#placeBar{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);display:flex;gap:.6em;align-items:center;background:#000b;padding:.4em .6em;border-radius:14px;font-weight:800;white-space:nowrap}
+#placeBar button{padding:.45em .9em;border-radius:10px;border:3px solid #000a;color:#fff;font-weight:900}#plOk{background:#2fae6a}#plOk:disabled{opacity:.45}#plNo{background:#c9302c}
 #raid{position:absolute;left:50%;top:15%;transform:translateX(-50%);font-weight:900;color:#ff6b6b;text-shadow:0 2px 0 #000;pointer-events:none;white-space:nowrap}
 .cost{font-size:.8em;opacity:.9}
 .item button.go{background:#c9302c}
@@ -68,7 +70,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 <div class="ui" id="ui">
  <div id="hud"><div id="lv">Lv 1</div><div class="bar" id="hp"><i></i><b></b></div><div class="bar" id="xp"><i></i><b></b></div></div>
  <div id="zone"></div><div id="gold">🪙 0</div>
- <button id="shopB" class="hide">🛒 SHOP</button><div id="res"></div><div id="raid"></div><button id="menuB">🔨 Build</button><button id="bossB" class="hide">👑 Boss</button><button id="upB" class="hide"></button><button id="mute">🔊</button>
+ <button id="shopB" class="hide">🛒 SHOP</button><div id="res"></div><div id="raid"></div><button id="menuB">🔨 Build</button><button id="bossB" class="hide">👑 Boss</button><button id="upB" class="hide"></button><div id="placeBar" class="hide"><span id="plTx">👆 Tap where to build</span><button id="plOk">✅ Build here</button><button id="plNo">✖</button></div><button id="mute">🔊</button>
  <button class="btn" id="atk">⚔️</button>
  <button class="btn" id="spin">🌀<div class="cd"></div></button>
  <button class="btn" id="pot">🧪<div class="cd"></div></button>
@@ -175,9 +177,9 @@ const SHOP={x:0,y:-170};
 const joy={on:false,id:null,sx:0,sy:0,dx:0,dy:0},keys={};
 const wrap=$("wrap");
 function rel(e){const r=wrap.getBoundingClientRect();return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,r]}
-wrap.addEventListener("pointerdown",e=>{if(e.target.closest("button,.sheet")||!started)return;const [px,py]=rel(e);if(px>0.55)return;joy.on=true;joy.id=e.pointerId;joy.sx=px;joy.sy=py;joy.dx=joy.dy=0;const j=$("joy");j.style.display="block";j.style.left=px*100+"%";j.style.top=py*100+"%"});
-addEventListener("pointermove",e=>{if(!joy.on||e.pointerId!==joy.id)return;const [px,py,r]=rel(e);let dx=(px-joy.sx)*r.width,dy=(py-joy.sy)*r.height;const m=Math.hypot(dx,dy),R=r.width*.06;if(m>R){dx*=R/m;dy*=R/m}joy.dx=dx/R;joy.dy=dy/R;$("joy").firstChild.style.transform=`translate(${dx}px,${dy}px)`});
-const jEnd=e=>{if(e.pointerId!==joy.id)return;joy.on=false;joy.dx=joy.dy=0;$("joy").style.display="none";$("joy").firstChild.style.transform=""};
+wrap.addEventListener("pointerdown",e=>{if(e.target.closest("button,.sheet")||!started)return;const [px,py]=rel(e);if(placing){placing.drag=e.pointerId;ghostTo(px,py);return}if(px>0.55)return;joy.on=true;joy.id=e.pointerId;joy.sx=px;joy.sy=py;joy.dx=joy.dy=0;const j=$("joy");j.style.display="block";j.style.left=px*100+"%";j.style.top=py*100+"%"});
+addEventListener("pointermove",e=>{if(placing&&placing.drag===e.pointerId){const [px,py]=rel(e);ghostTo(px,py);return}if(!joy.on||e.pointerId!==joy.id)return;const [px,py,r]=rel(e);let dx=(px-joy.sx)*r.width,dy=(py-joy.sy)*r.height;const m=Math.hypot(dx,dy),R=r.width*.06;if(m>R){dx*=R/m;dy*=R/m}joy.dx=dx/R;joy.dy=dy/R;$("joy").firstChild.style.transform=`translate(${dx}px,${dy}px)`});
+const jEnd=e=>{if(placing&&placing.drag===e.pointerId)placing.drag=null;if(e.pointerId!==joy.id)return;joy.on=false;joy.dx=joy.dy=0;$("joy").style.display="none";$("joy").firstChild.style.transform=""};
 addEventListener("pointerup",jEnd);addEventListener("pointercancel",jEnd);
 addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=1;if(e.key===" ")attack();if(e.key==="e")spin();if(e.key==="q")potion()});addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=0});
 let atkHeld=false;$("atk").addEventListener("pointerdown",e=>{e.preventDefault();atkHeld=true;attack()});["pointerup","pointerleave","pointercancel"].forEach(k=>$("atk").addEventListener(k,()=>atkHeld=false));
@@ -244,17 +246,30 @@ const potCost=()=>20+S.lv*6,fmt=n=>n>=1e6?(n/1e6).toFixed(1)+"M":n>=1e4?Math.rou
 function buy(a){const [k,id]=a.split(":");const inBase=zoneAt(P.x,P.y)===0;
  if(["s","a","p","pot","pot5"].includes(k)&&!inBase&&!(k==="s"&&S.own[id])){toast("Go back to your base to use the forge.");return}
  if(a==="pot"||a==="pot5"){const c=a==="pot"?potCost():Math.round(potCost()*4);if(S.gold<c)return;S.gold-=c;S.pots+=a==="pot"?1:5;SFX.buy()}
- else if(k==="b"){if(!placeBuild(id))return}
+ else if(k==="b"){startPlace(id);return}
  else if(k==="z"){const z=+id,Z=ZONES[z],[ma,mb]=Z.e.map(e=>MOB[e].mat);S.mats[ma]-=SUMMON[z];S.mats[mb]-=SUMMON[z];const a2=P.face;spawnIn(z,true,{x:P.x+Math.cos(a2)*260,y:P.y+Math.sin(a2)*260});SFX.boss();shake=10;msg(`👑 ${Z.boss} appears!`,"#ff6b6b");$("shop").classList.remove("on");save();return}
  else{const list=k==="s"?SWORDS:k==="a"?ARMORS:PETS,it=list.find(x=>x.id===id);if(!S.own[id]){if(it.boss||!canPay(it.cost,it.r))return;pay(it.cost,it.r);S.own[id]=1;SFX.buy();msg(`${it.ic} ${it.n}!`,"#7fffa0")}
   if(k==="s")S.sword=id;if(k==="a"){S.armor=id;P.hp=Math.min(P.hp,maxHp())}if(k==="p")S.pet=id}
  save();renderShop()}
 /* ---------- the base: buildings, auto-collectors, turrets, raids ---------- */
-function placeBuild(k){const B=BUILD[k];
- if(S.lv<B.lv||S.builds.filter(b=>b.k===k).length>=B.max||!canPay(0,B.r))return false;
- const cands=[],gi=Math.round(P.x/GRID),gj=Math.round(P.y/GRID);for(let i=gi-4;i<=gi+4;i++)for(let j=gj-4;j<=gj+4;j++){const x=i*GRID,y=j*GRID;if(inTown(x,y))continue;if(Math.hypot(x,y)>RING[ZONES.length]-60)continue;if(deco.some(d=>d.down<=0&&Math.hypot(d.x-x,d.y-y)<45))continue;if(S.builds.some(b=>b.x===x&&b.y===y))continue;const fx2=P.x+Math.cos(P.face)*70,fy2=P.y+Math.sin(P.face)*70;cands.push([Math.hypot(x-fx2,y-fy2),x,y])}
- if(!cands.length){toast(inTown(P.x,P.y)?"You can't build in town. Step outside the sand circle.":"No room here!");return false}cands.sort((a,b)=>a[0]-b[0]);const [,x,y]=cands[0];
+const cellOk=(x,y)=>!inTown(x,y)&&Math.hypot(x,y)<=RING[ZONES.length]-60&&!deco.some(d=>d.down<=0&&Math.hypot(d.x-x,d.y-y)<45)&&!S.builds.some(b=>b.x===x&&b.y===y);
+const canBuild=k=>{const B=BUILD[k];return S.lv>=B.lv&&S.builds.filter(b=>b.k===k).length<B.max&&canPay(0,B.r)};
+function autoCell(){const cands=[],gi=Math.round(P.x/GRID),gj=Math.round(P.y/GRID),fx2=P.x+Math.cos(P.face)*70,fy2=P.y+Math.sin(P.face)*70;
+ for(let i=gi-4;i<=gi+4;i++)for(let j=gj-4;j<=gj+4;j++){const x=i*GRID,y=j*GRID;if(cellOk(x,y))cands.push([Math.hypot(x-fx2,y-fy2),x,y])}
+ cands.sort((a,b)=>a[0]-b[0]);return cands[0]?{x:cands[0][1],y:cands[0][2]}:{x:Math.round(fx2/GRID)*GRID,y:Math.round(fy2/GRID)*GRID}}
+function placeBuild(k,at){const B=BUILD[k];if(!canBuild(k))return false;const c=at||autoCell();const {x,y}=c;
+ if(!cellOk(x,y)){toast(inTown(x,y)?"You can't build in town.":"Something is in the way there!");return false}
  pay(0,B.r);S.builds.push({k,x,y,lv:1,hp:B.hp});SFX.buy();for(let i=0;i<16;i++)fx.push({x,y,vx:rnd(-150,150),vy:rnd(-150,150),life:.5,col:"#ffe27a",r:4});toast(`${B.ic} ${B.n} built! Walk to it to upgrade.`);save();return true}
+/* placing mode: a see-through building follows your finger; tap Build here to place it */
+let placing=null;
+function startPlace(k){if(!canBuild(k))return;const c=autoCell();placing={k,x:c.x,y:c.y,drag:null};$("shop").classList.remove("on");$("placeBar").classList.remove("hide");updPlace()}
+function updPlace(){if(!placing)return;const ok=cellOk(placing.x,placing.y);$("plOk").disabled=!ok;$("plTx").textContent=ok?`👆 Tap or drag to move the ${BUILD[placing.k].ic}`:inTown(placing.x,placing.y)?"🚫 Not in town":"🚫 Something is in the way"}
+function endPlace(){placing=null;$("placeBar").classList.add("hide")}
+function ghostTo(px,py){placing.x=Math.round((cam.x+(px-.5)*W)/GRID)*GRID;placing.y=Math.round((cam.y+(py-.5)*H)/GRID)*GRID;updPlace()}
+$("plOk").onclick=()=>{if(placing&&placeBuild(placing.k,{x:placing.x,y:placing.y})){const k=placing.k;endPlace();if(canBuild(k)&&k==="wall")startPlace(k)}};
+$("plNo").onclick=endPlace;
+function drawGhost(){if(!placing)return;const B=BUILD[placing.k],x=placing.x,y=placing.y,ok=cellOk(x,y);g.globalAlpha=.55;drawBuild({k:placing.k,x,y,lv:1,hp:B.hp,ang:-Math.PI/2});g.globalAlpha=1;
+ g.strokeStyle=ok?"#5aff8a":"#ff5a5a";g.lineWidth=4;g.strokeRect(x-GRID/2+2,y-GRID/2+2,GRID-4,GRID-4);if(B.range){g.setLineDash([10,8]);g.beginPath();g.arc(x,y,B.range,0,7);g.stroke();g.setLineDash([])}}
 const upCost=b=>{const B=BUILD[b.k],m=Math.pow(2.2,b.lv);const r={};for(const [k,v] of Object.entries(B.r))r[k]=Math.round(v*m);return r};
 const bMax=b=>BUILD[b.k].hp*(1+.6*(b.lv-1));
 function nearestBuild(m){let best=null,bd=1e9;for(const b of S.builds){if(b.hp<=0)continue;const d=dist(m,b)+(b.k==="wall"?-60:0);if(d<bd){bd=d;best=b}}return best}
@@ -273,17 +288,17 @@ function baseStep(dt){
   if(d<tg.r+6){sh.done=1;if(sh.splash){for(const m of mobs)if(dist(m,tg)<sh.splash){m.hp-=sh.dmg;m.hit=.12}for(let i=0;i<10;i++)fx.push({x:tg.x,y:tg.y,vx:rnd(-200,200),vy:rnd(-200,200),life:.35,col:"#ff9a3a",r:5})}else{tg.hp-=sh.dmg;tg.hit=.12}num(tg.x,tg.y-tg.r-8,Math.round(sh.dmg),"#cfe8ff")}}
  shots=shots.filter(x=>!x.done);
  let near=null;for(const b of S.builds)if(dist(P,b)<60){near=b;break}const ub=$("upB");
- if(near){const B=BUILD[near.k],c=upCost(near);ub.classList.remove("hide");ub.dataset.i=S.builds.indexOf(near);ub.innerHTML=near.lv>=5?`${B.ic} ${B.n} · MAX level`:`⬆️ ${B.ic} ${B.n} Lv ${near.lv+1} · ${costHTML(0,c)}`;ub.disabled=near.lv>=5||!canPay(0,c)}else ub.classList.add("hide")}
+ if(near&&!placing){const B=BUILD[near.k],c=upCost(near);ub.classList.remove("hide");ub.dataset.i=S.builds.indexOf(near);ub.innerHTML=near.lv>=5?`${B.ic} ${B.n} · MAX level`:`⬆️ ${B.ic} ${B.n} Lv ${near.lv+1} · ${costHTML(0,c)}`;ub.disabled=near.lv>=5||!canPay(0,c)}else ub.classList.add("hide")}
 $("upB").onclick=()=>{const b=S.builds[+$("upB").dataset.i];if(!b||b.lv>=5)return;const c=upCost(b);if(!canPay(0,c))return;pay(0,c);b.lv++;b.hp=bMax(b);SFX.buy();msg(`⬆️ ${BUILD[b.k].n} Lv ${b.lv}!`,"#7fffa0");save()};
 function startRaid(){raidOn=true;SFX.boss();msg("⚔️ RAID!","#ff6b6b");shake=8;let top=1;for(let z=1;z<ZONES.length;z++)if(S.lv>=ZONES[z].lv)top=z;
  const n=Math.min(14,3+Math.floor(S.lv/3));for(let i=0;i<n;i++){const a=Math.random()*6.28,d=rnd(560,640);spawnIn(top,false,{x:Math.cos(a)*d,y:Math.sin(a)*d});const m=mobs[mobs.length-1];m.raid=true;m.mul=Math.max(.6,m.mul*.8);m.hp=m.max=m.t.hp*m.mul}}
-function drawBuild(b){const B=BUILD[b.k],broken=b.hp<=0,x=b.x,y=b.y;g.globalAlpha=broken?.5:1;
+function drawBuild(b){const B=BUILD[b.k],broken=b.hp<=0,x=b.x,y=b.y,a0=g.globalAlpha;g.globalAlpha=a0*(broken?.5:1);
  g.fillStyle="#0003";g.beginPath();g.ellipse(x,y+22,30,10,0,0,7);g.fill();
  if(b.k==="wall"){g.fillStyle=b.hit>0?"#fff":B.col;g.fillRect(x-34,y-30,68,50);g.fillStyle="#0002";for(let i=0;i<3;i++)g.fillRect(x-34,y-20+i*16,68,2)}
  else{g.fillStyle=b.hit>0?"#fff":B.col;g.fillRect(x-26,y-24,52,44);g.fillStyle="#0003";g.fillRect(x-26,y+12,52,8);
   if(B.range){g.save();g.translate(x,y-30);g.rotate(b.ang||0);g.fillStyle="#22242c";g.fillRect(0,-6,b.k==="cannon"?40:32,12);g.restore();g.fillStyle=B.col;g.beginPath();g.arc(x,y-30,16,0,7);g.fill()}
   g.font="26px system-ui";g.textAlign="center";g.fillText(B.ic,x,y+4+(B.make?Math.sin(t*5+x)*2:0))}
- g.globalAlpha=1;g.fillStyle="#fff";g.font="bold 13px system-ui";g.textAlign="center";if(b.lv>1)g.fillText("Lv"+b.lv,x+24,y-34);
+ g.globalAlpha=a0;g.fillStyle="#fff";g.font="bold 13px system-ui";g.textAlign="center";if(b.lv>1)g.fillText("Lv"+b.lv,x+24,y-34);
  if(broken){g.font="22px system-ui";g.fillText("💥",x,y-40)}else if(b.hp<bMax(b)){g.fillStyle="#000a";g.fillRect(x-28,y-50,56,6);g.fillStyle="#5ad06a";g.fillRect(x-28,y-50,56*b.hp/bMax(b),6)}}
 (function(){const el=Math.min(7200,Math.max(0,(Date.now()-(S.lastT||Date.now()))/1000));if(el<60)return;const got={};for(const b of S.builds){const B=BUILD[b.k];if(!B.make)continue;const n=Math.floor(el*.5*b.lv/B.every);S.res[B.make]+=n;got[B.make]=(got[B.make]||0)+n}
  const s2=Object.entries(got).filter(e=>e[1]).map(([k,v])=>RES.find(r=>r[0]===k)[1]+v).join(" ");if(s2)setTimeout(()=>toast("While you were away your base made "+s2),1500)})();
@@ -398,6 +413,7 @@ function draw(){g.setTransform(1,0,0,1,0,0);g.fillStyle="#000";g.fillRect(0,0,W,
  for(const m of mobs)if(vis(m))items.push({y:m.y,f:()=>drawMob(m)});items.push({y:P.y,f:drawPlayer});
  for(const b of S.builds)if(vis(b))items.push({y:b.y,f:()=>drawBuild(b)});
  items.sort((a,b)=>a.y-b.y);for(const it of items)it.f();
+ drawGhost();
  for(const sh of shots){g.fillStyle=sh.k==='cannon'?'#22242c':'#f4e0b0';g.beginPath();g.arc(sh.x,sh.y,sh.k==='cannon'?7:4,0,7);g.fill()}
  for(const c of coins){g.fillStyle="#ffd24a";g.beginPath();g.ellipse(c.x,c.y,7*Math.abs(Math.cos(t*6+c.x)),7,0,0,7);g.fill();g.strokeStyle="#a07a10";g.lineWidth=2;g.stroke()}
  for(const f of fx){if(f.zap){g.strokeStyle="#ffe14a";g.lineWidth=4;g.beginPath();g.moveTo(f.x,f.y);for(let i=1;i<5;i++)g.lineTo(f.x+(f.x2-f.x)*i/5+rnd(-10,10),f.y+(f.y2-f.y)*i/5+rnd(-10,10));g.lineTo(f.x2,f.y2);g.stroke();continue}g.globalAlpha=cl(f.life*2.5,0,1);g.fillStyle=f.col;g.fillRect(f.x-f.r,f.y-f.r,f.r*2,f.r*2)}g.globalAlpha=1;
@@ -419,6 +435,7 @@ populate();requestAnimationFrame(loop);
 
 /* ---------- what's new: add a line here every update ---------- */
 const NEWS=[
+ {v:8,d:"Update 8",l:["📍 Choose where to build! Tap Build, pick a building, then tap or drag on the map and press ✅ Build here."]},
  {v:7,d:"Update 7",l:["🎉 This box now pops up whenever the game updates, so you know what changed."]},
  {v:6,d:"Update 6",l:["⛏️ One swing mines every tree and rock near you at the same time."]},
  {v:5,d:"Update 5",l:["🔄 The game updates itself now. No more stuck old versions."]},
@@ -429,7 +446,7 @@ const NEWS=[
  const items=NEWS.filter(n=>n.v>seen).slice(0,4);$("newsV").textContent=items.length>1?`${items.length} updates since you last played`:items[0].d;
  $("newsL").innerHTML=items.flatMap(n=>n.l).map(x=>`<li>${x}</li>`).join("");$("news").classList.add("on");
  const close=()=>{$("news").classList.remove("on");localStorage.setItem("sq_news",top)};$("newsOk").onclick=close;$("newsX").onclick=close})();
-window.__sq={S,P,get mobs(){return mobs},step,attack,spin,gainXp,joy,placeBuild,startRaid,deco,buy,openTab};
+window.__sq={get placing(){return placing},startPlace,ghostTo,S,P,get mobs(){return mobs},step,attack,spin,gainXp,joy,placeBuild,startRaid,deco,buy,openTab};
 if("serviceWorker" in navigator&&location.protocol!=="file:")addEventListener("load",()=>{navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();setInterval(()=>r.update(),60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)r.update()})}).catch(()=>{});let had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had){try{save()}catch(e){}location.reload()}had=true})});
 </script>
 </body></html>
