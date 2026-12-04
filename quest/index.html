@@ -33,6 +33,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #shopB.hide{display:none}
 #res{position:absolute;left:50%;top:9%;transform:translateX(-50%);display:flex;gap:.7em;background:#0008;padding:.2em .8em;border-radius:99px;font-weight:800;pointer-events:none;white-space:nowrap}
 #menuB{position:absolute;left:1.2%;top:24%;padding:.45em .8em;border-radius:12px;border:3px solid #000a;background:#4a7fd8;color:#fff;font-weight:900;box-shadow:0 .25em 0 #0006}
+#raidB{position:absolute;left:1.2%;top:36%;padding:.45em .8em;border-radius:12px;border:3px solid #000a;background:#b5532a;color:#fff;font-weight:900;box-shadow:0 .25em 0 #0006}#raidB.hide{display:none}
 #bossB{position:absolute;left:1.2%;top:36%;padding:.45em .8em;border-radius:12px;border:3px solid #000a;background:#c9302c;color:#fff;font-weight:900;box-shadow:0 .25em 0 #0006}
 #upB{position:absolute;left:50%;bottom:16%;transform:translateX(-50%);padding:.45em .9em;border-radius:12px;border:3px solid #000a;background:#2fae6a;color:#fff;font-weight:900;box-shadow:0 .25em 0 #0006;white-space:nowrap}
 #upB.hide,#bossB.hide,#placeBar.hide{display:none}
@@ -71,14 +72,14 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 <div class="ui" id="ui">
  <div id="hud"><div id="lv">Lv 1</div><div class="bar" id="hp"><i></i><b></b></div><div class="bar" id="xp"><i></i><b></b></div></div>
  <div id="zone"></div><div id="gold">🪙 0</div>
- <button id="shopB" class="hide">🛒 SHOP</button><div id="res"></div><div id="raid"></div><button id="menuB">🔨 Build</button><button id="bossB" class="hide">👑 Boss</button><button id="upB" class="hide"></button><div id="placeBar" class="hide"><span id="plTx">👆 Tap where to build</span><button id="plOk">✅ Build here</button><button id="plNo">✖ Cancel</button></div><button id="mute">🔊</button>
+ <button id="shopB" class="hide">🛒 SHOP</button><div id="res"></div><div id="raid"></div><button id="menuB">🔨 Build</button><button id="bossB" class="hide">👑 Boss</button><button id="raidB" class="hide">⚔️ Raid now +50%</button><button id="upB" class="hide"></button><div id="placeBar" class="hide"><span id="plTx">👆 Tap where to build</span><button id="plOk">✅ Build here</button><button id="plNo">✖ Cancel</button></div><button id="mute">🔊</button>
  <button class="btn" id="atk">⚔️</button>
  <button class="btn" id="spin">🌀<div class="cd"></div></button>
  <button class="btn" id="pot">🧪<div class="cd"></div></button>
  <div id="joy"><i></i></div>
  <div id="msg"></div><div id="toast"></div>
  <div class="sheet" id="news"><button class="x" id="newsX">✕</button><h2>🎉 What's new</h2><small id="newsV"></small><ul id="newsL"></ul><button id="newsOk">Let's play!</button></div><div class="sheet" id="shop"><button class="x" id="shopX">✕</button><h2 id="shT">🛒 Blacksmith</h2>
-  <div class="tabs"><button data-t="sword" class="on">⚔️ Forge</button><button data-t="armor">🛡️ Armor</button><button data-t="item">🧪 Items</button><button data-t="pet">🐾 Pets</button><button data-t="build">🔨 Build</button><button data-t="boss">👑 Bosses</button></div>
+  <div class="tabs"><button data-t="sword" class="on">⚔️ Forge</button><button data-t="armor">🛡️ Armor</button><button data-t="item">🧪 Items</button><button data-t="pet">🐾 Pets</button><button data-t="build">🔨 Build</button><button data-t="boss">👑 Bosses</button><button data-t="quest">📜 Quests</button></div>
   <div class="list" id="list"></div></div>
 </div>
 <div id="menu"><h1>⚔️ SWORD QUEST</h1><p>Fight monsters, gather wood, stone, iron and crystal, build a base with turrets and auto-collectors, forge swords, and summon the boss of every land.</p><button id="play">PLAY</button><p style="font-size:.85em;opacity:.6">Drag anywhere on the left to move · ⚔️ attack · 🌀 spin · 🧪 potion</p></div>
@@ -149,6 +150,8 @@ const BUILD={
  cannon:{n:"Cannon",ic:"💣",r:{stone:40,iron:15},hp:280,lv:6,max:6,range:290,dmg:34,rate:1.6,splash:80,col:"#3a3a44"},
  healer:{n:"Healing Totem",ic:"❤️",r:{wood:30,crystal:5},hp:150,lv:8,max:2,col:"#d05a8a"},
  drill:{n:"Crystal Drill",ic:"💠",r:{stone:80,iron:40},hp:220,lv:12,max:3,make:"crystal",every:12,col:"#5a9ad0"},
+ mint:{n:"Gold Mint",ic:"🪙",r:{wood:40,stone:40},hp:180,lv:4,max:2,every:10,col:"#d4a62a"},
+ frost:{n:"Frost Tower",ic:"❄️",r:{stone:30,iron:10},hp:240,lv:9,max:4,range:280,dmg:7,rate:.55,col:"#6fc7e8"},
  laser:{n:"Crystal Laser",ic:"🔮",r:{iron:40,crystal:15},hp:420,lv:15,max:6,range:360,dmg:16,rate:.22,col:"#8a5cf0"}};
 const BASE_R=470,GRID=70;const inTown=(x,y)=>Math.hypot(x,y+120)<200;
 const RING=[0,520,1350,2200,3050,3900,4800],WORLD=4800;
@@ -230,7 +233,7 @@ const costHTML=(gold,r)=>[gold?`🪙${fmt(gold)}`:"",...Object.entries(r||{}).ma
 const canPay=(gold,r)=>S.gold>=(gold||0)&&Object.entries(r||{}).every(([k,v])=>S.res[k]>=v);
 const pay=(gold,r)=>{S.gold-=gold||0;for(const [k,v] of Object.entries(r||{}))S.res[k]-=v};
 function renderShop(){const L=$("list");let h="";
- $("shT").textContent={sword:"⚔️ Forge",armor:"🛡️ Armor",item:"🧪 Items",pet:"🐾 Pets",build:"🔨 Build your base",boss:"👑 Boss summons"}[tab];
+ $("shT").textContent={quest:"📜 Daily quests",sword:"⚔️ Forge",armor:"🛡️ Armor",item:"🧪 Items",pet:"🐾 Pets",build:"🔨 Build your base",boss:"👑 Boss summons"}[tab];
  const row=(ic,n,sub,own,eq,gold,r,lock,act,label)=>`<div class="item"><div class="ic">${ic}</div><div class="tx"><b>${n}</b><small>${sub}</small>${!own&&!eq&&(gold||r)?`<small class="cost">${costHTML(gold,r)}</small>`:""}</div><button data-a="${act}" ${eq||lock||(!own&&!canPay(gold,r))?"disabled":""}>${eq?"✓ On":own?"Equip":lock?"🔒 "+lock:label||"Make"}</button></div>`;
  if(tab==="sword")for(const s of SWORDS){const sub=`⚔️ ${s.dmg} damage${s.fx?" · "+{fire:"burns 🔥",ice:"slows ❄️",zap:"chain lightning ⚡"}[s.fx]:""}`;
   if(s.boss){const z=ZONES[s.boss];h+=`<div class="item"><div class="ic">${s.ic}</div><div class="tx"><b>${s.n}</b><small>${sub}</small><small class="cost">👑 ${Math.round(s.chance*100)}% drop from ${z.boss}</small></div><button data-a="s:${s.id}" ${S.own[s.id]&&S.sword!==s.id?"":"disabled"}>${S.sword===s.id?"✓ On":S.own[s.id]?"Equip":"👑 Boss"}</button></div>`}
@@ -238,7 +241,9 @@ function renderShop(){const L=$("list");let h="";
  if(tab==="armor")for(const a of ARMORS)h+=row(a.ic,a.n,`🛡️ blocks ${a.def} · ❤️ +${a.hp} HP`,S.own[a.id],S.armor===a.id,a.cost,a.r,0,"a:"+a.id);
  if(tab==="pet")for(const p of PETS)h+=row(p.ic,p.n,p.d||"Just you",S.own[p.id],S.pet===p.id,p.cost,null,0,"p:"+p.id,"Buy");
  if(tab==="item"){h+=row("🧪","Health Potion",`Heals half your HP · you have ${S.pots}`,0,0,potCost(),null,0,"pot","Buy");h+=row("🧪","5 Potions",`Save 20%`,0,0,Math.round(potCost()*4),null,0,"pot5","Buy")}
- if(tab==="build")for(const [k,B] of Object.entries(BUILD)){const n=S.builds.filter(b=>b.k===k).length,what=B.make?`makes 1 ${RES.find(r=>r[0]===B.make)[1]} every ${B.every}s by itself`:B.range?`shoots monsters · ${B.dmg} damage`:k==="wall"?"blocks raiders":"heals you when you're near";
+ if(tab==="build"){const miss=S.builds.reduce((a,b)=>a+Math.max(0,bMax(b)-Math.max(0,b.hp)),0),rc={wood:Math.ceil(miss*.04),stone:Math.ceil(miss*.04)};h+=miss>0?row("🔧","Repair all buildings",`Fixes every damaged or broken building`,0,0,0,rc,0,"repair","Repair"):`<div class="item"><div class="ic">🔧</div><div class="tx"><b>Repair all buildings</b><small>All your buildings are healthy ✓</small></div></div>`}
+ if(tab==="quest"){questRoll();h+=`<div class="item"><div class="ic">📅</div><div class="tx"><b>Daily quests</b><small>New quests every day. Finish them for rewards!</small></div></div>`;for(const q of S.q.list){const have=Math.min(q.goal,qHave(q)),done=have>=q.goal;h+=`<div class="item"><div class="ic">${q.ic}</div><div class="tx"><b>${q.n}</b><small>${have} / ${q.goal}${q.got?" · ✓ claimed":""}</small><small class="cost">Reward: ${q.rwTx}</small></div><button data-a="q:${q.id}" ${!done||q.got?"disabled":""}>${q.got?"✓ Done":done?"🎁 Claim":"…"}</button></div>`}}
+ if(tab==="build")for(const [k,B] of Object.entries(BUILD)){const n=S.builds.filter(b=>b.k===k).length,what=B.make?`makes 1 ${RES.find(r=>r[0]===B.make)[1]} every ${B.every}s by itself`:k==="frost"?`freezes monsters so they move slowly · ${B.dmg} damage`:B.range?`shoots monsters · ${B.dmg} damage`:k==="mint"?`makes 🪙 gold every ${B.every}s by itself`:k==="wall"?"blocks raiders":"heals you when you're near";
   h+=row(B.ic,B.n,`${what} · ${n}/${B.max}`,0,0,0,B.r,S.lv<B.lv?"Lv "+B.lv:n>=B.max?"Max":0,"b:"+k,"Build")}
  if(tab==="boss")for(let z=1;z<ZONES.length;z++){const Z=ZONES[z],[ma,mb]=Z.e.map(e=>MOB[e].mat),need=SUMMON[z],have=(S.mats[ma]||0)>=need&&(S.mats[mb]||0)>=need,here=zoneAt(P.x,P.y)===z,bs=SWORDS.find(s=>s.boss===z),alive=mobs.some(m=>m.boss&&m.z===z);
   h+=`<div class="item"><div class="ic">👑</div><div class="tx"><b>${Z.boss}</b><small>${Z.n} · needs ${MATS[ma][0]} ${S.mats[ma]||0}/${need} · ${MATS[mb][0]} ${S.mats[mb]||0}/${need}</small><small class="cost">${MATS[ma][1]} & ${MATS[mb][1]} drop from ${MOB[Z.e[0]].n}s and ${MOB[Z.e[1]].n}s · ${bs.ic} ${Math.round(bs.chance*100)}% ${bs.n}${S.own[bs.id]?" ✓":""}</small></div><button class="go" data-a="z:${z}" ${S.lv<Z.lv||!have||!here||alive?"disabled":""}>${alive?"Fighting!":S.lv<Z.lv?"🔒 Lv "+Z.lv:!here?"Go there":"Summon"}</button></div>`}
@@ -248,17 +253,34 @@ function buy(a){const [k,id]=a.split(":");const inBase=zoneAt(P.x,P.y)===0;
  if(["s","a","p","pot","pot5"].includes(k)&&!inBase&&!(k==="s"&&S.own[id])){toast("Go back to your base to use the forge.");return}
  if(a==="pot"||a==="pot5"){const c=a==="pot"?potCost():Math.round(potCost()*4);if(S.gold<c)return;S.gold-=c;S.pots+=a==="pot"?1:5;SFX.buy()}
  else if(k==="b"){startPlace(id);return}
+ else if(a==="repair"){const miss=S.builds.reduce((s2,b)=>s2+Math.max(0,bMax(b)-Math.max(0,b.hp)),0),rc={wood:Math.ceil(miss*.04),stone:Math.ceil(miss*.04)};if(!miss||!canPay(0,rc))return;pay(0,rc);for(const b of S.builds)b.hp=bMax(b);SFX.buy();msg("🔧 Base repaired!","#7fffa0")}
+ else if(k==="q"){const q=S.q.list.find(x=>x.id===id);if(!q||q.got||qHave(q)<q.goal)return;q.got=1;S.gold+=q.rw.gold||0;S.pots+=q.rw.pots||0;for(const r of ["wood","stone","iron","crystal"])S.res[r]+=q.rw[r]||0;SFX.lv();msg("🎁 Quest reward!","#ffd24a")}
  else if(k==="z"){const z=+id,Z=ZONES[z],[ma,mb]=Z.e.map(e=>MOB[e].mat);S.mats[ma]-=SUMMON[z];S.mats[mb]-=SUMMON[z];const a2=P.face;spawnIn(z,true,{x:P.x+Math.cos(a2)*260,y:P.y+Math.sin(a2)*260});SFX.boss();shake=10;msg(`👑 ${Z.boss} appears!`,"#ff6b6b");$("shop").classList.remove("on");save();return}
  else{const list=k==="s"?SWORDS:k==="a"?ARMORS:PETS,it=list.find(x=>x.id===id);if(!S.own[id]){if(it.boss||!canPay(it.cost,it.r))return;pay(it.cost,it.r);S.own[id]=1;SFX.buy();msg(`${it.ic} ${it.n}!`,"#7fffa0")}
   if(k==="s")S.sword=id;if(k==="a"){S.armor=id;P.hp=Math.min(P.hp,maxHp())}if(k==="p")S.pet=id}
  save();renderShop()}
+
+/* ---------- daily quests ---------- */
+const qDay=()=>new Date().toDateString();
+const bossCount=()=>Object.values(S.bosses||{}).reduce((a,b)=>a+b,0);
+const QSTAT={kills:()=>S.kills,raids:()=>S.raidsWon||0,ups:()=>S.ups||0,bosses:()=>bossCount(),gold:()=>S.goldEarned||0};
+function qHave(q){return Math.max(0,QSTAT[q.t]()-q.base)}
+function questRoll(){if(S.q&&S.q.day===qDay())return;const L=S.lv,pool=[
+ {t:"kills",ic:"⚔️",n:`Defeat ${30+L*3} monsters`,goal:30+L*3,rw:{gold:25*L,pots:1}},
+ {t:"ups",ic:"🔨",n:"Build or upgrade 3 buildings",goal:3,rw:{wood:20*L,stone:15*L}},
+ {t:"gold",ic:"🪙",n:`Collect ${120*L} gold`,goal:120*L,rw:{iron:Math.max(5,3*L),pots:1}}];
+ if(L>=3&&S.builds.length)pool.push({t:"raids",ic:"🛡️",n:"Defend 2 raids",goal:2,rw:{gold:40*L,crystal:2+Math.floor(L/4)}});
+ if(L>=5)pool.push({t:"bosses",ic:"👑",n:"Defeat a boss",goal:1,rw:{gold:60*L,crystal:3+Math.floor(L/3)}});
+ const pick=pool.sort(()=>Math.random()-.5).slice(0,3).map((q,i)=>({...q,id:"q"+i,base:QSTAT[q.t](),got:0,rwTx:[q.rw.gold?"🪙"+q.rw.gold:"",q.rw.pots?"🧪"+q.rw.pots:"",...["wood","stone","iron","crystal"].filter(r=>q.rw[r]).map(r=>RES.find(x=>x[0]===r)[1]+q.rw[r])].filter(Boolean).join(" ")}));
+ S.q={day:qDay(),list:pick,told:{}};save()}
+let qT=0;function questTick(dt){qT+=dt;if(qT<1)return;qT=0;questRoll();for(const q of S.q.list)if(!q.got&&!S.q.told[q.id]&&qHave(q)>=q.goal){S.q.told[q.id]=1;msg("📜 Quest done! Claim it in 📜 Quests","#ffd24a");SFX.lv();save()}}
 /* ---------- the base: buildings, auto-collectors, turrets, raids ---------- */
 const cellOk=(x,y)=>!inTown(x,y)&&Math.hypot(x,y)<=RING[ZONES.length]-60&&!deco.some(d=>d.down<=0&&Math.hypot(d.x-x,d.y-y)<45)&&!S.builds.some(b=>b.x===x&&b.y===y);
 const canBuild=k=>{const B=BUILD[k];return S.lv>=B.lv&&S.builds.filter(b=>b.k===k).length<B.max&&canPay(0,B.r)};
 function autoCell(){const cands=[],gi=Math.round(P.x/GRID),gj=Math.round(P.y/GRID),fx2=P.x+Math.cos(P.face)*70,fy2=P.y+Math.sin(P.face)*70;
  for(let i=gi-4;i<=gi+4;i++)for(let j=gj-4;j<=gj+4;j++){const x=i*GRID,y=j*GRID;if(cellOk(x,y))cands.push([Math.hypot(x-fx2,y-fy2),x,y])}
  cands.sort((a,b)=>a[0]-b[0]);return cands[0]?{x:cands[0][1],y:cands[0][2]}:{x:Math.round(fx2/GRID)*GRID,y:Math.round(fy2/GRID)*GRID}}
-function placeBuild(k,at){const B=BUILD[k];if(!canBuild(k))return false;const c=at||autoCell();const {x,y}=c;
+function placeBuild(k,at){const B=BUILD[k];if(!canBuild(k))return false;S.ups=(S.ups||0)+1;const c=at||autoCell();const {x,y}=c;
  if(!cellOk(x,y)){toast(inTown(x,y)?"You can't build in town.":"Something is in the way there!");return false}
  pay(0,B.r);S.builds.push({k,x,y,lv:1,hp:B.hp});SFX.buy();for(let i=0;i<16;i++)fx.push({x,y,vx:rnd(-150,150),vy:rnd(-150,150),life:.5,col:"#ffe27a",r:4});toast(`${B.ic} ${B.n} built! Walk to it to upgrade.`);save();return true}
 /* placing mode: a see-through building follows your finger; tap Build here to place it */
@@ -276,23 +298,29 @@ const bMax=b=>BUILD[b.k].hp*(1+.6*(b.lv-1));
 function nearestBuild(m){let best=null,bd=1e9;for(const b of S.builds){if(b.hp<=0)continue;const d=dist(m,b)+(b.k==="wall"?-60:0);if(d<bd){bd=d;best=b}}return best}
 let raidOn=false,raidWarn=false,prodAcc={};
 function baseStep(dt){
- const raiders=mobs.filter(m=>m.raid);if(raidOn&&!raiders.length){raidOn=false;const gd=Math.round(40*S.lv*goldMul());S.gold+=gd;S.res.wood+=10*S.lv;S.res.stone+=8*S.lv;msg("🛡️ Base defended!","#7fffa0");toast(`Raid reward: 🪙${gd} 🪵${10*S.lv} 🪨${8*S.lv}`);SFX.lv();S.raidIn=150;save()}
+ questTick(dt);{const gNow=S.gold;if(S._g!=null&&gNow>S._g)S.goldEarned=(S.goldEarned||0)+(gNow-S._g);S._g=gNow}
+ const raiders=mobs.filter(m=>m.raid);if(raidOn&&!raiders.length){raidOn=false;const rm=(1+(S.raidN||1)*.08)*(S.raidBonus||1)*((S.raidN||1)%5===0?2:1);S.raidBonus=1;S.raidsWon=(S.raidsWon||0)+1;const gd=Math.round(40*S.lv*goldMul()*rm),wd=Math.round(10*S.lv*rm),sn=Math.round(8*S.lv*rm),cr=(S.raidN||1)%5===0?3+Math.floor(S.lv/5):0;S.gold+=gd;S.res.wood+=wd;S.res.stone+=sn;S.res.crystal+=cr;msg(`🛡️ Raid #${S.raidN||1} defended!`,"#7fffa0");toast(`Raid reward: 🪙${gd} 🪵${wd} 🪨${sn}${cr?" 💎"+cr:""}`);SFX.lv();S.raidIn=150;save()}
  if(!raidOn&&S.builds.length&&S.lv>=3){S.raidIn-=dt;if(S.raidIn<15&&!raidWarn){raidWarn=true;msg("⚠️ Raid coming to your base!","#ff6b6b")}if(S.raidIn<=0){raidWarn=false;startRaid()}}
- $("raid").textContent=raidOn?`⚔️ RAID! ${raiders.length} monsters attacking your base`:S.builds.length&&S.lv>=3&&S.raidIn<30?`⚠️ Raid in ${Math.ceil(S.raidIn)}s`:"";
+ $("raidB").classList.toggle("hide",raidOn||!S.builds.length||S.lv<3||zoneAt(P.x,P.y)!==0||S.raidIn<15||!!placing);
+ $("raid").textContent=raidOn?`⚔️ RAID #${S.raidN||1}${(S.raidN||1)%5===0?" 👹 CAPTAIN WAVE":""}! ${raiders.length} monsters left`:S.builds.length&&S.lv>=3&&S.raidIn<30?`⚠️ Raid in ${Math.ceil(S.raidIn)}s`:"";
  for(const b of S.builds){const B=BUILD[b.k];b.hit=Math.max(0,(b.hit||0)-dt);b.cd=Math.max(0,(b.cd||0)-dt);
   if(!raidOn&&!mobs.some(m=>dist(m,b)<320)&&b.hp<bMax(b))b.hp=Math.min(bMax(b),b.hp+bMax(b)*.04*dt);if(b.hp<=0)continue;
   if(B.make){const id=b.x+","+b.y;prodAcc[id]=(prodAcc[id]||0)+dt*b.lv/B.every;if(prodAcc[id]>=1){const n=Math.floor(prodAcc[id]);prodAcc[id]-=n;S.res[B.make]+=n;if(Math.abs(b.x-cam.x)<W/2&&Math.abs(b.y-cam.y)<H/2)num(b.x,b.y-50,"+"+n+" "+RES.find(r=>r[0]===B.make)[1],"#ffe27a")}}
   if(B.range&&b.cd<=0){let tg=null,bd=B.range+b.lv*15;for(const m of mobs){const d=dist(m,b);if(d<bd){bd=d;tg=m}}if(tg){b.cd=B.rate;b.ang=Math.atan2(tg.y-b.y,tg.x-b.x);const dmg=B.dmg*(1+(b.lv-1)*.8)*(1+S.lv*.08);
     if(b.k==="laser"){tg.hp-=dmg;tg.hit=.1;fx.push({zap:1,x:b.x,y:b.y-30,x2:tg.x,y2:tg.y,life:.12})}else shots.push({x:b.x,y:b.y-26,tg,sp:b.k==="cannon"?520:760,dmg,splash:B.splash||0,k:b.k});tone(b.k==="cannon"?120:700,.04,"square",.025)}}
+  if(b.k==="mint"){const id="m"+b.x+","+b.y;prodAcc[id]=(prodAcc[id]||0)+dt/B.every;if(prodAcc[id]>=1){prodAcc[id]-=1;const gdm=Math.round((2+S.lv)*b.lv);S.gold+=gdm;if(Math.abs(b.x-cam.x)<W/2&&Math.abs(b.y-cam.y)<H/2)num(b.x,b.y-50,"+"+gdm+" 🪙","#ffd24a")}}
   if(b.k==="healer"&&dist(P,b)<200&&!P.dead)P.hp=Math.min(maxHp(),P.hp+maxHp()*.05*b.lv*dt)}
  for(const sh of shots){const tg=sh.tg;if(!tg||tg.hp<=0){sh.done=1;continue}const a=Math.atan2(tg.y-sh.y,tg.x-sh.x),d=dist(sh,tg);sh.x+=Math.cos(a)*sh.sp*dt;sh.y+=Math.sin(a)*sh.sp*dt;
-  if(d<tg.r+6){sh.done=1;if(sh.splash){for(const m of mobs)if(dist(m,tg)<sh.splash){m.hp-=sh.dmg;m.hit=.12}for(let i=0;i<10;i++)fx.push({x:tg.x,y:tg.y,vx:rnd(-200,200),vy:rnd(-200,200),life:.35,col:"#ff9a3a",r:5})}else{tg.hp-=sh.dmg;tg.hit=.12}num(tg.x,tg.y-tg.r-8,Math.round(sh.dmg),"#cfe8ff")}}
+  if(d<tg.r+6){sh.done=1;if(sh.splash){for(const m of mobs)if(dist(m,tg)<sh.splash){m.hp-=sh.dmg;m.hit=.12}for(let i=0;i<10;i++)fx.push({x:tg.x,y:tg.y,vx:rnd(-200,200),vy:rnd(-200,200),life:.35,col:"#ff9a3a",r:5})}else{tg.hp-=sh.dmg;tg.hit=.12}if(sh.k==="frost"){tg.slow=2.2;for(let i=0;i<5;i++)fx.push({x:tg.x,y:tg.y,vx:rnd(-90,90),vy:rnd(-90,90),life:.35,col:"#bfe9ff",r:4})}num(tg.x,tg.y-tg.r-8,Math.round(sh.dmg),"#cfe8ff")}}
  shots=shots.filter(x=>!x.done);
  let near=null;for(const b of S.builds)if(dist(P,b)<60){near=b;break}const ub=$("upB");
  if(near&&!placing){const B=BUILD[near.k],c=upCost(near);ub.classList.remove("hide");ub.dataset.i=S.builds.indexOf(near);ub.innerHTML=near.lv>=5?`${B.ic} ${B.n} · MAX level`:`⬆️ ${B.ic} ${B.n} Lv ${near.lv+1} · ${costHTML(0,c)}`;ub.disabled=near.lv>=5||!canPay(0,c)}else ub.classList.add("hide")}
-$("upB").onclick=()=>{const b=S.builds[+$("upB").dataset.i];if(!b||b.lv>=5)return;const c=upCost(b);if(!canPay(0,c))return;pay(0,c);b.lv++;b.hp=bMax(b);SFX.buy();msg(`⬆️ ${BUILD[b.k].n} Lv ${b.lv}!`,"#7fffa0");save()};
-function startRaid(){raidOn=true;SFX.boss();msg("⚔️ RAID!","#ff6b6b");shake=8;let top=1;for(let z=1;z<ZONES.length;z++)if(S.lv>=ZONES[z].lv)top=z;
- const n=Math.min(14,3+Math.floor(S.lv/3));for(let i=0;i<n;i++){const a=Math.random()*6.28,d=rnd(560,640);spawnIn(top,false,{x:Math.cos(a)*d,y:Math.sin(a)*d});const m=mobs[mobs.length-1];m.raid=true;m.mul=Math.max(.6,m.mul*.8);m.hp=m.max=m.t.hp*m.mul}}
+$("upB").onclick=()=>{const b=S.builds[+$("upB").dataset.i];if(!b||b.lv>=5)return;const c=upCost(b);if(!canPay(0,c))return;pay(0,c);b.lv++;S.ups=(S.ups||0)+1;b.hp=bMax(b);SFX.buy();msg(`⬆️ ${BUILD[b.k].n} Lv ${b.lv}!`,"#7fffa0");save()};
+$("raidB").onclick=()=>{if(raidOn)return;S.raidBonus=1.5;raidWarn=false;S.raidIn=150;startRaid()};
+function startRaid(){raidOn=true;S.raidN=(S.raidN||0)+1;SFX.boss();msg("⚔️ RAID!","#ff6b6b");shake=8;let top=1;for(let z=1;z<ZONES.length;z++)if(S.lv>=ZONES[z].lv)top=z;
+ const n=Math.min(18,3+Math.floor(S.lv/3)+Math.floor(S.raidN/3));for(let i=0;i<n;i++){const a=Math.random()*6.28,d=rnd(560,640);spawnIn(top,false,{x:Math.cos(a)*d,y:Math.sin(a)*d});const m=mobs[mobs.length-1];m.raid=true;m.mul=Math.max(.6,m.mul*.8)*(1+S.raidN*.03);m.hp=m.max=m.t.hp*m.mul}
+ if(S.raidN%5===0){const a=Math.random()*6.28;spawnIn(top,false,{x:Math.cos(a)*620,y:Math.sin(a)*620});const m=mobs[mobs.length-1];m.raid=true;m.captain=true;m.mul*=5;m.hp=m.max=m.t.hp*m.mul;m.r*=1.7;m.name="Raid Captain";setTimeout(()=>msg("👹 A Raid Captain is coming!","#ff9a3a"),1400)}
+ save()}
 function drawBuild(b){const B=BUILD[b.k],broken=b.hp<=0,x=b.x,y=b.y,a0=g.globalAlpha;g.globalAlpha=a0*(broken?.5:1);
  g.fillStyle="#0003";g.beginPath();g.ellipse(x,y+22,30,10,0,0,7);g.fill();
  if(b.k==="wall"){g.fillStyle=b.hit>0?"#fff":B.col;g.fillRect(x-34,y-30,68,50);g.fillStyle="#0002";for(let i=0;i<3;i++)g.fillRect(x-34,y-20+i*16,68,2)}
@@ -436,6 +464,7 @@ populate();requestAnimationFrame(loop);
 
 /* ---------- what's new: add a line here every update ---------- */
 const NEWS=[
+ {v:11,d:"Update 11 · Base wars",l:["🪙 Gold Mint (Lv 4): makes gold by itself","❄️ Frost Tower (Lv 9): freezes monsters so they move slowly","⚔️ Raids now have numbers and get stronger each time","👹 Every 5th raid has a giant Raid Captain, with double rewards and crystals","⚔️ Raid now button: start a raid early for +50% rewards","🔧 Repair all buildings in one tap (Build tab)","📜 Daily quests with rewards (Quests tab)"]},
  {v:10,d:"Update 10",l:["🧱 The build bar moved to the top with a clear ✖ Cancel button, and the fight buttons hide while you place a building."]},
  {v:9,d:"Update 9",l:["👆 No more zooming when you double-tap buttons."]},
  {v:8,d:"Update 8",l:["📍 Choose where to build! Tap Build, pick a building, then tap or drag on the map and press ✅ Build here."]},
