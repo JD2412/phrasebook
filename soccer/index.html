@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b2a1c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Touchline – Soccer Training</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{--bg:#07160f;--bg2:#0b2a1c;--card:#10251bcc;--card2:#163325;--line:#ffffff14;--tx:#eef7f0;--mut:#9bb8a6;--acc:#c6ff3d;--acc2:#3dd68c;--warn:#ffb547;--bad:#ff6b6b;--blue:#5ab8ff;--r:18px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{background:radial-gradient(1200px 600px at 80% -10%,#1d5a3a55,transparent 60%),radial-gradient(900px 500px at -10% 10%,#2a6b4a33,transparent 60%),var(--bg);min-height:100%}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,select,textarea{font:inherit;color:var(--tx);background:#0a1d14;border:1px solid var(--line);border-radius:12px;padding:.65em .8em;width:100%}
+h1,h2,h3{margin:0;line-height:1.2}
+.app{max-width:760px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(96px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:.55em;font-weight:900;letter-spacing:.2px;font-size:1.15em}
+.brand i{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;font-style:normal;color:#06210f;font-size:20px;box-shadow:0 6px 18px #c6ff3d33}
+.pill{display:inline-flex;align-items:center;gap:.35em;padding:.3em .7em;border-radius:99px;background:#ffffff10;border:1px solid var(--line);font-size:.82em;font-weight:700;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px;backdrop-filter:blur(8px);box-shadow:0 10px 30px #0004}
+.card h3{font-size:1.02em;margin-bottom:8px}
+.mut{color:var(--mut)}.sm{font-size:.86em}.xs{font-size:.76em}
+.row{display:flex;gap:10px;align-items:center}.wrap{flex-wrap:wrap}.sp{justify-content:space-between}.col{display:flex;flex-direction:column;gap:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.45em;padding:.8em 1.1em;border-radius:14px;font-weight:800;background:#ffffff12;border:1px solid var(--line);transition:transform .08s}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:linear-gradient(135deg,var(--acc),#8fe84a);color:#06210f;border:0;box-shadow:0 8px 22px #c6ff3d40}
+.btn.big{width:100%;padding:1em;font-size:1.06em}
+.btn.ghost{background:none}
+.btn.danger{background:#ff6b6b22;color:#ffb3b3}
+.chip{padding:.42em .8em;border-radius:99px;background:#ffffff0d;border:1px solid var(--line);font-weight:700;font-size:.86em;white-space:nowrap;color:var(--mut)}
+.chip.on{background:var(--acc);color:#06210f;border-color:transparent}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.hero{position:relative;overflow:hidden;border-radius:22px;padding:20px;background:linear-gradient(135deg,#1f6b44,#0f3b27 60%,#0a2a1c);border:1px solid #ffffff1a;margin-bottom:14px}
+.hero:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,#ffffff05 0 40px,transparent 40px 80px);pointer-events:none}
+.hero .ring{position:absolute;right:-30px;top:-30px;width:170px;height:170px;border:2px solid #ffffff22;border-radius:50%}
+.hero h2{font-size:1.5em}
+.stat{background:#0a1d14aa;border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat b{display:block;font-size:1.45em;line-height:1.1}
+.stat span{font-size:.78em;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.nav{position:fixed;left:0;right:0;bottom:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#06130ce8;backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:20}
+.nav div{display:flex;gap:4px;max-width:760px;width:100%;justify-content:space-around}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.7em;font-weight:800;color:var(--mut);padding:6px 10px;border-radius:12px;min-width:62px}
+.nav button i{font-style:normal;font-size:1.45em}
+.nav button.on{color:var(--acc);background:#c6ff3d12}
+.drill{display:flex;gap:12px;align-items:center;padding:12px;border-radius:16px;background:#0a1d14aa;border:1px solid var(--line);margin-bottom:10px;width:100%;text-align:left}
+.drill .ic{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:26px;flex:none}
+.drill .tx{flex:1;min-width:0}.drill b{display:block}
+.lvl{font-size:.72em;font-weight:800;padding:.15em .55em;border-radius:99px}
+.lvl1{background:#3dd68c26;color:#7ff0b4}.lvl2{background:#ffb54726;color:#ffd08a}.lvl3{background:#ff6b6b26;color:#ffb0b0}
+.sheet{position:fixed;inset:0;z-index:40;display:none;background:#000a;backdrop-filter:blur(4px)}
+.sheet.on{display:block}
+.sheet .in{position:absolute;left:0;right:0;bottom:0;max-height:92vh;overflow:auto;background:linear-gradient(#10281c,#0a1b13);border-radius:24px 24px 0 0;border-top:1px solid #ffffff22;padding:10px 18px calc(24px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto;animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+.grab{width:44px;height:5px;border-radius:9px;background:#ffffff33;margin:4px auto 12px}
+.pitch{width:100%;aspect-ratio:16/10;border-radius:16px;display:block;background:#1b6a3d}
+ol.steps{padding-left:1.2em;margin:.3em 0}ol.steps li{margin:.35em 0}
+ul.tips{padding-left:1.1em;margin:.3em 0}ul.tips li{margin:.3em 0}
+.tag{display:inline-block;font-size:.74em;font-weight:800;padding:.2em .6em;border-radius:8px;background:#ffffff10;color:var(--mut);margin:0 4px 4px 0}
+.player{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;background:radial-gradient(800px 500px at 50% 20%,#1f6b44,#07160f 70%);padding:calc(env(safe-area-inset-top) + 14px) 18px calc(18px + env(safe-area-inset-bottom))}
+.player.on{display:flex}
+.pl-top{display:flex;justify-content:space-between;align-items:center}
+.pl-mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
+.timer{position:relative;width:min(70vw,300px);aspect-ratio:1}
+.timer svg{width:100%;height:100%;transform:rotate(-90deg)}
+.timer .t{position:absolute;inset:0;display:grid;place-items:center;font-size:3.6em;font-weight:900;font-variant-numeric:tabular-nums}
+.phase{font-weight:900;letter-spacing:2px;text-transform:uppercase;font-size:.9em;padding:.3em .9em;border-radius:99px}
+.ph-work{background:var(--acc);color:#06210f}.ph-rest{background:var(--blue);color:#04203a}.ph-prep{background:var(--warn);color:#3a2100}
+.prog{height:6px;border-radius:9px;background:#ffffff14;overflow:hidden}.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--acc2),var(--acc))}
+.heat{display:grid;grid-template-columns:repeat(12,1fr);gap:4px}
+.heat i{aspect-ratio:1;border-radius:4px;background:#ffffff0d}
+.big-tap{width:min(64vw,260px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#dfe7e3 40%,#9fb3a8);color:#0b2a1c;font-size:3.2em;font-weight:900;display:grid;place-items:center;box-shadow:0 20px 50px #0008,inset 0 -10px 30px #0002;margin:10px auto}
+.big-tap:active{transform:scale(.96)}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#102a1c;border:1px solid #ffffff22;padding:.7em 1.1em;border-radius:14px;font-weight:700;z-index:90;box-shadow:0 10px 30px #000a;opacity:0;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+.empty{text-align:center;padding:24px;color:var(--mut)}
+.ob{position:fixed;inset:0;z-index:80;background:linear-gradient(#0f3b27,#07160f);display:none;overflow:auto;padding:calc(env(safe-area-inset-top) + 24px) 20px 30px}
+.ob.on{display:block}
+.ob .in2{max-width:520px;margin:0 auto}
+.opt{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.opt button{padding:.8em;border-radius:14px;background:#ffffff0d;border:1px solid var(--line);font-weight:800;text-align:left}
+.opt button.on{background:var(--acc);color:#06210f}
+.radar{width:100%;max-width:340px;aspect-ratio:1;display:block;margin:0 auto}
+.sec{font-size:.78em;font-weight:900;letter-spacing:1px;text-transform:uppercase;color:var(--mut);margin:18px 2px 8px}
+.plan{border-radius:18px;padding:16px;margin-bottom:12px;border:1px solid var(--line);position:relative;overflow:hidden;width:100%;text-align:left}
+.plan .emo{position:absolute;right:12px;top:8px;font-size:44px;opacity:.9}
+.day{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;background:#0a1d14aa;border:1px solid var(--line);margin-bottom:8px}
+.day .n{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:900;background:#ffffff10;flex:none}
+.day.done .n{background:var(--acc2);color:#06210f}
+.check{font-size:1.3em}
+.kbd{font-variant-numeric:tabular-nums}
+.fav{font-size:1.3em;padding:6px}
+a{color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<nav class="nav"><div id="nav"></div></nav>
+<div class="sheet" id="sheet"><div class="in" id="sheetIn"></div></div>
+<div class="player" id="player"></div>
+<div class="ob" id="ob"><div class="in2" id="obIn"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+/* ============================================================
+   Touchline – a soccer training app. Everything runs offline;
+   your data stays on this device (localStorage).
+   ============================================================ */
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const KEY="touchline1";
+const today=()=>new Date().toISOString().slice(0,10);
+const dayKey=d=>d.toISOString().slice(0,10);
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||null}catch(e){return null}}
+let S=load()||{name:"",pos:"",level:1,foot:"Right",goal:3,voice:true,beep:true,onboarded:false,log:[],favs:[],plan:null,planStart:null,planDone:{},pb:{juggle:0,sprint:0,react:0},xp:{},notes:""};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),2200)}
+
+/* ---------- categories ---------- */
+const CATS={
+ mastery:{n:"Ball Mastery",ic:"🦶",col:"#3dd68c"},
+ dribble:{n:"Dribbling",ic:"⚡",col:"#c6ff3d"},
+ pass:{n:"Passing",ic:"🎯",col:"#5ab8ff"},
+ touch:{n:"First Touch",ic:"🧲",col:"#a78bfa"},
+ shoot:{n:"Shooting",ic:"🥅",col:"#ff6b6b"},
+ juggle:{n:"Juggling",ic:"🤹",col:"#ffb547"},
+ speed:{n:"Speed & Agility",ic:"💨",col:"#2dd4bf"},
+ fitness:{n:"Fitness",ic:"❤️",col:"#f472b6"},
+ defend:{n:"Defending",ic:"🛡️",col:"#94a3b8"},
+ gk:{n:"Goalkeeping",ic:"🧤",col:"#fbbf24"},
+ warm:{n:"Warm-up & Mobility",ic:"🔥",col:"#fb923c"}
+};
+/* ---------- the drill library ----------
+ w = work seconds, r = rest seconds, s = sets. eq = equipment. a = animation type */
+const DRILLS=[
+ {id:"toetaps",c:"mastery",n:"Toe Taps",l:1,w:30,r:20,s:4,eq:["ball"],sp:"2×2 m",a:"taps",
+  d:"Alternate tapping the top of the ball with the sole of each foot, quickly and lightly.",
+  steps:["Stand behind the ball, knees slightly bent, on the balls of your feet.","Tap the top of the ball with the sole of your right foot, then your left.","Keep a quick rhythm — aim for 2 taps per second, then faster.","Stay light: the ball should barely move."],
+  tips:["Arms out a little for balance","Eyes up every few taps","Small, quick touches — don't stomp"],
+  mistakes:["Standing flat-footed","Pushing the ball away"],var:["Move in a circle around the ball while tapping","Taps going forwards, then backwards"]},
+ {id:"insideout",c:"mastery",n:"Inside-Inside (Bells)",l:1,w:30,r:20,s:4,eq:["ball"],sp:"2×2 m",a:"bells",
+  d:"Knock the ball side to side between the insides of both feet.",
+  steps:["Ball between your feet.","Pass it from the inside of one foot to the inside of the other.","Small hops on the balls of your feet.","Speed up once the rhythm feels easy."],
+  tips:["Touch the ball just below its middle","Keep the ball within a shoe's length"],mistakes:["Leaning back","Touches too big"],var:["Move forward while doing bells","Eyes closed for 5 touches (easy surface only)"]},
+ {id:"solerolls",c:"mastery",n:"Sole Rolls",l:1,w:30,r:20,s:4,eq:["ball"],sp:"3×3 m",a:"rolls",
+  d:"Roll the ball across your body with the sole, then switch feet.",
+  steps:["Put your sole on top of the ball.","Roll it across in front of your standing foot.","Stop it with the other foot's sole and roll it back.","Keep a steady rhythm left–right."],
+  tips:["Bend the standing knee","Roll, don't kick"],mistakes:["Ball rolling too far","Looking down the whole time"],var:["Roll then push forward with the outside","Add a pull-back after every 4 rolls"]},
+ {id:"vpull",c:"mastery",n:"V-Pull Backs",l:2,w:40,r:20,s:4,eq:["ball"],sp:"3×3 m",a:"vpull",
+  d:"Drag the ball back with the sole and push it forward at an angle with the inside — making a V shape.",
+  steps:["Sole on the ball, pull it back toward you.","As it rolls, push it diagonally forward with the inside of the same foot.","Switch to the other foot.","Make the V sharp and fast."],
+  tips:["Stay on your toes","Use it to escape pressure in games"],mistakes:["Pulling the ball under you and tripping"],var:["L-turn: pull back and push behind your standing leg"]},
+ {id:"cones_slalom",c:"dribble",n:"Cone Slalom",l:1,w:45,r:30,s:5,eq:["ball","cones"],sp:"10 m line",a:"slalom",
+  d:"Weave the ball through a line of cones using small touches, then sprint back.",
+  steps:["Set 6–8 cones in a line, about 1 m apart.","Dribble in and out using the inside and outside of one foot.","Round the last cone and come back with the other foot.","Repeat, getting faster each time."],
+  tips:["Lots of small touches — one touch per gap","Lean the way you're going","Look up between cones"],mistakes:["Big touches that knock cones","Only using your strong foot"],var:["Outside of the foot only","Sole rolls through the gaps","Time yourself and try to beat it"]},
+ {id:"gates",c:"dribble",n:"Gate Dribbling",l:1,w:60,r:30,s:4,eq:["ball","cones"],sp:"15×15 m",a:"gates",
+  d:"Dribble through as many small cone gates as you can in a minute.",
+  steps:["Make 6–8 gates (two cones, 1 m apart) scattered in a square.","Dribble through a gate, then find a different one.","Count how many you go through in 60 seconds.","Beat your score next set."],
+  tips:["Scan for the next gate before you go through","Change speed after each gate"],mistakes:["Going through the same two gates every time"],var:["Must use your weak foot through each gate","Do a skill move before each gate"]},
+ {id:"fake",c:"dribble",n:"1v1 Moves: Scissors & Step-over",l:2,w:40,r:30,s:5,eq:["ball","cones"],sp:"10 m",a:"moves",
+  d:"Practise beating a defender with a scissors (around the ball) and a step-over, then exploding away.",
+  steps:["Put one cone 5 m away as the 'defender'.","Dribble at it at half speed.","1 m before the cone, swing your foot around the ball (scissors) and drop your shoulder.","Push the ball the other way with the outside of the other foot and accelerate."],
+  tips:["Sell it with your shoulders and hips","The burst after the move matters most"],mistakes:["Doing the move too early","No change of speed"],var:["Double scissors","Step-over + inside cut"]},
+ {id:"turns",c:"dribble",n:"Turns: Cruyff, Drag-back, Outside Hook",l:2,w:45,r:30,s:4,eq:["ball","cones"],sp:"10 m",a:"turns",
+  d:"Dribble to a cone, turn sharply with a different turn each time, and dribble back.",
+  steps:["Two cones 8–10 m apart.","Dribble to one cone and turn: Cruyff (fake a pass, drag behind your standing leg).","Next time: drag-back with the sole. Then: outside hook.","Accelerate out of every turn."],
+  tips:["Get low as you turn","First touch after the turn goes away from the 'defender'"],mistakes:["Stopping completely before turning"],var:["Call out the turn before you reach the cone"]},
+ {id:"wallpass",c:"pass",n:"Wall Passes",l:1,w:60,r:30,s:4,eq:["ball","wall"],sp:"Wall + 5 m",a:"wall",
+  d:"Pass against a wall with the inside of your foot and control the rebound. The best solo passing drill there is.",
+  steps:["Stand 4–5 m from a wall.","Pass with the inside of your foot, ankle locked, toes up.","Control the rebound with your other foot, then pass again.","Alternate feet every pass."],
+  tips:["Plant your standing foot next to the ball, pointing at the target","Follow through towards the wall","Hit the middle of the ball"],mistakes:["Toe-poking","Floppy ankle"],var:["One-touch passes (no control)","Move further back each set","Aim for a chalk target"]},
+ {id:"pass2",c:"pass",n:"Partner Passing Square",l:1,w:60,r:30,s:4,eq:["ball","cones","partner"],sp:"10 m apart",a:"pass2",
+  d:"Pass back and forth with a partner, receiving across your body.",
+  steps:["Stand 8–10 m from a partner.","Receive on the back foot (the one farthest from the ball).","Open your body and pass back.","After 10 passes, swap to the other foot."],
+  tips:["Talk: call 'yes!' when you want it","Pass to your partner's back foot"],mistakes:["Receiving square-on","Passes bouncing"],var:["Two-touch, then one-touch","Add a cone gate between you"]},
+ {id:"longball",c:"pass",n:"Long Passing",l:3,w:60,r:40,s:4,eq:["ball","partner"],sp:"25–35 m",a:"long",
+  d:"Drive and lofted passes over distance with the laces and instep.",
+  steps:["Partner 25 m away (or a big target).","Approach the ball at a slight angle.","Lean back a little for a lofted pass, strike under the middle with the instep.","For a driven pass, lean over the ball and strike through the middle."],
+  tips:["Arm out wide for balance","Swing from the hip"],mistakes:["Scooping with the toe"],var:["Switch of play: receive, turn, switch"]},
+ {id:"cushion",c:"touch",n:"Cushion Control",l:1,w:45,r:30,s:4,eq:["ball","wall"],sp:"Wall",a:"wall",
+  d:"Receive the ball softly so it stops dead within a step.",
+  steps:["Throw or pass the ball against a wall.","As it arrives, pull your foot back a little — like catching an egg.","The ball should stop within 1 step.","Try thigh and chest with a throw."],
+  tips:["Relax the receiving foot","Get your body behind the ball"],mistakes:["Stiff foot — ball bounces away"],var:["Control with the sole","Control and move in one touch"]},
+ {id:"scan",c:"touch",n:"Scan & Receive",l:2,w:45,r:30,s:4,eq:["ball","wall","cones"],sp:"Wall + 6 m",a:"scan",
+  d:"Look over your shoulder before every touch, then take your first touch away from 'pressure'.",
+  steps:["Cones left and right behind you.","Before the ball comes back off the wall, check over your shoulder.","Take your first touch towards the side a partner calls (or the app calls).","Use the Tools ▸ Reaction Trainer to call sides randomly."],
+  tips:["Scan twice before the ball arrives","Open hips so you can go either way"],mistakes:["Receiving with your back to everything"],var:["Partner points left/right as the ball arrives"]},
+ {id:"shoot_basic",c:"shoot",n:"Laces Finishing",l:1,w:60,r:40,s:5,eq:["ball","goal"],sp:"Goal + 16 m",a:"shoot",
+  d:"Shoot from the edge of the box with your laces, aiming low into the corners.",
+  steps:["Set the ball 14–16 m from goal.","Take a short run-up at a slight angle.","Lock your ankle, toes pointed down, strike the middle of the ball with your laces.","Land on your shooting foot and follow through."],
+  tips:["Head and knee over the ball keeps it low","Aim for the bottom corners","Accuracy first, power second"],mistakes:["Leaning back — ball flies over","Toe-pokes"],var:["Dribble then shoot","Weak foot only","Shoot after a wall pass"]},
+ {id:"placement",c:"shoot",n:"Side-foot Placement",l:1,w:60,r:30,s:4,eq:["ball","goal","cones"],sp:"Goal + 12 m",a:"shoot",
+  d:"Pass the ball into the corners with the inside of your foot — the calm finish.",
+  steps:["Put a cone 1 m inside each post.","From 10–12 m, side-foot between cone and post.","Count how many of 10 go in the target zone."],
+  tips:["Pick your corner before you shoot","Body over the ball"],mistakes:["Changing your mind mid-swing"],var:["Far-post finishes from an angle"]},
+ {id:"volley",c:"shoot",n:"Volleys & Half-Volleys",l:3,w:45,r:40,s:4,eq:["ball","goal"],sp:"Goal + 10 m",a:"volley",
+  d:"Strike the ball out of the air or just as it bounces.",
+  steps:["Self-toss the ball up in front of you.","Watch it onto your foot.","Strike through the middle with laces, knee over the ball.","Half-volley: hit it just as it touches the ground."],
+  tips:["Keep your head still","Small backswing is fine"],mistakes:["Swinging too early"],var:["Side volley","Partner serves crosses"]},
+ {id:"juggle_basic",c:"juggle",n:"Juggling: Foot Only",l:1,w:60,r:30,s:5,eq:["ball"],sp:"2×2 m",a:"juggle",
+  d:"Keep the ball up with your feet. Start with a bounce between touches if you need to.",
+  steps:["Drop the ball onto your laces and kick it gently straight up.","Catch it, repeat — then try 2 touches before catching.","Let it bounce once between touches if needed.","Count your best run. Log it in Tools ▸ Juggling counter."],
+  tips:["Toes slightly up, ankle locked","Kick only to waist height","Hit the bottom of the ball"],mistakes:["Kicking too hard","Hitting with the toes"],var:["Alternate feet","Thigh–foot–thigh"]},
+ {id:"juggle_adv",c:"juggle",n:"Juggling: Around the World",l:3,w:60,r:30,s:5,eq:["ball"],sp:"2×2 m",a:"juggle",
+  d:"Juggle using feet, thighs, chest and head — then try the 'around the world' trick.",
+  steps:["Juggle 5 with feet.","Pop it up to thigh, then head height.","Circle your foot around the ball while it's in the air, then keep juggling."],
+  tips:["Small touches give you more time"],mistakes:["Ball spinning — hit the middle"],var:["Head juggles only"]},
+ {id:"ladder",c:"speed",n:"Agility Ladder Footwork",l:1,w:30,r:30,s:6,eq:["ladder"],sp:"5 m",a:"ladder",
+  d:"Fast feet patterns through a ladder (or chalk lines). Builds quickness and coordination.",
+  steps:["One foot in each square — fast.","Two feet in each square.","Side-steps: in-in-out.","Icky shuffle: in-in-out, across the ladder."],
+  tips:["Stay on the balls of your feet","Arms pump with your feet"],mistakes:["Looking at your feet the whole time"],var:["Finish each run with a 5 m sprint"]},
+ {id:"sprints",c:"speed",n:"Acceleration Sprints",l:1,w:6,r:40,s:8,eq:["cones"],sp:"20 m",a:"sprint",
+  d:"Short, all-out sprints with full rest — the way speed is trained.",
+  steps:["Cones 15–20 m apart.","Start in a split stance, lean forward.","Explode for 6 seconds, then walk back.","Rest fully — speed needs fresh legs."],
+  tips:["Push the ground back hard","Drive your arms","Quality over quantity"],mistakes:["Sprinting tired"],var:["Start lying down, sprint on 'Go'","Reactive starts with Tools ▸ Reaction Trainer"]},
+ {id:"tdrill",c:"speed",n:"T-Drill",l:2,w:12,r:40,s:6,eq:["cones"],sp:"10×10 m",a:"tdrill",
+  d:"Sprint forward, shuffle left, shuffle right, back-pedal — a classic change-of-direction test.",
+  steps:["Cones in a T: 10 m forward, then 5 m left and right.","Sprint to the middle cone.","Shuffle to the left cone, then all the way right, then back to middle.","Back-pedal to the start."],
+  tips:["Low hips in the shuffles","Touch each cone"],mistakes:["Crossing your feet in the shuffle"],var:["Time it and record a best in Tools ▸ Stopwatch"]},
+ {id:"beep",c:"fitness",n:"Shuttle Runs",l:2,w:30,r:30,s:8,eq:["cones"],sp:"20 m",a:"shuttle",
+  d:"Run 20 m and back repeatedly — builds the engine to keep running the whole game.",
+  steps:["Cones 20 m apart.","Run there and back as many times as you can in 30 s.","Rest 30 s.","Keep the same number every set."],
+  tips:["Turn on the outside foot","Even pace — don't die on the last set"],mistakes:["Starting too fast"],var:["With a ball"]},
+ {id:"core",c:"fitness",n:"Footballer's Core Circuit",l:1,w:40,r:20,s:6,eq:[],sp:"Mat",a:"core",
+  d:"Plank, side planks, glute bridges, dead bugs — a strong middle protects you from injury.",
+  steps:["Plank 40 s.","Side plank left, then right.","Glute bridge.","Dead bug (slow).","Copenhagen side plank (on a bench) if you're advanced."],
+  tips:["Squeeze your glutes","Breathe — don't hold your breath"],mistakes:["Hips sagging in the plank"],var:["Add a ball: plank with feet on a ball"]},
+ {id:"jockey",c:"defend",n:"Jockeying & Shadowing",l:2,w:30,r:30,s:5,eq:["cones","partner"],sp:"10×5 m channel",a:"jockey",
+  d:"Stay goal-side, side-on and patient; show the attacker onto their weak side.",
+  steps:["Partner dribbles slowly down a channel.","Get side-on, knees bent, an arm's length away.","Shuffle — never cross your feet.","Poke the ball only when it's too far from their foot."],
+  tips:["Watch the ball, not the feet tricks","Show them towards the touchline"],mistakes:["Diving in","Standing square"],var:["Partner tries to score in a small gate"]},
+ {id:"gk_hands",c:"gk",n:"GK: Handling & Shape",l:1,w:45,r:30,s:4,eq:["ball","wall"],sp:"Wall",a:"gk",
+  d:"Catch with the 'W' shape for high balls and scoop low balls into your chest.",
+  steps:["Throw the ball at a wall and catch the rebound.","High: thumbs together making a W.","Low: get down, hands scoop, body behind.","Set position before every catch: feet shoulder width, weight forward."],
+  tips:["Get your body behind the ball","Watch the ball into your hands"],mistakes:["Catching with flat palms"],var:["Partner volleys at you","Collapse dive to each side (on grass)"]},
+ {id:"warmup",c:"warm",n:"Dynamic Warm-up",l:1,w:30,r:10,s:8,eq:[],sp:"15 m",a:"warm",
+  d:"Get your body ready: jog, high knees, heel flicks, open/close the gate, lunges, side shuffles.",
+  steps:["Easy jog 2 lengths.","High knees.","Heel flicks.","Open the gate / close the gate.","Walking lunges with a twist.","Side shuffles.","Leg swings.","3 build-up runs (50%, 70%, 90%)."],
+  tips:["Do it every session — it prevents injuries","Build gradually"],mistakes:["Static stretching before sprints"],var:["Add a ball for each exercise"]},
+ {id:"cooldown",c:"warm",n:"Cool-down Stretch",l:1,w:40,r:5,s:6,eq:[],sp:"Mat",a:"stretch",
+  d:"Slow down and stretch the big muscles you used: calves, hamstrings, quads, hips, groin.",
+  steps:["Calf stretch against a wall.","Hamstring stretch.","Quad stretch (hold your foot).","Hip flexor lunge stretch.","Butterfly groin stretch.","Deep breaths lying down."],
+  tips:["Hold each stretch 30–40 s","Never bounce"],mistakes:["Rushing it"],var:[]}
+];
+const D=Object.fromEntries(DRILLS.map(d=>[d.id,d]));
+
+/* ---------- training programs ---------- */
+const PLANS=[
+ {id:"found",n:"Foundations",emo:"🌱",lv:"Beginner",weeks:4,per:3,col:"linear-gradient(135deg,#1f6b44,#0f3b27)",
+  d:"The essentials every player needs: ball mastery, passing, dribbling and shooting basics.",
+  days:[["warmup","toetaps","insideout","wallpass","cones_slalom","cooldown"],["warmup","solerolls","juggle_basic","shoot_basic","cooldown"],["warmup","gates","cushion","placement","core","cooldown"]]},
+ {id:"wizard",n:"Dribbling Wizard",emo:"🪄",lv:"Intermediate",weeks:4,per:3,col:"linear-gradient(135deg,#5b2fb5,#23124d)",
+  d:"Close control, skill moves and turns to beat players 1v1.",
+  days:[["warmup","vpull","cones_slalom","fake","cooldown"],["warmup","insideout","turns","gates","cooldown"],["warmup","solerolls","fake","turns","sprints","cooldown"]]},
+ {id:"striker",n:"Striker Finishing",emo:"🥅",lv:"All levels",weeks:4,per:3,col:"linear-gradient(135deg,#b5332f,#4d1212)",
+  d:"Finishing with both feet, placement, power and volleys.",
+  days:[["warmup","placement","shoot_basic","cooldown"],["warmup","cushion","shoot_basic","volley","cooldown"],["warmup","fake","placement","sprints","cooldown"]]},
+ {id:"maestro",n:"Midfield Maestro",emo:"🧠",lv:"Intermediate",weeks:4,per:3,col:"linear-gradient(135deg,#1e6fb5,#0e2d4d)",
+  d:"Scanning, first touch and passing range to run the game.",
+  days:[["warmup","scan","wallpass","turns","cooldown"],["warmup","pass2","longball","core","cooldown"],["warmup","cushion","scan","beep","cooldown"]]},
+ {id:"engine",n:"Speed & Engine",emo:"💨",lv:"All levels",weeks:4,per:3,col:"linear-gradient(135deg,#0f8a7a,#06352f)",
+  d:"Acceleration, agility and the fitness to keep going for 90 minutes.",
+  days:[["warmup","ladder","sprints","core","cooldown"],["warmup","tdrill","beep","cooldown"],["warmup","ladder","sprints","cones_slalom","cooldown"]]},
+ {id:"home",n:"No-Space Home Plan",emo:"🏠",lv:"Beginner",weeks:3,per:4,col:"linear-gradient(135deg,#a86a1f,#3d2508)",
+  d:"Just you, a ball and a 2×2 m space. Perfect for a bedroom or garage.",
+  days:[["toetaps","insideout","solerolls","juggle_basic"],["vpull","juggle_basic","core"],["toetaps","solerolls","vpull","juggle_basic"],["insideout","core","juggle_basic"]]},
+ {id:"gkplan",n:"Goalkeeper Basics",emo:"🧤",lv:"Beginner",weeks:3,per:3,col:"linear-gradient(135deg,#b59b1f,#4d400e)",
+  d:"Handling, footwork and the passing modern keepers need.",
+  days:[["warmup","gk_hands","ladder","cooldown"],["warmup","gk_hands","wallpass","cooldown"],["warmup","gk_hands","longball","core","cooldown"]]}
+];
+const PL=Object.fromEntries(PLANS.map(p=>[p.id,p]));
+
+/* ---------- knowledge ---------- */
+const TIPS=[
+ ["🥤","Hydration","Drink a glass of water 1–2 hours before training and sip every 15–20 minutes while you play. Pale yellow pee = well hydrated."],
+ ["🍝","Eat to play","2–3 hours before: a normal meal with carbs (pasta, rice, bread) and some protein. Within an hour after: a snack with protein and carbs, like a sandwich, yoghurt or chocolate milk."],
+ ["😴","Sleep is training","Young players need 8–10 hours. Your body gets faster and stronger while you sleep, not while you train."],
+ ["🦵","Weak foot rule","Spend at least a third of every ball session on your weaker foot. Two-footed players are much harder to defend."],
+ ["👀","Scan, scan, scan","Top midfielders look over their shoulder many times every minute. Check before the ball arrives so you already know your next move."],
+ ["🩹","Pain vs. soreness","Muscle soreness for a day or two is normal. Sharp pain, swelling, or pain that gets worse is not — stop and tell an adult or coach."],
+ ["🔁","Little and often","15 minutes every day beats 2 hours once a week. Consistency is the secret."],
+ ["🧠","Train your mind","Before games, picture yourself making good passes and calm finishes. After mistakes, take a breath and think 'next action'."]
+];
+const QUOTES=["Hard work beats talent when talent doesn't work hard.","Every touch counts.","Practise until you can't get it wrong.","Small sessions, big results.","Be the player who wants the ball.","Your weak foot is just your future strong foot."];
+
+/* ============================================================
+   Animated drill diagrams (canvas). Coordinates: field 0..100 × 0..62.
+   ============================================================ */
+function pitchAnim(cv,drill){
+ const g=cv.getContext("2d");let raf,t0=performance.now();
+ function size(){const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);cv.width=r.width*d;cv.height=r.height*d;g.setTransform(cv.width/100,0,0,cv.height/62,0,0)}
+ size();
+ const lerp=(a,b,k)=>a+(b-a)*k, path=(pts,k)=>{k=((k%1)+1)%1;const n=pts.length-1,f=k*n,i=Math.min(n-1,Math.floor(f)),q=f-i;return [lerp(pts[i][0],pts[i+1][0],q),lerp(pts[i][1],pts[i+1][1],q)]};
+ const cone=(x,y,c="#ff9a2a")=>{g.fillStyle=c;g.beginPath();g.moveTo(x,y-2.2);g.lineTo(x+1.5,y+1);g.lineTo(x-1.5,y+1);g.fill();g.fillStyle="#fff8";g.fillRect(x-.9,y-.6,1.8,.5)};
+ const ball=(x,y,r=1.5)=>{g.fillStyle="#0004";g.beginPath();g.ellipse(x+.4,y+.9,r,r*.5,0,0,7);g.fill();g.fillStyle="#fff";g.beginPath();g.arc(x,y,r,0,7);g.fill();g.fillStyle="#222";g.beginPath();g.arc(x,y,r*.38,0,7);g.fill()};
+ const man=(x,y,c="#c6ff3d",lab)=>{g.fillStyle="#0005";g.beginPath();g.ellipse(x+.5,y+1.4,2.4,1,0,0,7);g.fill();g.fillStyle=c;g.beginPath();g.arc(x,y,2.4,0,7);g.fill();g.strokeStyle="#06210f";g.lineWidth=.5;g.stroke();if(lab){g.fillStyle="#06210f";g.font="bold 2.4px system-ui";g.textAlign="center";g.textBaseline="middle";g.fillText(lab,x,y+.1)}};
+ const trail=(pts,c="#ffffff55",dash=[1.5,1.2])=>{g.strokeStyle=c;g.lineWidth=.45;g.setLineDash(dash);g.beginPath();pts.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.stroke();g.setLineDash([])};
+ const arrow=(a,b,c="#ffffffaa")=>{g.strokeStyle=c;g.fillStyle=c;g.lineWidth=.5;g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();const an=Math.atan2(b[1]-a[1],b[0]-a[0]);g.beginPath();g.moveTo(...b);g.lineTo(b[0]-2*Math.cos(an-.4),b[1]-2*Math.sin(an-.4));g.lineTo(b[0]-2*Math.cos(an+.4),b[1]-2*Math.sin(an+.4));g.fill()};
+ const goal=(x,y,w=26)=>{g.strokeStyle="#fff";g.lineWidth=.8;g.strokeRect(x-w/2,y-3,w,3);g.strokeStyle="#ffffff40";g.lineWidth=.25;for(let i=0;i<=w;i+=2){g.beginPath();g.moveTo(x-w/2+i,y-3);g.lineTo(x-w/2+i,y);g.stroke()}};
+ const wall=(x)=>{g.fillStyle="#b9a88f";g.fillRect(x,4,4,54);g.fillStyle="#0002";for(let y=4;y<58;y+=4)g.fillRect(x,y,4,.35)};
+ function field(){const gr=g.createLinearGradient(0,0,0,62);gr.addColorStop(0,"#23804a");gr.addColorStop(1,"#1a6a3c");g.fillStyle=gr;g.fillRect(0,0,100,62);g.fillStyle="#ffffff08";for(let i=0;i<100;i+=12.5)if((i/12.5)%2)g.fillRect(i,0,12.5,62);g.strokeStyle="#ffffff30";g.lineWidth=.4;g.strokeRect(3,3,94,56)}
+ const A={
+  taps(k){ball(50,34);const f=Math.floor(k*16)%2;man(50,26,undefined,"");g.fillStyle="#c6ff3d";g.beginPath();g.ellipse(f?48:52,32,1.2,.8,0,0,7);g.fill();g.fillStyle="#fff";g.font="3px system-ui";g.textAlign="center";g.fillText(f?"L":"R",f?44:56,34)},
+  bells(k){const x=50+Math.sin(k*Math.PI*12)*3;ball(x,34);man(50,27);g.fillStyle="#c6ff3d";g.fillRect(45,33,1.5,3);g.fillRect(53.5,33,1.5,3)},
+  rolls(k){const x=50+Math.sin(k*Math.PI*6)*6;ball(x,34);man(50,26)},
+  vpull(k){const p=path([[50,40],[50,30],[58,24],[50,40],[50,30],[42,24],[50,40]],k);trail([[50,40],[50,30],[58,24]]);trail([[50,30],[42,24]]);ball(p[0],p[1]);man(50,44)},
+  slalom(k){const cs=[];for(let i=0;i<7;i++){cs.push([20+i*9,31])}const pts=[[12,31]];cs.forEach((c,i)=>pts.push([c[0]+4.5,31+(i%2?5:-5)]));pts.push([88,31],[88,40],[12,40],[12,31]);trail(pts);cs.forEach(c=>cone(...c));const p=path(pts,k);man(p[0],p[1]-3);ball(p[0]+1.5,p[1]+.5)},
+  gates(k){const G=[[25,15],[60,12],[78,30],[55,45],[25,46],[40,30]];G.forEach(([x,y])=>{cone(x-2.5,y);cone(x+2.5,y)});const pts=[...G,G[0]];trail(pts,"#c6ff3d44");const p=path(pts,k);man(p[0],p[1]-3);ball(p[0]+1.4,p[1]+.6)},
+  moves(k){cone(60,31,"#ff6b6b");const pts=[[15,31],[55,31],[58,24],[85,20]];trail(pts);const p=path(pts,k);man(p[0],p[1]-3);ball(p[0]+1.5,p[1]+.5);if(k>.5&&k<.62){g.fillStyle="#fff";g.font="bold 3px system-ui";g.textAlign="center";g.fillText("SCISSORS!",56,18)}},
+  turns(k){cone(15,31);cone(85,31);const pts=[[18,31],[80,31],[82,34],[20,34],[18,31]];trail(pts);const p=path(pts,k);man(p[0],p[1]-3);ball(p[0]+1.5,p[1]+.5)},
+  wall(k){wall(88);const q=(k*4)%1,go=q<.5,f=go?q*2:(q-.5)*2;const x=go?lerp(30,87,f):lerp(87,30,f),y=go?lerp(33,30,f):lerp(30,35,f);man(26,32);ball(x,y);arrow([34,38],[80,38],"#ffffff33")},
+  pass2(k){man(18,31,"#c6ff3d","A");man(82,31,"#5ab8ff","B");const q=(k*3)%1,go=Math.floor(k*3)%2===0;const x=go?lerp(21,79,q):lerp(79,21,q);ball(x,31+Math.sin(q*Math.PI)*-.5);cone(50,25);cone(50,37)},
+  long(k){man(12,45,"#c6ff3d","A");man(88,15,"#5ab8ff","B");const q=k%1,x=lerp(14,86,q),y=lerp(44,16,q)-Math.sin(q*Math.PI)*14;ball(x,y,1.5+Math.sin(q*Math.PI)*.8);trail([[14,44],[50,16],[86,16]],"#ffffff22")},
+  scan(k){wall(88);cone(18,15,"#5ab8ff");cone(18,47,"#ff6b6b");const q=(k*2)%1,ph=Math.floor(k*2)%2;man(40,31);const x=q<.5?lerp(41,87,q*2):lerp(87,42,(q-.5)*2);ball(x,31);if(q>.7){const tx=ph?18:18,ty=ph?47:15;arrow([40,31],[tx+3,ty+(ph?-3:3)],ph?"#ff6b6b":"#5ab8ff")}g.save();g.translate(40,31);g.rotate(Math.sin(k*Math.PI*8)*.8);g.strokeStyle="#fff";g.lineWidth=.4;g.beginPath();g.moveTo(0,0);g.lineTo(-6,0);g.stroke();g.restore()},
+  shoot(k){g.save();g.translate(93,31);g.rotate(Math.PI/2);goal(0,0,26);g.restore();const q=k%1;cone(40,31);const pts=[[15,31],[40,31],[55,33]];const sh=q>.55;const p=path(pts,Math.min(q/.55,1)*.999);man(sh?55:p[0],(sh?33:p[1])-3);const bx=sh?lerp(56,92,(q-.55)/.45):p[0]+1.5,by=sh?lerp(34,21,(q-.55)/.45):p[1]+.5;ball(bx,by);man(91,31,"#fbbf24","GK")},
+  volley(k){g.save();g.translate(93,31);g.rotate(Math.PI/2);goal(0,0,26);g.restore();const q=k%1;man(50,34);if(q<.5){const y=34-Math.sin(q*2*Math.PI)*12;ball(54,y)}else ball(lerp(54,92,(q-.5)*2),lerp(34,22,(q-.5)*2));man(91,31,"#fbbf24","GK")},
+  juggle(k){man(50,44);const q=(k*6)%1;ball(50,40-Math.sin(q*Math.PI)*22,1.8);g.fillStyle="#fff";g.font="bold 4px system-ui";g.textAlign="center";g.fillText(String(1+Math.floor(k*6)),70,20)},
+  ladder(k){for(let i=0;i<10;i++){g.strokeStyle="#ffe14a";g.lineWidth=.5;g.strokeRect(15+i*7,26,7,10)}const q=k%1,i=Math.floor(q*20),x=15+(i/2)*7+3.5,y=i%2?33:29;man(x,y);g.fillStyle="#c6ff3d";g.beginPath();g.ellipse(x,y+3,1,.6,0,0,7);g.fill()},
+  sprint(k){cone(15,25);cone(15,37);cone(85,25);cone(85,37);const q=k%1,run=q<.35,x=run?lerp(15,85,(q/.35)**1.4):lerp(85,15,(q-.35)/.65);man(x,31,run?"#c6ff3d":"#9bb8a6");if(run){for(let i=1;i<4;i++){g.fillStyle=`rgba(198,255,61,${.25/i})`;g.beginPath();g.arc(x-i*3,31,2.4,0,7);g.fill()}}g.fillStyle="#fff";g.font="bold 3px system-ui";g.textAlign="center";g.fillText(run?"SPRINT!":"walk back",50,18)},
+  tdrill(k){const P=[[50,52],[50,22],[30,22],[70,22],[50,22],[50,52]];[[50,52],[50,22],[30,22],[70,22]].forEach(c=>cone(...c));trail(P);const p=path(P,k);man(p[0],p[1])},
+  shuttle(k){cone(15,31);cone(85,31);const q=(k*3)%1,x=q<.5?lerp(17,83,q*2):lerp(83,17,(q-.5)*2);man(x,31);g.fillStyle="#fff";g.font="bold 3px system-ui";g.textAlign="center";g.fillText("20 m",50,24)},
+  core(k){const q=Math.floor(k*4)%4,lab=["PLANK","SIDE PLANK","BRIDGE","DEAD BUG"][q];g.fillStyle="#0a1d14";g.fillRect(20,36,60,6);g.strokeStyle="#c6ff3d";g.lineWidth=2;g.lineCap="round";g.beginPath();if(q===0){g.moveTo(30,33);g.lineTo(68,35)}else if(q===1){g.moveTo(34,36);g.lineTo(62,26)}else if(q===2){g.moveTo(32,35);g.lineTo(48,28);g.lineTo(62,35)}else{g.moveTo(36,35);g.lineTo(64,35);g.moveTo(44,35);g.lineTo(42,25+Math.sin(k*30)*3);g.moveTo(58,35);g.lineTo(60,25-Math.sin(k*30)*3)}g.stroke();g.fillStyle="#c6ff3d";g.beginPath();g.arc(q===1?64:q===0?28:30,q===1?25:33,2.4,0,7);g.fill();g.fillStyle="#fff";g.font="bold 3.2px system-ui";g.textAlign="center";g.fillText(lab,50,18)},
+  jockey(k){g.strokeStyle="#ffffff44";g.setLineDash([1.5,1.2]);g.strokeRect(10,22,80,18);g.setLineDash([]);const x=lerp(15,80,k%1),y=31+Math.sin(k*Math.PI*6)*5;man(x,y,"#ff6b6b","A");ball(x+2.2,y+.6);man(x+7,y+Math.sin(k*Math.PI*6-0.4)*1.5,"#c6ff3d","D")},
+  gk(k){wall(10);const q=(k*3)%1;man(40,31,"#fbbf24","GK");const x=q<.5?lerp(38,15,q*2):lerp(15,38,(q-.5)*2);ball(x,31-Math.sin(q*Math.PI*2)*3);if(q>.85){g.strokeStyle="#fff";g.lineWidth=.4;g.beginPath();g.arc(38,31,4,2,4.3);g.stroke()}},
+  warm(k){const q=Math.floor(k*8)%8,lab=["JOG","HIGH KNEES","HEEL FLICKS","OPEN GATE","LUNGES","SHUFFLE","LEG SWINGS","BUILD-UPS"][q];const x=lerp(15,85,(k*8)%1);cone(15,31);cone(85,31);man(x,31+(q===1?Math.sin(k*200)*1.2:0));g.fillStyle="#fff";g.font="bold 3.2px system-ui";g.textAlign="center";g.fillText(lab,50,20)},
+  stretch(k){const q=Math.floor(k*6)%6,lab=["CALVES","HAMSTRINGS","QUADS","HIP FLEXORS","GROIN","BREATHE"][q];man(50,34,"#5ab8ff");const br=1+Math.sin(k*Math.PI*12)*.15;g.strokeStyle="#5ab8ff66";g.lineWidth=.4;g.beginPath();g.arc(50,34,6*br,0,7);g.stroke();g.fillStyle="#fff";g.font="bold 3.2px system-ui";g.textAlign="center";g.fillText(lab,50,20)}
+ };
+ function frame(now){const k=((now-t0)/1000/(drill.a==="sprint"?3.5:6))%1;g.save();field();(A[drill.a]||A.taps)(k);g.restore();raf=requestAnimationFrame(frame)}
+ raf=requestAnimationFrame(frame);
+ return ()=>cancelAnimationFrame(raf);
+}
+
+/* ============================================================
+   Audio: beeps and spoken cues
+   ============================================================ */
+let AC=null;
+function beep(f=880,d=.12,v=.2){if(!S.beep)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),gn=AC.createGain();o.frequency.value=f;o.type="sine";gn.gain.setValueAtTime(v,AC.currentTime);gn.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(gn).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+function say(t){if(!S.voice||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=1.05;u.lang="en-US";speechSynthesis.speak(u)}catch(e){}}
+let wake=null;async function keepAwake(on){try{if(on&&navigator.wakeLock)wake=await navigator.wakeLock.request("screen");else if(wake){wake.release();wake=null}}catch(e){}}
+
+/* ============================================================
+   Stats helpers
+   ============================================================ */
+const mins=()=>Math.round(S.log.reduce((a,l)=>a+l.sec,0)/60);
+function streak(){const days=new Set(S.log.map(l=>l.date));let n=0,d=new Date();if(!days.has(dayKey(d)))d.setDate(d.getDate()-1);while(days.has(dayKey(d))){n++;d.setDate(d.getDate()-1)}return n}
+function weekCount(){const d=new Date(),mon=new Date(d);mon.setDate(d.getDate()-((d.getDay()+6)%7));mon.setHours(0,0,0,0);return new Set(S.log.filter(l=>new Date(l.date)>=mon).map(l=>l.date)).size}
+const lvlOf=xp=>Math.floor(Math.sqrt((xp||0)/60))+1, lvlPct=xp=>{const l=lvlOf(xp),a=(l-1)**2*60,b=l*l*60;return (xp-a)/(b-a)};
+function planDay(){if(!S.plan)return null;const p=PL[S.plan],done=Object.keys(S.planDone).length,total=p.weeks*p.per;if(done>=total)return{p,done,total,finished:true};return{p,done,total,idx:done%p.days.length,week:Math.floor(done/p.per)+1}}
+function quickSession(){const lv=S.level,pool=DRILLS.filter(d=>d.c!=="warm"&&d.c!=="gk"&&d.l<=lv+1);const pick=[],cats=new Set();const sh=[...pool].sort(()=>Math.random()-.5);for(const d of sh){if(pick.length>=3)break;if(!cats.has(d.c)){pick.push(d.id);cats.add(d.c)}}return ["warmup",...pick,"cooldown"]}
+function sessionLen(ids){return ids.reduce((a,id)=>{const d=D[id];return a+d.s*(d.w+d.r)},0)}
+const fmt=s=>{s=Math.max(0,Math.round(s));return `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`};
+
+/* ============================================================
+   Views
+   ============================================================ */
+let tab="home",filt={cat:"all",lvl:0,q:"",eq:"all"},stopAnim=null;
+const TABS=[["home","🏟️","Today"],["drills","📚","Drills"],["plans","🗓️","Plans"],["stats","📈","Progress"],["tools","🧰","Tools"]];
+function nav(){$("#nav").innerHTML=TABS.map(([k,i,n])=>`<button data-tab="${k}" class="${tab===k?"on":""}"><i>${i}</i>${n}</button>`).join("");$("#nav").querySelectorAll("button").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render();scrollTo(0,0)})}
+function header(sub){return `<div class="top"><div class="brand"><i>⚽</i>Touchline</div><span class="pill">${sub||(streak()?`🔥 ${streak()} day streak`:"Let's train")}</span></div>`}
+function drillRow(d){const C=CATS[d.c];return `<button class="drill" data-drill="${d.id}"><div class="ic" style="background:${C.col}22">${C.ic}</div><div class="tx"><b>${esc(d.n)}</b><span class="sm mut">${C.n} · ${d.s}×${d.w}s · ${fmt(d.s*(d.w+d.r))}</span></div><span class="lvl lvl${d.l}">${["","Easy","Medium","Hard"][d.l]}</span>${S.favs.includes(d.id)?"<span>⭐</span>":""}</button>`}
+
+function viewHome(){
+ const h=new Date().getHours(),greet=h<12?"Good morning":h<18?"Good afternoon":"Good evening",pd=planDay(),wk=weekCount(),q=QUOTES[new Date().getDate()%QUOTES.length];
+ let ses,title,subt;
+ if(pd&&!pd.finished){ses=pd.p.days[pd.idx];title=`${pd.p.emo} ${pd.p.n} — Week ${pd.week}, session ${pd.done%pd.p.per+1}`;subt=`${pd.done}/${pd.total} sessions done`}
+ else{ses=S.today&&S.today.date===today()?S.today.ids:(S.today={date:today(),ids:quickSession()},save(),S.today.ids);title="⚡ Today's quick session";subt=pd&&pd.finished?`You finished ${pd.p.n}! 🏆 Pick a new plan.`:"Mixed skills, picked for your level"}
+ const ring=(v,max)=>{const r=26,c=2*Math.PI*r,p=Math.min(1,v/max);return `<svg width="70" height="70" viewBox="0 0 70 70"><circle cx="35" cy="35" r="${r}" stroke="#ffffff18" stroke-width="8" fill="none"/><circle cx="35" cy="35" r="${r}" stroke="#c6ff3d" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-p)}" transform="rotate(-90 35 35)"/><text x="35" y="40" text-anchor="middle" fill="#fff" font-weight="900" font-size="16">${v}/${max}</text></svg>`};
+ return header()+`
+ <div class="hero"><div class="ring"></div>
+  <div class="mut sm" style="font-weight:700">${greet}${S.name?", "+esc(S.name):""} 👋</div>
+  <h2 style="margin:4px 0 2px">${title}</h2><div class="sm mut">${subt}</div>
+  <div class="row wrap" style="margin:12px 0 14px">${ses.map(id=>`<span class="tag" style="background:#00000030;color:#e8ffe0">${CATS[D[id].c].ic} ${esc(D[id].n)}</span>`).join("")}</div>
+  <div class="row"><button class="btn pri big" id="goToday">▶ Start session · ${fmt(sessionLen(ses))}</button></div>
+  ${!pd||pd.finished?`<button class="btn ghost sm" id="shuffle" style="margin-top:6px">🔀 Shuffle drills</button>`:""}
+ </div>
+ <div class="card row sp"><div><h3>This week</h3><div class="sm mut">Goal: ${S.goal} training days</div><div class="sm" style="margin-top:6px">${wk>=S.goal?"✅ Goal reached — great work!":`${S.goal-wk} more day${S.goal-wk>1?"s":""} to hit your goal`}</div></div>${ring(wk,S.goal)}</div>
+ <div class="grid3">
+  <div class="stat"><b>${streak()}🔥</b><span>Streak</span></div>
+  <div class="stat"><b>${S.log.length}</b><span>Sessions</span></div>
+  <div class="stat"><b>${mins()}</b><span>Minutes</span></div>
+ </div>
+ <div class="sec">Quick start</div>
+ <div class="grid2">
+  <button class="card" data-quick="home" style="text-align:left;margin:0"><div style="font-size:26px">🏠</div><b>10-min home</b><div class="xs mut">Ball mastery, tiny space</div></button>
+  <button class="card" data-quick="shoot" style="text-align:left;margin:0"><div style="font-size:26px">🥅</div><b>Finishing</b><div class="xs mut">Shooting focus</div></button>
+  <button class="card" data-quick="speed" style="text-align:left;margin:0"><div style="font-size:26px">💨</div><b>Speed</b><div class="xs mut">Agility + sprints</div></button>
+  <button class="card" data-quick="juggle" style="text-align:left;margin:0"><div style="font-size:26px">🤹</div><b>Juggling</b><div class="xs mut">Beat your record</div></button>
+ </div>
+ <div class="card" style="margin-top:14px"><div class="xs mut" style="font-weight:900;letter-spacing:1px">💬 TODAY'S THOUGHT</div><div style="font-size:1.08em;font-weight:700;margin-top:4px">“${q}”</div></div>
+ <div class="card"><h3>${TIPS[new Date().getDay()%TIPS.length][0]} Coach's tip: ${TIPS[new Date().getDay()%TIPS.length][1]}</h3><div class="sm mut">${TIPS[new Date().getDay()%TIPS.length][2]}</div></div>`;
+}
+function viewDrills(){
+ const L=DRILLS.filter(d=>(filt.cat==="all"||(filt.cat==="fav"?S.favs.includes(d.id):d.c===filt.cat))&&(!filt.lvl||d.l===filt.lvl)&&(filt.eq==="all"||(filt.eq==="none"?d.eq.filter(e=>e!=="ball").length===0:true))&&(!filt.q||(d.n+" "+d.d+" "+CATS[d.c].n).toLowerCase().includes(filt.q.toLowerCase())));
+ return header(`${DRILLS.length} drills`)+`
+ <input id="q" placeholder="🔎 Search drills — e.g. 'weak foot', 'turn', 'wall'" value="${esc(filt.q)}" style="margin-bottom:10px">
+ <div class="chips" style="margin-bottom:8px">${[["all","All"],["fav","⭐ Saved"],...Object.entries(CATS).map(([k,c])=>[k,c.ic+" "+c.n])].map(([k,n])=>`<button class="chip ${filt.cat===k?"on":""}" data-cat="${k}">${n}</button>`).join("")}</div>
+ <div class="chips" style="margin-bottom:12px">${[[0,"Any level"],[1,"Easy"],[2,"Medium"],[3,"Hard"]].map(([k,n])=>`<button class="chip ${filt.lvl===k?"on":""}" data-lvl="${k}">${n}</button>`).join("")}<button class="chip ${filt.eq==="none"?"on":""}" data-eq="${filt.eq==="none"?"all":"none"}">🎒 Ball only</button></div>
+ ${L.length?L.map(drillRow).join(""):`<div class="empty">No drills match. Try another filter.</div>`}`;
+}
+function viewPlans(){
+ const pd=planDay();
+ let cur="";
+ if(pd){const p=pd.p;cur=`<div class="card"><div class="row sp"><h3>${p.emo} Your plan: ${p.n}</h3><button class="btn sm danger" id="quitPlan">Leave</button></div>
+  <div class="prog" style="margin:8px 0"><i style="width:${pd.done/pd.total*100}%"></i></div><div class="sm mut">${pd.done} of ${pd.total} sessions · ${p.per} per week for ${p.weeks} weeks</div>
+  <div style="margin-top:10px">${Array.from({length:pd.total},(_,i)=>{const ids=p.days[i%p.days.length],done=i<pd.done;return i>=pd.done+p.per&&i>=p.per?"":`<div class="day ${done?"done":""}"><div class="n">${done?"✓":i+1}</div><div style="flex:1"><b class="sm">Week ${Math.floor(i/p.per)+1} · Session ${i%p.per+1}</b><div class="xs mut">${ids.map(id=>D[id].n).join(" · ")}</div></div><span class="xs mut">${fmt(sessionLen(ids))}</span></div>`}).join("")}</div>
+  ${pd.finished?`<div class="empty">🏆 Plan complete! Choose another below.</div>`:`<button class="btn pri big" id="goPlan">▶ Start next session</button>`}</div>`}
+ return header("Training plans")+cur+`<div class="sec">${pd?"Other plans":"Pick a plan"}</div>`+PLANS.map(p=>`<button class="plan" data-plan="${p.id}" style="background:${p.col}"><span class="emo">${p.emo}</span><b style="font-size:1.15em">${p.n}</b><div class="xs" style="opacity:.85;font-weight:700;margin:2px 0 6px">${p.lv} · ${p.weeks} weeks · ${p.per}×/week · ~${Math.round(sessionLen(p.days[0])/60)} min</div><div class="sm" style="opacity:.9;max-width:85%">${p.d}</div></button>`).join("");
+}
+function viewStats(){
+ const days=new Map();S.log.forEach(l=>days.set(l.date,(days.get(l.date)||0)+l.sec));
+ const cells=[];const d=new Date();d.setDate(d.getDate()-83);for(let i=0;i<84;i++){const k=dayKey(d),v=days.get(k)||0;cells.push(`<i title="${k}" style="background:${v?`rgba(198,255,61,${Math.min(1,.25+v/2400)})`:""}"></i>`);d.setDate(d.getDate()+1)}
+ const cats=Object.keys(CATS).filter(k=>k!=="warm");
+ return header("Your progress")+`
+ <div class="grid3"><div class="stat"><b>${streak()}🔥</b><span>Streak</span></div><div class="stat"><b>${S.log.length}</b><span>Sessions</span></div><div class="stat"><b>${(mins()/60).toFixed(1)}h</b><span>Trained</span></div></div>
+ <div class="card" style="margin-top:14px"><h3>Last 12 weeks</h3><div class="heat" style="grid-template-columns:repeat(12,1fr);grid-auto-flow:column;grid-template-rows:repeat(7,1fr)">${cells.join("")}</div><div class="xs mut" style="margin-top:6px">Each square is a day. Brighter = longer session.</div></div>
+ <div class="card"><h3>Skill radar</h3><canvas class="radar" id="radar" width="680" height="680"></canvas><div class="sm mut" style="text-align:center">Skills level up as you complete drills in each area.</div>
+  <div style="margin-top:10px">${cats.map(k=>{const xp=S.xp[k]||0;return `<div class="row" style="margin:6px 0"><span style="width:26px">${CATS[k].ic}</span><span class="sm" style="width:120px">${CATS[k].n}</span><div class="prog" style="flex:1"><i style="width:${lvlPct(xp)*100}%;background:${CATS[k].col}"></i></div><b class="sm" style="width:46px;text-align:right">Lv ${lvlOf(xp)}</b></div>`}).join("")}</div></div>
+ <div class="card"><h3>🏅 Personal bests</h3><div class="grid3"><div class="stat"><b>${S.pb.juggle||"–"}</b><span>Juggles</span></div><div class="stat"><b>${S.pb.sprint?S.pb.sprint.toFixed(2)+"s":"–"}</b><span>Best time</span></div><div class="stat"><b>${S.pb.react?S.pb.react+"ms":"–"}</b><span>Reaction</span></div></div></div>
+ <div class="card"><h3>📝 Training log</h3>${S.log.length?[...S.log].reverse().slice(0,25).map(l=>`<div class="day"><div class="n">${["😮‍💨","🙂","😀","💪","🔥"][Math.max(0,(l.feel||3)-1)]}</div><div style="flex:1"><b class="sm">${new Date(l.date).toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"})} · ${fmt(l.sec)}</b><div class="xs mut">${l.ids.map(id=>D[id]?.n||id).join(" · ")}</div>${l.note?`<div class="xs" style="margin-top:2px">“${esc(l.note)}”</div>`:""}</div></div>`).join(""):`<div class="empty">No sessions yet. Your first one is waiting on the Today tab! ⚽</div>`}</div>`;
+}
+function viewTools(){
+ return header("Training tools")+`
+ <div class="grid2">
+  <button class="card" data-tool="juggle" style="text-align:left;margin:0"><div style="font-size:30px">🤹</div><b>Juggling counter</b><div class="xs mut">Tap each touch · best ${S.pb.juggle||0}</div></button>
+  <button class="card" data-tool="react" style="text-align:left;margin:0"><div style="font-size:30px">🚦</div><b>Reaction trainer</b><div class="xs mut">Random colours & directions called out</div></button>
+  <button class="card" data-tool="interval" style="text-align:left;margin:0"><div style="font-size:30px">⏱️</div><b>Interval timer</b><div class="xs mut">Your own work / rest</div></button>
+  <button class="card" data-tool="watch" style="text-align:left;margin:0"><div style="font-size:30px">⏲️</div><b>Stopwatch</b><div class="xs mut">Time sprints & T-drills</div></button>
+ </div>
+ <div class="sec">Learn</div>
+ ${TIPS.map(t=>`<details class="card"><summary style="font-weight:800;cursor:pointer">${t[0]} ${t[1]}</summary><div class="sm mut" style="margin-top:8px">${t[2]}</div></details>`).join("")}
+ <div class="sec">Settings</div>
+ <div class="card col">
+  <label class="sm mut">Name<input id="sName" value="${esc(S.name)}"></label>
+  <div class="grid2"><label class="sm mut">Position<select id="sPos">${["","Goalkeeper","Defender","Midfielder","Winger","Striker"].map(p=>`<option ${S.pos===p?"selected":""}>${p}</option>`).join("")}</select></label>
+  <label class="sm mut">Level<select id="sLvl">${[[1,"Beginner"],[2,"Intermediate"],[3,"Advanced"]].map(([v,n])=>`<option value="${v}" ${S.level==v?"selected":""}>${n}</option>`).join("")}</select></label></div>
+  <div class="grid2"><label class="sm mut">Strong foot<select id="sFoot">${["Right","Left","Both"].map(p=>`<option ${S.foot===p?"selected":""}>${p}</option>`).join("")}</select></label>
+  <label class="sm mut">Days per week<select id="sGoal">${[1,2,3,4,5,6,7].map(v=>`<option ${S.goal==v?"selected":""}>${v}</option>`).join("")}</select></label></div>
+  <label class="row sm"><input type="checkbox" id="sVoice" ${S.voice?"checked":""} style="width:auto"> 🗣️ Spoken coaching cues</label>
+  <label class="row sm"><input type="checkbox" id="sBeep" ${S.beep?"checked":""} style="width:auto"> 🔔 Beeps</label>
+  <div class="row"><button class="btn" id="exp">⬇️ Back up my data</button><button class="btn danger" id="reset">Reset</button></div>
+  <div class="xs mut">Everything is stored only on this device. No account needed.</div>
+ </div>`;
+}
+
+function render(){
+ nav();if(stopAnim){stopAnim();stopAnim=null}
+ const v={home:viewHome,drills:viewDrills,plans:viewPlans,stats:viewStats,tools:viewTools}[tab];$("#app").innerHTML=v();
+ const A=$("#app");
+ A.querySelectorAll("[data-drill]").forEach(b=>b.onclick=()=>openDrill(b.dataset.drill));
+ if(tab==="home"){$("#goToday").onclick=()=>{const pd=planDay();startSession(pd&&!pd.finished?pd.p.days[pd.idx]:S.today.ids,pd&&!pd.finished?"plan":"quick")};const sh=$("#shuffle");if(sh)sh.onclick=()=>{S.today={date:today(),ids:quickSession()};save();render()};
+  A.querySelectorAll("[data-quick]").forEach(b=>b.onclick=()=>{const m={home:["toetaps","insideout","solerolls","vpull"],shoot:["warmup","placement","shoot_basic","cooldown"],speed:["warmup","ladder","sprints","tdrill","cooldown"],juggle:["juggle_basic",S.level>2?"juggle_adv":"juggle_basic"]}[b.dataset.quick];startSession(m,"quick")})}
+ if(tab==="drills"){const q=$("#q");q.oninput=()=>{filt.q=q.value;const pos=q.selectionStart;render();const n=$("#q");n.focus();n.setSelectionRange(pos,pos)};A.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{filt.cat=b.dataset.cat;render()});A.querySelectorAll("[data-lvl]").forEach(b=>b.onclick=()=>{filt.lvl=+b.dataset.lvl;render()});A.querySelectorAll("[data-eq]").forEach(b=>b.onclick=()=>{filt.eq=b.dataset.eq;render()})}
+ if(tab==="plans"){A.querySelectorAll("[data-plan]").forEach(b=>b.onclick=()=>openPlan(b.dataset.plan));const q=$("#quitPlan");if(q)q.onclick=()=>{if(confirm("Leave this plan? Your logged sessions stay.")){S.plan=null;S.planDone={};save();render()}};const g=$("#goPlan");if(g)g.onclick=()=>{const pd=planDay();startSession(pd.p.days[pd.idx],"plan")}}
+ if(tab==="stats")drawRadar();
+ if(tab==="tools"){A.querySelectorAll("[data-tool]").forEach(b=>b.onclick=()=>openTool(b.dataset.tool));
+  const bind=(id,k,f=v=>v)=>{$(id).onchange=e=>{S[k]=f(e.target.type==="checkbox"?e.target.checked:e.target.value);save()}};bind("#sName","name");bind("#sPos","pos");bind("#sLvl","level",Number);bind("#sFoot","foot");bind("#sGoal","goal",Number);bind("#sVoice","voice");bind("#sBeep","beep");
+  $("#exp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:"application/json"}));a.download="touchline-backup.json";a.click()};
+  $("#reset").onclick=()=>{if(confirm("Delete all your training data on this device?")){localStorage.removeItem(KEY);location.reload()}}}
+}
+function drawRadar(){const cv=$("#radar");if(!cv)return;const g=cv.getContext("2d"),W=cv.width,c=W/2,R=W*.36,ks=Object.keys(CATS).filter(k=>k!=="warm"),n=ks.length;g.clearRect(0,0,W,W);
+ const pt=(i,r)=>[c+Math.cos(-Math.PI/2+i/n*2*Math.PI)*r,c+Math.sin(-Math.PI/2+i/n*2*Math.PI)*r];
+ g.strokeStyle="#ffffff1c";g.lineWidth=2;for(let s=1;s<=4;s++){g.beginPath();for(let i=0;i<=n;i++){const p=pt(i%n,R*s/4);i?g.lineTo(...p):g.moveTo(...p)}g.stroke()}
+ for(let i=0;i<n;i++){g.beginPath();g.moveTo(c,c);g.lineTo(...pt(i,R));g.stroke()}
+ const vals=ks.map(k=>Math.min(1,.08+(lvlOf(S.xp[k])-1+lvlPct(S.xp[k]||0))/10));
+ g.beginPath();vals.forEach((v,i)=>{const p=pt(i,R*v);i?g.lineTo(...p):g.moveTo(...p)});g.closePath();g.fillStyle="#c6ff3d40";g.fill();g.strokeStyle="#c6ff3d";g.lineWidth=4;g.stroke();
+ vals.forEach((v,i)=>{const p=pt(i,R*v);g.fillStyle="#c6ff3d";g.beginPath();g.arc(...p,7,0,7);g.fill()});
+ g.font="bold 30px system-ui";g.textAlign="center";g.textBaseline="middle";ks.forEach((k,i)=>{const p=pt(i,R+52);g.fillText(CATS[k].ic,...p)})}
+
+/* ---------- sheets ---------- */
+function openSheet(html){$("#sheetIn").innerHTML=`<div class="grab"></div>`+html;$("#sheet").classList.add("on");$("#sheetIn").scrollTop=0}
+function closeSheet(){$("#sheet").classList.remove("on");if(stopAnim){stopAnim();stopAnim=null}}
+$("#sheet").addEventListener("click",e=>{if(e.target.id==="sheet")closeSheet()});
+{let y0=null;const el=$("#sheetIn");el.addEventListener("touchstart",e=>{y0=el.scrollTop<=0?e.touches[0].clientY:null},{passive:true});el.addEventListener("touchmove",e=>{if(y0==null)return;const dy=e.touches[0].clientY-y0;if(dy>0)el.style.transform=`translateY(${dy}px)`},{passive:true});el.addEventListener("touchend",e=>{if(y0==null)return;const dy=e.changedTouches[0].clientY-y0;el.style.transform="";y0=null;if(dy>90)closeSheet()})}
+
+function openDrill(id){const d=D[id],C=CATS[d.c];
+ openSheet(`<div class="row sp"><div><span class="pill" style="color:${C.col}">${C.ic} ${C.n}</span> <span class="lvl lvl${d.l}">${["","Easy","Medium","Hard"][d.l]}</span></div><button class="fav" id="favB">${S.favs.includes(id)?"⭐":"☆"}</button></div>
+ <h2 style="margin:10px 0 6px">${esc(d.n)}</h2><div class="mut">${esc(d.d)}</div>
+ <canvas class="pitch" id="pitch" style="margin:14px 0"></canvas>
+ <div class="grid3"><div class="stat"><b>${d.s}×</b><span>Sets</span></div><div class="stat"><b>${d.w}s</b><span>Work</span></div><div class="stat"><b>${d.r}s</b><span>Rest</span></div></div>
+ <div style="margin:10px 0">${d.eq.length?d.eq.map(e=>`<span class="tag">${{ball:"⚽ Ball",cones:"🔶 Cones",wall:"🧱 Wall",goal:"🥅 Goal",partner:"🧑‍🤝‍🧑 Partner",ladder:"🪜 Ladder"}[e]}</span>`).join(""):`<span class="tag">No equipment</span>`}<span class="tag">📐 ${d.sp}</span></div>
+ <div class="sec" style="margin-top:6px">How to do it</div><ol class="steps">${d.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>
+ <div class="sec">Coaching points</div><ul class="tips">${d.tips.map(s=>`<li>✅ ${esc(s)}</li>`).join("")}</ul>
+ ${d.mistakes.length?`<div class="sec">Common mistakes</div><ul class="tips">${d.mistakes.map(s=>`<li>⚠️ ${esc(s)}</li>`).join("")}</ul>`:""}
+ ${d.var.length?`<div class="sec">Make it harder</div><ul class="tips">${d.var.map(s=>`<li>⬆️ ${esc(s)}</li>`).join("")}</ul>`:""}
+ <button class="btn pri big" id="doDrill" style="margin-top:14px">▶ Do this drill · ${fmt(d.s*(d.w+d.r))}</button>`);
+ stopAnim=pitchAnim($("#pitch"),d);
+ $("#favB").onclick=()=>{S.favs=S.favs.includes(id)?S.favs.filter(x=>x!==id):[...S.favs,id];save();$("#favB").textContent=S.favs.includes(id)?"⭐":"☆";toast(S.favs.includes(id)?"Saved to ⭐":"Removed")};
+ $("#doDrill").onclick=()=>{closeSheet();startSession([id],"single")};
+}
+function openPlan(pid){const p=PL[pid];
+ openSheet(`<div style="background:${p.col};border-radius:18px;padding:18px;margin-bottom:12px"><div style="font-size:44px">${p.emo}</div><h2>${p.n}</h2><div class="sm" style="opacity:.85;font-weight:700">${p.lv} · ${p.weeks} weeks · ${p.per} sessions a week</div></div>
+ <div class="mut">${p.d}</div><div class="sec">A typical week</div>
+ ${p.days.slice(0,p.per).map((ids,i)=>`<div class="day"><div class="n">${i+1}</div><div style="flex:1"><b class="sm">Session ${i+1} · ${fmt(sessionLen(ids))}</b><div class="xs mut">${ids.map(id=>CATS[D[id].c].ic+" "+D[id].n).join(" · ")}</div></div></div>`).join("")}
+ <div class="card sm mut" style="margin-top:10px">💡 Train on non-consecutive days if you can, and keep doing your team training — this plan adds the extra touches.</div>
+ <button class="btn pri big" id="startPlan">${S.plan===pid?"✓ This is your plan":"🚀 Start this plan"}</button>`);
+ $("#startPlan").onclick=()=>{if(S.plan&&S.plan!==pid&&!confirm("Switch plans? Progress on your current plan will reset."))return;if(S.plan!==pid){S.plan=pid;S.planStart=today();S.planDone={};save()}closeSheet();tab="home";render();toast(`${p.emo} ${p.n} started!`)};
+}
+
+/* ============================================================
+   Session player
+   ============================================================ */
+let P=null;
+function startSession(ids,kind){
+ const steps=[];ids.forEach((id,di)=>{const d=D[id];steps.push({t:"prep",d,sec:di===0?8:12,label:"Get ready"});for(let s=1;s<=d.s;s++){steps.push({t:"work",d,sec:d.w,set:s});if(s<d.s||di<ids.length-1)steps.push({t:"rest",d,sec:s<d.s?d.r:Math.max(10,d.r),set:s})}});
+ P={ids,kind,steps,i:0,left:steps[0].sec,run:true,el:0,last:performance.now(),total:steps.reduce((a,s)=>a+s.sec,0),done:0};
+ $("#player").classList.add("on");keepAwake(true);
+ announce();drawPlayer();tick();
+}
+function announce(){const s=P.steps[P.i];if(!s)return;if(s.t==="prep")say(`Next: ${s.d.n}. ${s.d.steps[0]}`);else if(s.t==="work"){say(s.set===1?"Go!":`Set ${s.set}. Go!`);beep(1200,.25,.25)}else{say("Rest");beep(500,.3,.2)}}
+function tick(){if(!P)return;const now=performance.now(),dt=(now-P.last)/1000;P.last=now;
+ if(P.run){const prev=Math.ceil(P.left);P.left-=dt;P.done+=dt;const cur=Math.ceil(P.left);if(cur!==prev&&cur<=3&&cur>0){beep(880,.1,.15);if(P.steps[P.i].t!=="work"&&cur<=3)say(String(cur))}
+  if(P.left<=0){P.i++;if(P.i>=P.steps.length){finishSession();return}P.left=P.steps[P.i].sec;announce()}}
+ updPlayer();P.raf=requestAnimationFrame(tick)}
+function drawPlayer(){const s=P.steps[P.i];
+ $("#player").innerHTML=`<div class="pl-top"><button class="btn" id="plX">✕</button><span class="pill" id="plCount"></span><button class="btn" id="plInfo">ⓘ</button></div>
+ <div class="prog" style="margin:12px 0"><i id="plBar"></i></div>
+ <div class="pl-mid">
+  <span class="phase" id="plPh"></span>
+  <h2 id="plName" style="font-size:1.6em"></h2><div class="mut sm" id="plSub"></div>
+  <div class="timer"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" stroke="#ffffff14" stroke-width="7" fill="none"/><circle id="plRing" cx="50" cy="50" r="44" stroke="#c6ff3d" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="276.5"/></svg><div class="t kbd" id="plT"></div></div>
+  <div class="card sm" id="plTip" style="max-width:520px;margin:0"></div>
+ </div>
+ <div class="row" style="justify-content:center;gap:14px"><button class="btn" id="plPrev">⏮</button><button class="btn pri" id="plPause" style="min-width:130px;font-size:1.1em">⏸ Pause</button><button class="btn" id="plNext">⏭</button></div>`;
+ $("#plX").onclick=()=>{if(P.done<60||confirm("End this session? Time trained so far will be saved.")){if(P.done>=60)finishSession(true);else endPlayer()}};
+ $("#plPause").onclick=()=>{P.run=!P.run;$("#plPause").textContent=P.run?"⏸ Pause":"▶ Resume";if(P.run)P.last=performance.now()};
+ $("#plNext").onclick=()=>{P.i++;if(P.i>=P.steps.length){finishSession();return}P.left=P.steps[P.i].sec;announce()};
+ $("#plPrev").onclick=()=>{P.i=Math.max(0,P.i-1);P.left=P.steps[P.i].sec;announce()};
+ $("#plInfo").onclick=()=>{P.run=false;$("#plPause").textContent="▶ Resume";openDrill(P.steps[P.i].d.id)};
+}
+function updPlayer(){const s=P.steps[P.i];if(!s)return;
+ const ph=$("#plPh");ph.className="phase ph-"+s.t;ph.textContent=s.t==="work"?"Work":s.t==="rest"?"Rest":"Get ready";
+ $("#plName").textContent=s.t==="rest"&&P.steps[P.i+1]&&P.steps[P.i+1].d!==s.d?"Next: "+P.steps[P.i+1].d.n:s.d.n;
+ $("#plSub").textContent=s.t==="prep"?`${s.d.s} sets × ${s.d.w}s`:`Set ${s.set} of ${s.d.s}`;
+ $("#plT").textContent=fmt(Math.ceil(P.left));
+ const r=$("#plRing");r.style.strokeDashoffset=276.5*(1-Math.max(0,P.left)/s.sec);r.style.stroke=s.t==="work"?"#c6ff3d":s.t==="rest"?"#5ab8ff":"#ffb547";
+ $("#plBar").style.width=(P.done/P.total*100)+"%";
+ const di=P.ids.indexOf(s.d.id);$("#plCount").textContent=`Drill ${di+1}/${P.ids.length} · ${fmt(P.total-P.done)} left`;
+ const tip=s.t==="work"?s.d.tips[(s.set-1)%s.d.tips.length]:s.t==="prep"?s.d.steps.join(" → "):"Breathe. Sip water. "+(s.d.var[0]?"Next level: "+s.d.var[0]:"");
+ const el=$("#plTip");if(el.dataset.v!==tip){el.dataset.v=tip;el.textContent=(s.t==="work"?"✅ ":s.t==="prep"?"📋 ":"💧 ")+tip}}
+function endPlayer(){if(P)cancelAnimationFrame(P.raf);P=null;$("#player").classList.remove("on");keepAwake(false);try{speechSynthesis.cancel()}catch(e){}render()}
+function finishSession(partial){cancelAnimationFrame(P.raf);const sec=Math.round(P.done),ids=P.ids,kind=P.kind;
+ const gained={};ids.forEach(id=>{const d=D[id];const sets=P.steps.filter((s,i)=>s.t==="work"&&s.d===d&&(i<P.i||!partial)).length;const xp=sets*d.w/6*(1+(d.l-1)*.3);gained[d.c]=(gained[d.c]||0)+xp});
+ say(partial?"Session saved. Nice work.":"Session complete! Great work.");beep(1320,.2,.25);setTimeout(()=>beep(1760,.3,.25),220);keepAwake(false);
+ const before=Object.fromEntries(Object.keys(gained).map(k=>[k,lvlOf(S.xp[k])]));
+ $("#player").innerHTML=`<div class="pl-mid"><div style="font-size:64px">🏆</div><h2 style="font-size:1.8em">${partial?"Session saved":"Session complete!"}</h2><div class="mut">${fmt(sec)} of training · ${ids.length} drill${ids.length>1?"s":""}</div>
+ <div class="card" style="width:100%;max-width:460px;margin-top:10px;text-align:left"><b>Skills gained</b>${Object.entries(gained).map(([k,v])=>`<div class="row sp sm" style="margin-top:6px"><span>${CATS[k].ic} ${CATS[k].n}</span><b style="color:var(--acc)">+${Math.round(v)} XP${lvlOf((S.xp[k]||0)+v)>before[k]?" · LEVEL UP! 🎉":""}</b></div>`).join("")}</div>
+ <div class="card" style="width:100%;max-width:460px;margin:0;text-align:left"><b>How did it feel?</b><div class="row" id="feel" style="justify-content:space-between;margin-top:8px;font-size:1.8em">${["😮‍💨","🙂","😀","💪","🔥"].map((e,i)=>`<button data-f="${i+1}" style="opacity:.45">${e}</button>`).join("")}</div>
+ <textarea id="note" rows="2" placeholder="Notes (optional): what went well? what to work on?" style="margin-top:8px"></textarea></div>
+ <button class="btn pri big" id="saveS" style="max-width:460px">✓ Save session</button></div>`;
+ let feel=3;$("#feel").querySelectorAll("button").forEach(b=>b.onclick=()=>{feel=+b.dataset.f;$("#feel").querySelectorAll("button").forEach(x=>x.style.opacity=x===b?1:.45)});
+ $("#saveS").onclick=()=>{for(const [k,v] of Object.entries(gained))S.xp[k]=(S.xp[k]||0)+v;S.log.push({date:today(),sec,ids,feel,note:$("#note").value.trim(),kind});
+  if(kind==="plan"&&!partial){const pd=planDay();if(pd&&!pd.finished)S.planDone[pd.done]=today()}
+  save();P=null;$("#player").classList.remove("on");tab="home";render();toast(`Saved! 🔥 ${streak()} day streak`)};
+}
+
+/* ============================================================
+   Tools
+   ============================================================ */
+function openTool(k){
+ if(k==="juggle"){let n=0;openSheet(`<h2>🤹 Juggling counter</h2><div class="mut sm">Tap the ball every time you touch it. Tap "Dropped" when it hits the ground.</div><button class="big-tap" id="jTap">0</button><div class="row" style="justify-content:center;gap:10px"><button class="btn danger" id="jDrop">💥 Dropped</button></div><div class="grid2" style="margin-top:14px"><div class="stat"><b id="jBest">${S.pb.juggle||0}</b><span>Best ever</span></div><div class="stat"><b id="jLast">–</b><span>Last run</span></div></div><div class="sm mut" style="margin-top:10px">Tip: put your phone on the ground and tap with your hand between touches is hard — ask a friend to count, or say each number out loud and tap after.</div>`);
+  $("#jTap").onclick=()=>{n++;$("#jTap").textContent=n;beep(600+Math.min(n,40)*15,.05,.12);if(n%10===0)say(String(n))};
+  $("#jDrop").onclick=()=>{$("#jLast").textContent=n;if(n>(S.pb.juggle||0)){S.pb.juggle=n;S.xp.juggle=(S.xp.juggle||0)+n;save();$("#jBest").textContent=n;say(`New record! ${n}`);toast(`🏅 New juggling record: ${n}!`)}n=0;$("#jTap").textContent=0}}
+ if(k==="react"){let on=false,to=null,t0=0,best=S.pb.react||0;const CUES=[["LEFT","#5ab8ff","⬅️"],["RIGHT","#ff6b6b","➡️"],["FORWARD","#c6ff3d","⬆️"],["BACK","#ffb547","⬇️"],["RED","#ff6b6b","🔴"],["BLUE","#5ab8ff","🔵"],["YELLOW","#ffe14a","🟡"],["GREEN","#3dd68c","🟢"]];
+  openSheet(`<h2>🚦 Reaction trainer</h2><div class="mut sm">Set cones in 4 colours around you (or use directions). The app calls a cue at random times — react and sprint or dribble to it. Tap the screen when you react to measure your time.</div>
+  <div class="chips" style="margin:12px 0"><button class="chip on" data-m="dir">Directions</button><button class="chip" data-m="col">Colours</button><button class="chip" data-m="mix">Mixed</button></div>
+  <button id="rBox" style="width:100%;height:220px;border-radius:20px;background:#0a1d14;border:1px solid var(--line);font-size:2.2em;font-weight:900">Tap ▶ to start</button>
+  <div class="row" style="margin-top:12px;justify-content:center"><button class="btn pri" id="rGo">▶ Start</button></div><div class="sm mut" style="text-align:center;margin-top:8px">Best reaction tap: <b id="rBest">${best?best+"ms":"–"}</b></div>`);
+  let mode="dir";document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll("[data-m]").forEach(x=>x.classList.toggle("on",x===b))});
+  const box=$("#rBox");const next=()=>{if(!on||!$("#rBox"))return;box.style.background="#0a1d14";box.textContent="…";to=setTimeout(()=>{const pool=mode==="dir"?CUES.slice(0,4):mode==="col"?CUES.slice(4):CUES,c=pool[Math.floor(Math.random()*pool.length)];box.style.background=c[1];box.style.color="#06210f";box.textContent=c[2]+" "+c[0];say(c[0]);beep(1000,.12,.2);t0=performance.now();to=setTimeout(next,2500)},1200+Math.random()*2800)};
+  box.onclick=()=>{if(!on||!t0)return;const ms=Math.round(performance.now()-t0);t0=0;box.textContent=ms+" ms";if(!best||ms<best){best=ms;S.pb.react=ms;save();$("#rBest").textContent=ms+"ms"}};
+  $("#rGo").onclick=()=>{on=!on;$("#rGo").textContent=on?"⏸ Stop":"▶ Start";clearTimeout(to);if(on)next();else{box.style.background="#0a1d14";box.style.color="";box.textContent="Paused"}};
+  const stop=()=>{on=false;clearTimeout(to)};stopAnim=stop}
+ if(k==="interval"){openSheet(`<h2>⏱️ Interval timer</h2><div class="mut sm">Make your own work/rest rounds for any drill.</div>
+  <div class="grid3" style="margin:12px 0"><label class="sm mut">Work (s)<input id="iW" type="number" value="40" min="5"></label><label class="sm mut">Rest (s)<input id="iR" type="number" value="20" min="0"></label><label class="sm mut">Rounds<input id="iN" type="number" value="8" min="1"></label></div>
+  <label class="sm mut">Name<input id="iName" value="My drill"></label><button class="btn pri big" id="iGo" style="margin-top:12px">▶ Start</button>`);
+  $("#iGo").onclick=()=>{const d={id:"custom",c:"fitness",n:$("#iName").value||"Custom",l:1,w:+$("#iW").value||40,r:+$("#iR").value||0,s:+$("#iN").value||8,eq:[],sp:"",a:"sprint",d:"Your custom intervals",steps:["Work hard on each round."],tips:["Keep the quality high","Breathe on the rest"],mistakes:[],var:[]};D.custom=d;closeSheet();startSession(["custom"],"single")}}
+ if(k==="watch"){let run=false,t0=0,acc=0,laps=[],raf;openSheet(`<h2>⏲️ Stopwatch</h2><div class="mut sm">Time your sprints and T-drills. Your fastest lap is saved as a personal best.</div><div class="kbd" id="sw" style="font-size:4em;font-weight:900;text-align:center;margin:18px 0">0.00</div><div class="row" style="justify-content:center;gap:10px"><button class="btn pri" id="swGo" style="min-width:120px">▶ Start</button><button class="btn" id="swLap">🏁 Lap</button><button class="btn" id="swR">↺</button></div><div id="swL" style="margin-top:14px"></div>`);
+  const show=()=>{const v=acc+(run?(performance.now()-t0)/1000:0);const el=$("#sw");if(!el)return;el.textContent=v.toFixed(2);if(run)raf=requestAnimationFrame(show)};
+  $("#swGo").onclick=()=>{if(run){acc+=(performance.now()-t0)/1000;run=false;$("#swGo").textContent="▶ Start"}else{t0=performance.now();run=true;$("#swGo").textContent="⏸ Stop";beep(1200,.15,.2);show()}};
+  $("#swLap").onclick=()=>{if(!run)return;const v=acc+(performance.now()-t0)/1000,prev=laps.reduce((a,b)=>a+b,0),lap=v-prev;laps.push(lap);if(!S.pb.sprint||lap<S.pb.sprint){S.pb.sprint=lap;save();toast(`🏅 New best: ${lap.toFixed(2)}s`)}$("#swL").innerHTML=laps.map((l,i)=>`<div class="day"><div class="n">${i+1}</div><b class="kbd">${l.toFixed(2)}s</b>${l===Math.min(...laps)?"<span>⚡ fastest</span>":""}</div>`).reverse().join("")};
+  $("#swR").onclick=()=>{run=false;acc=0;laps=[];$("#sw").textContent="0.00";$("#swL").innerHTML="";$("#swGo").textContent="▶ Start"};stopAnim=()=>{run=false;cancelAnimationFrame(raf)}}
+}
+
+/* ============================================================
+   Onboarding
+   ============================================================ */
+function onboard(){let st=0;const o={name:S.name,pos:S.pos||"Midfielder",level:S.level||1,foot:S.foot||"Right",goal:S.goal||3};
+ const step=()=>{const pages=[
+  ()=>`<div style="font-size:64px;text-align:center;margin-top:30px">⚽</div><h1 style="text-align:center;font-size:2em;margin:10px 0">Touchline</h1><p class="mut" style="text-align:center">Your pocket soccer coach: ${DRILLS.length} drills with animated diagrams, training plans, a voice-guided session timer and progress tracking.</p><label class="sm mut" style="display:block;margin-top:24px">What should we call you?<input id="oName" value="${esc(o.name)}" placeholder="Your first name"></label>`,
+  ()=>`<h2>Where do you play?</h2><p class="mut sm">We'll suggest drills that fit.</p><div class="opt" id="oPos">${["Goalkeeper","Defender","Midfielder","Winger","Striker","Not sure yet"].map(p=>`<button class="${o.pos===p?"on":""}" data-v="${p}">${{Goalkeeper:"🧤",Defender:"🛡️",Midfielder:"🧠",Winger:"⚡",Striker:"🥅","Not sure yet":"🤷"}[p]} ${p}</button>`).join("")}</div>`,
+  ()=>`<h2>Your level</h2><div class="opt" id="oLvl">${[[1,"🌱 Beginner","Just starting or playing for fun"],[2,"⚽ Intermediate","Playing on a team"],[3,"🔥 Advanced","Competitive / academy"]].map(([v,n,s])=>`<button class="${o.level==v?"on":""}" data-v="${v}">${n}<div class="xs" style="opacity:.75;font-weight:600">${s}</div></button>`).join("")}</div><h2 style="margin-top:20px">Strong foot</h2><div class="opt" id="oFoot">${["Right","Left","Both"].map(p=>`<button class="${o.foot===p?"on":""}" data-v="${p}">🦶 ${p}</button>`).join("")}</div>`,
+  ()=>`<h2>Weekly goal</h2><p class="mut sm">How many days a week do you want to train on your own? Little and often wins.</p><div class="opt" id="oGoal">${[2,3,4,5].map(v=>`<button class="${o.goal==v?"on":""}" data-v="${v}">📅 ${v} days</button>`).join("")}</div><div class="card sm mut" style="margin-top:16px">🔒 No account. Everything stays on this device.</div>`];
+  $("#obIn").innerHTML=pages[st]()+`<div class="row sp" style="margin-top:26px">${st?`<button class="btn" id="oBack">← Back</button>`:"<span></span>"}<button class="btn pri" id="oNext">${st===pages.length-1?"Let's go! ⚽":"Next →"}</button></div><div class="row" style="justify-content:center;gap:6px;margin-top:18px">${pages.map((_,i)=>`<i style="width:${i===st?22:8}px;height:8px;border-radius:9px;background:${i===st?"var(--acc)":"#ffffff30"};display:block"></i>`).join("")}</div>`;
+  const pick=(id,k,f=v=>v)=>{const el=$(id);if(el)el.querySelectorAll("button").forEach(b=>b.onclick=()=>{o[k]=f(b.dataset.v);el.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b))})};
+  pick("#oPos","pos");pick("#oLvl","level",Number);pick("#oFoot","foot");pick("#oGoal","goal",Number);
+  const nm=$("#oName");if(nm)nm.oninput=()=>o.name=nm.value.trim();
+  const b=$("#oBack");if(b)b.onclick=()=>{st--;step()};
+  $("#oNext").onclick=()=>{if(st<3){st++;step();return}Object.assign(S,o,{onboarded:true});save();$("#ob").classList.remove("on");render();toast(`Welcome${S.name?", "+S.name:""}! ⚽`)}};
+ $("#ob").classList.add("on");step()}
+
+render();if(!S.onboarded)onboard();
+if("serviceWorker" in navigator&&location.protocol!=="file:")addEventListener("load",()=>{navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(!document.hidden)r.update()})}).catch(()=>{});let had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!P)location.reload();had=true})});
+window.__tl={S,startSession,openDrill,openTool,render,DRILLS,PLANS,get P(){return P}};
+</script>
+</body>
+</html>
