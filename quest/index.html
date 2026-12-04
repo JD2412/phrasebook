@@ -64,7 +64,17 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #rot{position:fixed;inset:0;background:#05070cf0;display:none;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:20px;z-index:9;flex-direction:column;gap:10px}
 @media (orientation:portrait){#rot{display:flex}}
 #rot span{font-size:60px;animation:r 1.6s infinite}@keyframes r{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
-#mute{position:absolute;right:13%;top:2%;background:#0006;border:2px solid #000;border-radius:10px;color:#fff;font-size:1em;padding:.2em .45em}
+#fsB{position:absolute;right:18.5%;top:2%;background:#0006;border:2px solid #000;border-radius:10px;color:#fff;font-size:1em;padding:.2em .45em}#fsB.hide{display:none}#mute{position:absolute;right:13%;top:2%;background:#0006;border:2px solid #000;border-radius:10px;color:#fff;font-size:1em;padding:.2em .45em}
+</style><style id="simple">
+#hud{width:28%}.bar{height:.95em;margin-top:.25em;border-width:1.5px}.bar b{font-size:.65em;line-height:1.45em}#lv{font-size:1.15em}
+#res{font-size:.8em;top:8%;gap:.5em;padding:.15em .6em}#res.off{display:none}
+#zone{font-size:.9em;transition:opacity .6s}#zone.fade{opacity:0}
+#fsB,#mute{opacity:.6;font-size:.85em;top:2.5%}
+#menuB,#bagB,#bossB,#raidB{left:1.2%;width:3.4em;padding:.25em 0;font-size:.95em;line-height:1.1;text-align:center;border-width:2px;border-radius:12px}
+#menuB small,#bagB small,#bossB small,#raidB small{display:block;font-size:.55em;font-weight:800;opacity:.9}
+#menuB{top:26%}#bagB{top:39%;position:absolute}#bossB{top:52%}#raidB{top:65%}#bagB i{position:absolute;top:-.4em;right:-.4em;margin:0;font-size:.7em}
+#sqTrack{top:15%;font-size:.7em;padding:.25em .55em;max-width:28%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#combo{font-size:1.15em}#toast{font-size:.9em}#msg{font-size:2em}
 </style><style id="nozoom">html,body,button,a,label,input,select,textarea,summary,[role=button]{touch-action:manipulation}</style>
 </head><body>
 <div id="wrap">
@@ -72,7 +82,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 <div class="ui" id="ui">
  <div id="hud"><div id="lv">Lv 1</div><div class="bar" id="hp"><i></i><b></b></div><div class="bar" id="xp"><i></i><b></b></div></div>
  <div id="zone"></div><div id="gold">🪙 0</div>
- <button id="shopB" class="hide">🛒 SHOP</button><div id="res"></div><div id="raid"></div><button id="menuB">🔨 Build</button><button id="bagB">🎒 Bag</button><button id="bossB" class="hide">👑 Boss</button><div id="sqTrack"></div><button id="npcB" class="hide"></button><button id="raidB" class="hide">⚔️ Raid now +50%</button><button id="upB" class="hide"></button><div id="placeBar" class="hide"><span id="plTx">👆 Tap where to build</span><button id="plOk">✅ Build here</button><button id="plNo">✖ Cancel</button></div><button id="mute">🔊</button>
+ <button id="shopB" class="hide">🛒 SHOP</button><div id="res"></div><div id="raid"></div><button id="menuB">🔨<small>Build</small></button><button id="bagB">🎒<small>Bag</small></button><button id="bossB" class="hide">👑<small>Boss</small></button><div id="sqTrack"></div><button id="npcB" class="hide"></button><button id="raidB" class="hide">⚔️<small>Raid +50%</small></button><button id="upB" class="hide"></button><div id="placeBar" class="hide"><span id="plTx">👆 Tap where to build</span><button id="plOk">✅ Build here</button><button id="plNo">✖ Cancel</button></div><button id="fsB" title="Fullscreen">⛶</button><button id="mute">🔊</button>
  <button class="btn" id="atk">⚔️</button>
  <button class="btn" id="spin">🌀<div class="cd"></div></button>
  <button class="btn" id="pot">🧪<div class="cd"></div></button><button class="btn" id="dash">💨<div class="cd"></div></button><div id="combo"></div>
@@ -87,7 +97,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 <div id="rot"><span>📱</span>Turn your phone sideways to play</div>
 <script>
 "use strict";
-const $=id=>document.getElementById(id),cv=$("c"),g=cv.getContext("2d"),W=1280,H=720;
+const $=id=>document.getElementById(id),cv=$("c"),g=cv.getContext("2d");let W=1280,H=720;
+function fitScreen(){const vw=innerWidth,vh=innerHeight,a=Math.max(1.33,Math.min(2.4,vw/vh));W=Math.round(720*a);H=720;if(cv.width!==W){cv.width=W;cv.height=H}const w=$("wrap");w.style.aspectRatio=W+"/"+H;w.style.width=`min(100vw,calc(100vh*${W}/${H}))`;w.style.borderRadius=Math.abs(vw/vh-a)<.01?"0":"6px"}
+addEventListener("resize",()=>setTimeout(fitScreen,50));addEventListener("orientationchange",()=>setTimeout(fitScreen,250));document.addEventListener("fullscreenchange",()=>setTimeout(fitScreen,100));fitScreen();
 const rnd=(a,b)=>a+Math.random()*(b-a),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 /* ---------- data ---------- */
 const RES=[["wood","🪵"],["stone","🪨"],["iron","⛓️"],["crystal","💎"]];
@@ -410,7 +422,7 @@ function mainTick(){if(S.main==null){S.main=0;if(S.kills>0)while(MAIN[S.main]&&!
 function summonShadow(){const a=P.face;spawnIn(5,true,{x:P.x+Math.cos(a)*300,y:P.y+Math.sin(a)*300});const m=mobs[mobs.length-1];m.final=1;m.name="👑 Shadow King";m.col="#5b2d8a";m.max*=1.8;m.hp=m.max;m.r*=1.15;SFX.boss();shake=14;$("shop").classList.remove("on");talk([[KING,"You dare challenge ME? Then fall, little hero!"]])}
 let qT=0;function questTick(dt){qT+=dt;if(qT<1)return;qT=0;questRoll();mainTick();for(const q of S.q.list)if(!q.got&&!S.q.told[q.id]&&qHave(q)>=q.goal){S.q.told[q.id]=1;msg("📜 Quest done! Claim it in 📜 Quests","#ffd24a");SFX.lv();save()}
  const st=storyNow();if(st&&(S.storyTold??-1)!==(S.story||0)&&Math.max(0,st[2]())>=st[3]){S.storyTold=S.story||0;msg("🏅 Milestone done! Claim it in 📜 Quests","#ffd24a");SFX.lv();save()}
- const tr=$("sqTrack"),mc=mainNow();if(tr&&mc){const g=mc.goals.find(g=>gHave(g)<g[2])||mc.goals[0];tr.innerHTML=`📖 Ch ${(S.main||0)+1}: ${mc.n}<br>▸ ${g[0]} <b>${gHave(g)}/${g[2]}</b>`;tr.classList.remove("ready")}else if(tr){if(st){const hv=Math.min(st[3],Math.max(0,st[2]()));tr.innerHTML=`📖 ${st[0]} ${st[1]} <b>${hv>=st[3]?"✅ Claim!":hv+"/"+st[3]}</b>`;tr.classList.toggle("ready",hv>=st[3])}else tr.textContent="📖 All story quests done! 🏆"}}
+ const tr=$("sqTrack"),mc=mainNow();if(tr&&mc){const g=mc.goals.find(g=>gHave(g)<g[2])||mc.goals[0];tr.innerHTML=`📖 ${g[0]} <b>${gHave(g)}/${g[2]}</b>`;tr.classList.remove("ready")}else if(tr){if(st){const hv=Math.min(st[3],Math.max(0,st[2]()));tr.innerHTML=`📖 ${st[0]} ${st[1]} <b>${hv>=st[3]?"✅ Claim!":hv+"/"+st[3]}</b>`;tr.classList.toggle("ready",hv>=st[3])}else tr.textContent="📖 All story quests done! 🏆"}}
 /* ---------- the base: buildings, auto-collectors, turrets, raids ---------- */
 const cellOk=(x,y)=>!inTown(x,y)&&Math.hypot(x,y)<=RING[ZONES.length]-60&&!deco.some(d=>d.down<=0&&Math.hypot(d.x-x,d.y-y)<45)&&!S.builds.some(b=>b.x===x&&b.y===y);
 const canBuild=k=>{const B=BUILD[k];return S.lv>=B.lv&&S.builds.filter(b=>b.k===k).length<B.max&&canPay(0,B.r)};
@@ -486,7 +498,7 @@ function step(dt){t+=dt;for(const d of deco){if(d.down>0)d.down-=dt;if(d.hit>0)d
   {const rg=GS().regen;if(rg>0)P.hp=Math.min(maxHp(),P.hp+maxHp()*rg*dt)}
   // regen in town
   if(zoneAt(P.x,P.y)===0)P.hp=Math.min(maxHp(),P.hp+maxHp()*.12*dt)}
- const z=zoneAt(P.x,P.y);if(z!==lastZone){lastZone=z;$("zone").textContent=(z===0?"🏘️ ":"🗺️ ")+ZONES[z].n+(z?` · Lv ${ZONES[z].lv}+`:"");if(started)msg(ZONES[z].n,"#ffffff")}
+ const z=zoneAt(P.x,P.y);if(z!==lastZone){lastZone=z;const ze=$("zone");ze.classList.remove("fade");clearTimeout(ze._t);ze._t=setTimeout(()=>ze.classList.add("fade"),3500);$("res").classList.toggle("off",z!==0);$("zone").textContent=(z===0?"🏘️ ":"🗺️ ")+ZONES[z].n+(z?` · Lv ${ZONES[z].lv}+`:"");if(started)msg(ZONES[z].n,"#ffffff")}
  $("shopB").classList.toggle("hide",!(z===0&&dist(P,SHOP)<170));npcStep(dt);
  if(Math.floor(t*2)!==Math.floor((t-dt)*2))populate();
  // monsters
@@ -526,7 +538,7 @@ function shadeC(c,k){const n=parseInt(c.slice(1),16);let r=n>>16,gg=n>>8&255,b=n
 function drawGround(){const T=80,x0=Math.floor((cam.x-W/2)/T)-1,y0=Math.floor((cam.y-H/2)/T)-1;
  for(let i=x0;i<x0+W/T+3;i++)for(let j=y0;j<y0+H/T+3;j++){const x=i*T,y=j*T,z=zoneAt(x+T/2,y+T/2),Z=ZONES[z];g.fillStyle=Z.g[(i+j)&1];g.fillRect(x,y,T+1,T+1)}
  // town plaza and paths
- g.fillStyle="#cdb38a";g.beginPath();g.arc(0,-120,150,0,7);g.fill();if(!S.builds.length&&zoneAt(P.x,P.y)===0){g.fillStyle="#fff";g.font="bold 22px system-ui";g.textAlign="center";g.fillText("🔨 Tap Build to build anywhere outside town",0,140)}
+ g.fillStyle="#cdb38a";g.beginPath();g.arc(0,-120,150,0,7);g.fill();if(!S.builds.length&&zoneAt(P.x,P.y)===0){g.fillStyle="#fff";g.font="bold 22px system-ui";g.textAlign="center";g.fillText("🔨 Tap Build to make a base",0,140)}
  // land borders: locked ones glow
  for(let z=1;z<ZONES.length;z++){const locked=ZONES[z].lv>S.lv;g.lineWidth=locked?10:4;g.strokeStyle=locked?`rgba(140,90,255,${.55+.25*Math.sin(t*4)})`:"rgba(0,0,0,.15)";g.beginPath();g.arc(0,0,RING[z],0,7);g.stroke();
   if(locked&&Math.abs(Math.hypot(P.x,P.y)-RING[z])<500){const a=Math.atan2(P.y,P.x);g.fillStyle="#fff";g.font="bold 22px system-ui";g.textAlign="center";g.fillText(`🔒 ${ZONES[z].n} · Level ${ZONES[z].lv}`,Math.cos(a)*(RING[z]+34),Math.sin(a)*(RING[z]+34))}}}
@@ -606,19 +618,25 @@ function draw(){g.setTransform(1,0,0,1,0,0);g.fillStyle="#000";g.fillRect(0,0,W,
  if(flash>0){g.globalAlpha=Math.min(.7,flash);g.fillStyle=flashC;g.fillRect(0,0,W,H);g.globalAlpha=1}{const vg=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.45,W/2,H/2,Math.max(W,H)*.75);vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,.35)");g.fillStyle=vg;g.fillRect(0,0,W,H)}
  if(P.hp<maxHp()*.25&&!P.dead){g.fillStyle=`rgba(255,0,0,${.12+.08*Math.sin(t*6)})`;g.fillRect(0,0,W,H)}
  drawMini()}
-function hud(){$("res").innerHTML=RES.map(([k,ic])=>`<span>${ic} ${fmt(S.res[k])}</span>`).join("");{const z=zoneAt(P.x,P.y);$("bossB").classList.toggle("hide",z===0||S.lv<ZONES[z].lv)}$("lv").textContent=`${S.sunCrown?"☀️":"⚔️"} Lv ${S.lv}  ·  ${sw().ic} ${dmgOf()} dmg`;const mh=maxHp();$("hp").firstChild.style.width=cl(P.hp/mh*100,0,100)+"%";$("hp").lastChild.textContent=`❤️ ${Math.ceil(P.hp)} / ${mh}`;
+function hud(){$("res").innerHTML=RES.map(([k,ic])=>`<span>${ic} ${fmt(S.res[k])}</span>`).join("");{const z=zoneAt(P.x,P.y);$("bossB").classList.toggle("hide",z===0||S.lv<ZONES[z].lv)}$("lv").textContent=`${S.sunCrown?"☀️":"⚔️"} Lv ${S.lv}`;const mh=maxHp();$("hp").firstChild.style.width=cl(P.hp/mh*100,0,100)+"%";$("hp").lastChild.textContent=`❤️ ${Math.ceil(P.hp)} / ${mh}`;
  const need=xpNeed(S.lv);$("xp").firstChild.style.width=cl(S.xp/need*100,0,100)+"%";$("xp").lastChild.textContent=`⭐ ${S.xp} / ${need} XP`;$("gold").textContent="🪙 "+fmt(S.gold);
- const cd=(id,v,max)=>{const e=$(id).querySelector(".cd");e.style.display=v>0?"flex":"none";e.textContent=v>0?Math.ceil(v):""};cd("spin",P.spinCD);cd("pot",P.potCD);cd("dash",P.dashCD);{const nb=(S.bag||[]).length-(S.bagSeen||0),bb=$("bagB");const want=nb>0?`🎒 Bag<i>${nb}</i>`:"🎒 Bag";if(bb.innerHTML!==want)bb.innerHTML=want}{const c=$("combo");if(P.combo>=3){c.textContent=`🔥 x${P.combo} COMBO`;c.style.opacity=1}else c.style.opacity=0}$("pot").firstChild.textContent="🧪";$("pot").title=S.pots;$("pot").dataset.n=S.pots;
+ const cd=(id,v,max)=>{const e=$(id).querySelector(".cd");e.style.display=v>0?"flex":"none";e.textContent=v>0?Math.ceil(v):""};cd("spin",P.spinCD);cd("pot",P.potCD);cd("dash",P.dashCD);{const nb=(S.bag||[]).length-(S.bagSeen||0),bb=$("bagB");const want=nb>0?`🎒<small>Bag</small><i>${nb}</i>`:"🎒<small>Bag</small>";if(bb.innerHTML!==want)bb.innerHTML=want}{const c=$("combo");if(P.combo>=3){c.textContent=`🔥 x${P.combo} COMBO`;c.style.opacity=1}else c.style.opacity=0}$("pot").firstChild.textContent="🧪";$("pot").title=S.pots;$("pot").dataset.n=S.pots;
  $("pot").style.setProperty("--n",`"${S.pots}"`)}
 /* ---------- loop ---------- */
 let last=performance.now();function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(started&&!$("shop").classList.contains("on")&&!$("talk").classList.contains("on")){if(hitStop>0){hitStop-=dt;shake*=.9}else step(dt)}flash=Math.max(0,flash-dt*1.8);draw();hud();requestAnimationFrame(loop)}
-function loginChest(){const d=new Date(),today=d.toDateString(),yest=new Date(d-864e5).toDateString();if(S.loginDay===today)return;S.streak=S.loginDay===yest?Math.min(7,(S.streak||0)+1):1;S.loginDay=today;const k=S.streak,gd=Math.round((60+S.lv*25)*k),pots=k>=3?1+Math.floor(k/3):0,cr=k>=7?5:0;S.gold+=gd;S.pots+=pots;S.res.crystal+=cr;save();setTimeout(()=>{SFX.lv();msg(`🎁 Day ${k} chest!`,"#ffd24a");toast(`Daily chest: 🪙${gd}${pots?" 🧪"+pots:""}${cr?" 💎"+cr:""} · Come back tomorrow for a bigger one (up to day 7)!`)},1200)}
-$("play").onclick=()=>{$("menu").style.display="none";started=true;try{AC=AC||new AudioContext();AC.resume()}catch(e){}P.hp=maxHp();msg(S.kills?"Welcome back!":"Go fight in the meadow!");loginChest();try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock("landscape").catch(()=>{})}catch(e){}};
+function loginChest(){const d=new Date(),today=d.toDateString(),yest=new Date(d-864e5).toDateString();if(S.loginDay===today)return;S.streak=S.loginDay===yest?Math.min(7,(S.streak||0)+1):1;S.loginDay=today;const k=S.streak,gd=Math.round((60+S.lv*25)*k),pots=k>=3?1+Math.floor(k/3):0,cr=k>=7?5:0;S.gold+=gd;S.pots+=pots;S.res.crystal+=cr;save();setTimeout(()=>{SFX.lv();msg(`🎁 Day ${k} chest!`,"#ffd24a");toast(`🎁 Daily chest: 🪙${gd}${pots?" 🧪"+pots:""}${cr?" 💎"+cr:""}`)},1200)}
+const fsEl=document.documentElement,canFS=!!(fsEl.requestFullscreen||fsEl.webkitRequestFullscreen),isFS=()=>!!(document.fullscreenElement||document.webkitFullscreenElement),standalone=matchMedia("(display-mode: fullscreen),(display-mode: standalone)").matches||navigator.standalone;
+function goFS(){try{const r=fsEl.requestFullscreen?fsEl.requestFullscreen({navigationUI:"hide"}):fsEl.webkitRequestFullscreen();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
+function exitFS(){try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}
+$("fsB").onclick=()=>{if(!canFS){toast("On iPhone: tap Share ⬆️ then \"Add to Home Screen\", and open Sword Quest from there for fullscreen.");return}isFS()?exitFS():goFS()};if(standalone)$("fsB").classList.add("hide");
+$("play").onclick=()=>{if(canFS&&!standalone)goFS();else if(!standalone&&!localStorage.getItem("sq_fstip")){localStorage.setItem("sq_fstip","1");setTimeout(()=>toast("Tip: tap Share ⬆️ then \"Add to Home Screen\" to play fullscreen!"),4000)}$("menu").style.display="none";started=true;try{AC=AC||new AudioContext();AC.resume()}catch(e){}P.hp=maxHp();msg(S.kills?"Welcome back!":"Go fight in the meadow!");loginChest();try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock("landscape").catch(()=>{})}catch(e){}};
 const potN=document.createElement("style");potN.textContent=`#pot::after{content:var(--n);position:absolute;right:-6%;bottom:-6%;background:#000;border-radius:99px;padding:0 .35em;font-size:.55em}`;document.head.appendChild(potN);
 populate();requestAnimationFrame(loop);
 
 /* ---------- what's new: add a line here every update ---------- */
 const NEWS=[
+ {v:19,d:"Update 19",l:["🧹 Cleaner screen: smaller buttons and bars, the land name fades away, resources only show in town, and the quest tracker is one line."]},
+ {v:18,d:"Update 18",l:["⛶ Fullscreen! The game goes fullscreen when you press Play, and the ⛶ button at the top switches it on and off.","📱 On iPhone, add Sword Quest to your Home Screen (Share ⬆️ → Add to Home Screen) to play fullscreen."]},
  {v:17,d:"Update 17",l:["🎒 New Bag button next to Build: tap it to see and wear your gear. A red number shows new items."]},
  {v:16,d:"Update 16 · Gear up!",l:["⛑️ New gear slots: Helmets, Chestplates, Leggings and Boots","🌈 5 rarities: Common, Uncommon, Rare, Epic and Legendary","✨ Gear has perks: speed, critical hits, damage, HP regen, thorns, lifesteal, dodge, gold and XP","🛡️ Set bonuses: wear 3 pieces from the same land for a special power","💀 Monsters drop gear. Bosses, golden monsters and Raid Captains always do, and the Shadow King drops Legendary Sunforged gear","🛡️ Greta the Armorer in town makes gear from resources and monster drops","🧳 Zed the Wandering Trader shows up in random lands for 5 minutes with rare gear","🙂 Random travelers wander the lands and give you gifts","🦺 Shop armor now has perks too, and there's a new 🎒 Gear tab"]},
  {v:15,d:"Update 15 · Effects",l:["⚔️ New sword swing trails and spin blades","💥 Critical hits flash, freeze for a split second and burst with sparks","💨 Dash leaves a blue afterimage","⭕ Shockwave rings when monsters fall, bosses slam and you spin","⬆️ A light beam shines on you when you level up","🌿 Every land has its own air: fireflies, falling leaves, blowing sand, snow and lava embers","👑 Bosses glow with an aura, and the screen flashes red when you get hit","🪙 Glowing coins and tower shots with trails"]},
