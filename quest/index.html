@@ -177,6 +177,8 @@ let S=fresh();try{const v=JSON.parse(localStorage.getItem(KEY));if(v)S=Object.as
 const save=()=>{S.lastT=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 setInterval(save,4000);addEventListener("pagehide",save);document.addEventListener("visibilitychange",()=>{if(document.hidden)save()});
 const sw=()=>SWORDS.find(s=>s.id===S.sword),ar=()=>ARMORS.find(a=>a.id===S.armor);
+const plusOf=id=>(S.plus||{})[id||S.sword]||0,petLv=()=>S.pet&&S.pet!=="none"?((S.pl||{})[S.pet]||1):0,petNeed=l=>Math.round(15*Math.pow(l,1.6)),petK=()=>1+(petLv()-1)*.15;
+const swUpCost=n=>{const d=sw().dmg;const c={gold:Math.round(d*10*Math.pow(n+1,1.7)+60),r:{iron:Math.round(4*Math.pow(n+1,1.35))}};if(n>=5)c.r.crystal=2*(n-4);return c},upChance=n=>n<5?1:Math.max(.35,1-(n-4)*.08);
 const RAR=[{n:"Common",c:"#c8c8c8",m:1,p:0,w:52},{n:"Uncommon",c:"#5ee07a",m:1.3,p:1,w:28},{n:"Rare",c:"#4aa8ff",m:1.7,p:1,w:13},{n:"Epic",c:"#c06aff",m:2.3,p:2,w:5.5},{n:"Legendary",c:"#ffa430",m:3.2,p:3,w:1.5}];
 const SLOTS={head:{n:"Helmet",ic:"⛑️",m:.5},chest:{n:"Chestplate",ic:"🥋",m:1},legs:{n:"Leggings",ic:"👖",m:.6},feet:{n:"Boots",ic:"🥾",m:.4}};
 const SLOTIC={head:["🪖","⛑️","🪖","👑","👑"],chest:["🥋","🦺","🛡️","🛡️","🐉"],legs:["👖","👖","👖","👖","👖"],feet:["🥾","👢","👢","🥾","👢"]};
@@ -193,8 +195,8 @@ function GS(){const Gq=S.gear||{},key=S.armor+"|"+["head","chest","legs","feet"]
  const tiers=["head","chest","legs","feet"].map(k=>Gq[k]&&Gq[k].tier);const cnt={};for(const t2 of tiers)if(t2)cnt[t2]=(cnt[t2]||0)+1;for(const t2 in cnt)if(cnt[t2]>=3){o.set=+t2;add(TIERS[t2].set)}
  o.dodge=Math.min(.5,o.dodge);o.spd=Math.min(.6,o.spd);gsCache=o;gsKey=key;return o}
 
-const xpNeed=l=>Math.floor(20*Math.pow(l,1.65)),maxHp=()=>100+S.lv*22+GS().hp,dmgOf=()=>Math.round((sw().dmg+S.lv*2)*(1+S.lv*0.03)*(S.sunCrown?1.2:1)*(1+GS().dmg));
-const goldMul=()=>((S.pet==="cat"||S.pet==="dragon")?1.25:1)*(1+GS().gold),xpMul=()=>((S.pet==="owl"||S.pet==="dragon")?1.3:1)*(1+GS().xp);
+const xpNeed=l=>Math.floor(20*Math.pow(l,1.65)),maxHp=()=>100+S.lv*22+GS().hp,dmgOf=()=>Math.round((sw().dmg+S.lv*2)*(1+S.lv*0.03)*(S.sunCrown?1.2:1)*(1+GS().dmg)*(1+plusOf()*.1)*(petLv()>=10?1.1:1));
+const goldMul=()=>((S.pet==="cat"||S.pet==="dragon")?1+.25*petK():1)*(1+GS().gold),xpMul=()=>((S.pet==="owl"||S.pet==="dragon")?1+.3*petK():1)*(1+GS().xp);
 /* ---------- sound ---------- */
 let AC=null;function tone(f,d=.08,type="square",v=.06,slide=0){if(S.mute)return;try{AC=AC||new AudioContext();const o=AC.createOscillator(),gn=AC.createGain();o.type=type;o.frequency.value=f;if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f*slide),AC.currentTime+d);gn.gain.value=v;gn.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(gn);gn.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
 const SFX={hit:()=>tone(220,.07,"square",.05,.5),swing:()=>tone(500,.06,"triangle",.04,.4),coin:()=>{tone(988,.06,"square",.04);setTimeout(()=>tone(1319,.08,"square",.04),60)},lv:()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.15,"square",.05),i*90)),hurt:()=>tone(140,.12,"sawtooth",.06,.5),buy:()=>[784,988,1175].forEach((f,i)=>setTimeout(()=>tone(f,.1,"triangle",.06),i*70)),boss:()=>[196,185,175,165].forEach((f,i)=>setTimeout(()=>tone(f,.25,"sawtooth",.05),i*200))};
@@ -239,7 +241,7 @@ function hurtMob(m,d,a){const G=GS(),crit=Math.random()<.12+G.crit;if(a!=="tw"){
  num(m.x,m.y-m.r-6,crit?d+"!":d,crit?"#ffe14a":"#fff",crit);SFX.hit();shake=Math.max(shake,crit?7:2.5);if(crit){hitStop=.06;doFlash(.18);ring(m.x,m.y,m.r+40,"#ffe14a",5,.3);for(let i=0;i<8;i++)fx.push({x:m.x,y:m.y,vx:rnd(-380,380),vy:rnd(-380,380),life:.35,col:"#fff6b0",r:3,glow:1})}fx.push({slash:1,x:m.x,y:m.y,a:Math.random()*3.14,life:.18,max:.18,r:m.r+18,col:sw().col,vx:0,vy:0});
  const f=sw().fx;if(f==="fire")m.burn=2.5;if(f==="ice")m.slow=2;if(f==="zap"){let n=0;for(const o of mobs)if(o!==m&&n<3&&dist(o,m)<170){n++;o.hp-=Math.round(d*.4);o.hit=.15;num(o.x,o.y-o.r,Math.round(d*.4),"#ffe14a");fx.push({zap:1,x:m.x,y:m.y,x2:o.x,y2:o.y,life:.15})}}
  for(let i=0;i<6;i++)fx.push({x:m.x,y:m.y,vx:rnd(-160,160),vy:rnd(-160,160),life:.3,col:m.col,r:3});if(G.steal>0&&!P.dead)P.hp=Math.min(maxHp(),P.hp+d*G.steal)}
-function killMob(m){const T=m.t;gearDrop(m);ring(m.x,m.y,m.r*(m.boss?5:2.6),m.boss?"#ffd24a":"#ffffffcc",m.boss?12:5,m.boss?.9:.4);for(let i=0;i<6;i++)fx.push({x:m.x+rnd(-m.r,m.r),y:m.y+rnd(-m.r,m.r),vx:rnd(-30,30),vy:rnd(-90,-30),life:.7,col:"#ffffff55",r:m.r*.45,puff:1});if(m.boss){doFlash(.55,"#fff3c0");hitStop=.25;shake=18;for(let i=0;i<50;i++)fx.push({x:m.x,y:m.y,vx:rnd(-520,520),vy:rnd(-520,520),life:1,col:["#ffd24a","#ff7ab8","#7fe3ff"][i%3],r:5,glow:1})}S.kills++;S.zk=S.zk||{};S.zk[m.z]=(S.zk[m.z]||0)+1;if(m.final){S.shadowDown=1;S.shadowKills=(S.shadowKills||0)+1}let xp=Math.round(T.xp*m.mul*xpMul()),gd=Math.round(T.gold*m.mul*goldMul()*rnd(.8,1.2));if(m.gold){xp*=3;gd*=10;const cr=1+Math.floor(m.z/2);S.res.crystal+=cr;S.goldKills=(S.goldKills||0)+1;msg(`✨ Golden ${T.n}! +💎${cr}`,"#ffd23a");SFX.lv();for(let i=0;i<30;i++)fx.push({x:m.x,y:m.y,vx:rnd(-300,300),vy:rnd(-300,300),life:.8,col:"#ffe680",r:5})}
+function killMob(m){const T=m.t;gearDrop(m);petXp(m.boss?25:m.gold?8:1);ring(m.x,m.y,m.r*(m.boss?5:2.6),m.boss?"#ffd24a":"#ffffffcc",m.boss?12:5,m.boss?.9:.4);for(let i=0;i<6;i++)fx.push({x:m.x+rnd(-m.r,m.r),y:m.y+rnd(-m.r,m.r),vx:rnd(-30,30),vy:rnd(-90,-30),life:.7,col:"#ffffff55",r:m.r*.45,puff:1});if(m.boss){doFlash(.55,"#fff3c0");hitStop=.25;shake=18;for(let i=0;i<50;i++)fx.push({x:m.x,y:m.y,vx:rnd(-520,520),vy:rnd(-520,520),life:1,col:["#ffd24a","#ff7ab8","#7fe3ff"][i%3],r:5,glow:1})}S.kills++;S.zk=S.zk||{};S.zk[m.z]=(S.zk[m.z]||0)+1;if(m.final){S.shadowDown=1;S.shadowKills=(S.shadowKills||0)+1}let xp=Math.round(T.xp*m.mul*xpMul()),gd=Math.round(T.gold*m.mul*goldMul()*rnd(.8,1.2));if(m.gold){xp*=3;gd*=10;const cr=1+Math.floor(m.z/2);S.res.crystal+=cr;S.goldKills=(S.goldKills||0)+1;msg(`✨ Golden ${T.n}! +💎${cr}`,"#ffd23a");SFX.lv();for(let i=0;i<30;i++)fx.push({x:m.x,y:m.y,vx:rnd(-300,300),vy:rnd(-300,300),life:.8,col:"#ffe680",r:5})}
  if(T.mat&&!m.boss&&Math.random()<.4){S.mats[T.mat]=(S.mats[T.mat]||0)+1;num(m.x,m.y-m.r-40,"+1 "+MATS[T.mat][0],"#ffe27a")}
  if(m.boss){xp*=12;gd*=15;S.bosses[m.z]=(S.bosses[m.z]||0)+1;SFX.lv();const bs=SWORDS.find(s=>s.boss===m.z);
   for(const [k] of RES){const n=Math.round(m.z*15*rnd(.8,1.3));S.res[k]+=n}
@@ -267,11 +269,12 @@ const pay=(gold,r)=>{S.gold-=gold||0;for(const [k,v] of Object.entries(r||{}))S.
 function renderShop(){const L=$("list");let h="";
  $("shT").textContent={gear:"🎒 Your gear",smith:"🛡️ Greta the Armorer",trader:"🧳 Zed the Wandering Trader",quest:"📜 Daily quests",sword:"⚔️ Forge",armor:"🛡️ Armor",item:"🧪 Items",pet:"🐾 Pets",build:"🔨 Build your base",boss:"👑 Boss summons"}[tab];
  const row=(ic,n,sub,own,eq,gold,r,lock,act,label)=>`<div class="item"><div class="ic">${ic}</div><div class="tx"><b>${n}</b><small>${sub}</small>${!own&&!eq&&(gold||r)?`<small class="cost">${costHTML(gold,r)}</small>`:""}</div><button data-a="${act}" ${eq||lock||(!own&&!canPay(gold,r))?"disabled":""}>${eq?"✓ On":own?"Equip":lock?"🔒 "+lock:label||"Make"}</button></div>`;
+ if(tab==="sword"){const n=plusOf(),s0=sw();if(n<15){const c=swUpCost(n),ch=upChance(n);h+=`<div class="item gi" style="--rc:${n>=10?"#c06aff":n>=5?"#7fe3ff":"#ffd24a"};grid-column:1/-1"><div class="ic">✨</div><div class="tx"><b>Upgrade ${s0.ic} ${s0.n} +${n} → +${n+1}</b><small>+10% damage each level · ${Math.round(ch*100)}% chance${ch<1?" (you keep your level if it fails)":""} · glows at +5, +10, +15</small><small class="cost">${costHTML(c.gold,c.r)}</small></div><button data-a="up:0" ${canPay(c.gold,c.r)?"":"disabled"}>🔨 Upgrade</button></div>`}else h+=`<div class="item gi" style="--rc:#ffd24a;grid-column:1/-1"><div class="ic">🌟</div><div class="tx"><b>${s0.n} +15</b><small>Max upgrade! +150% damage.</small></div></div>`}
  if(tab==="sword")for(const s of SWORDS){const sub=`⚔️ ${s.dmg} damage${s.fx?" · "+{fire:"burns 🔥",ice:"slows ❄️",zap:"chain lightning ⚡"}[s.fx]:""}`;
-  if(s.boss){const z=ZONES[s.boss];h+=`<div class="item"><div class="ic">${s.ic}</div><div class="tx"><b>${s.n}</b><small>${sub}</small><small class="cost">👑 ${Math.round(s.chance*100)}% drop from ${z.boss}</small></div><button data-a="s:${s.id}" ${S.own[s.id]&&S.sword!==s.id?"":"disabled"}>${S.sword===s.id?"✓ On":S.own[s.id]?"Equip":"👑 Boss"}</button></div>`}
-  else h+=row(s.ic,s.n,sub,S.own[s.id],S.sword===s.id,s.cost,s.r,0,"s:"+s.id)}
+  if(s.boss){const z=ZONES[s.boss];h+=`<div class="item"><div class="ic">${s.ic}</div><div class="tx"><b>${s.n}${plusOf(s.id)?" +"+plusOf(s.id):""}</b><small>${sub}</small><small class="cost">👑 ${Math.round(s.chance*100)}% drop from ${z.boss}</small></div><button data-a="s:${s.id}" ${S.own[s.id]&&S.sword!==s.id?"":"disabled"}>${S.sword===s.id?"✓ On":S.own[s.id]?"Equip":"👑 Boss"}</button></div>`}
+  else h+=row(s.ic,s.n+(plusOf(s.id)?" +"+plusOf(s.id):""),sub,S.own[s.id],S.sword===s.id,s.cost,s.r,0,"s:"+s.id)}
  if(tab==="armor")for(const a of ARMORS)h+=row(a.ic,a.n,`🛡️ blocks ${a.def} · ❤️ +${a.hp} HP${a.pk?" · "+pkTxt(a.pk):""}`,S.own[a.id],S.armor===a.id,a.cost,a.r,0,"a:"+a.id);
- if(tab==="pet")for(const p of PETS)h+=row(p.ic,p.n,p.d||"Just you",S.own[p.id],S.pet===p.id,p.cost,null,0,"p:"+p.id,"Buy");
+ if(tab==="pet"){h+=`<div class="item" style="grid-column:1/-1"><div class="ic">🐾</div><div class="tx"><b>Pets level up!</b><small>Your pet gets XP when you defeat monsters. Higher levels make its bonus stronger. Level 5: heals you. Level 10: +10% damage.</small></div></div>`;for(const p of PETS){const l=(S.pl||{})[p.id]||1,own=S.own[p.id]&&p.id!=="none";h+=row(p.ic,p.n+(own?` · Lv ${l}`:""),(p.d||"Just you")+(own&&p.id!=="none"?(l<10?` · ${(S.pxp||{})[p.id]||0}/${petNeed(l)} XP`:" · MAX")+(l>1?` · bonus x${(1+(l-1)*.15).toFixed(2)}`:""):""),S.own[p.id],S.pet===p.id,p.cost,null,0,"p:"+p.id,"Buy")}}
  if(tab==="item"){h+=row("🧪","Health Potion",`Heals half your HP · you have ${S.pots}`,0,0,potCost(),null,0,"pot","Buy");h+=row("🧪","5 Potions",`Save 20%`,0,0,Math.round(potCost()*4),null,0,"pot5","Buy")}
  if(tab==="build"){const miss=S.builds.reduce((a,b)=>a+Math.max(0,bMax(b)-Math.max(0,b.hp)),0),rc={wood:Math.ceil(miss*.04),stone:Math.ceil(miss*.04)};h+=miss>0?row("🔧","Repair all buildings",`Fixes every damaged or broken building`,0,0,0,rc,0,"repair","Repair"):`<div class="item"><div class="ic">🔧</div><div class="tx"><b>Repair all buildings</b><small>All your buildings are healthy ✓</small></div></div>`}
  if(tab==="gear"||tab==="smith"||tab==="trader")h+=gearTab(tab);
@@ -285,6 +288,7 @@ const potCost=()=>20+S.lv*6,fmt=n=>n>=1e6?(n/1e6).toFixed(1)+"M":n>=1e4?Math.rou
 function buy(a){const [k,id]=a.split(":");const inBase=zoneAt(P.x,P.y)===0;
  if(["s","a","p","pot","pot5"].includes(k)&&!inBase&&!(k==="s"&&S.own[id])){toast("Go back to your base to use the forge.");return}
  if(a==="pot"||a==="pot5"){const c=a==="pot"?potCost():Math.round(potCost()*4);if(S.gold<c)return;S.gold-=c;S.pots+=a==="pot"?1:5;SFX.buy()}
+ else if(k==="up"){if(!inBase){toast("Go back to your base to use the forge.");return}const n=plusOf();if(n>=15)return;const c=swUpCost(n);if(!canPay(c.gold,c.r))return;pay(c.gold,c.r);S.ups=(S.ups||0)+1;if(Math.random()<upChance(n)){S.plus=S.plus||{};S.plus[S.sword]=n+1;SFX.lv();msg(`✨ ${sw().n} +${n+1}!`,n+1>=10?"#c06aff":"#ffd24a");doFlash(.3,"#fff3a0");ring(P.x,P.y,140,"#ffd24a",8,.6);for(let i=0;i<30;i++)fx.push({x:P.x,y:P.y,vx:rnd(-300,300),vy:rnd(-350,-50),life:.9,col:"#ffe680",r:4,glow:1,gr:400})}else{SFX.hurt();msg("💥 Upgrade failed! Try again.","#ff8a8a")}}
  else if(["ge","gs","gu","cr","tb","sa"].includes(k)){gearAct(k,id);save();renderShop();return}
  else if(k==="b"){startPlace(id);return}
  else if(a==="repair"){const miss=S.builds.reduce((s2,b)=>s2+Math.max(0,bMax(b)-Math.max(0,b.hp)),0),rc={wood:Math.ceil(miss*.04),stone:Math.ceil(miss*.04)};if(!miss||!canPay(0,rc))return;pay(0,rc);for(const b of S.builds)b.hp=bMax(b);SFX.buy();msg("🔧 Base repaired!","#7fffa0")}
@@ -389,10 +393,14 @@ const STORY=[
  ["🏆","Reach level 20",()=>S.lv,20,{gold:3000,crystal:30}],
  ["🎒","Find 5 pieces of gear",()=>S.gearFound||0,5,{gold:600,pots:3}],
  ["⚒️","Have Greta make 3 pieces",()=>S.crafted||0,3,{gold:1200,iron:60}],
- ["✨","Get a set bonus",()=>GS().set?1:0,1,{gold:2500,crystal:20}]];
+ ["✨","Get a set bonus",()=>GS().set?1:0,1,{gold:2500,crystal:20}],
+ ["🔨","Upgrade a sword to +5",()=>Math.max(0,...Object.values(S.plus||{0:0})),5,{gold:3000,crystal:15}],
+ ["🐾","Get a pet to level 5",()=>Math.max(0,...Object.values(S.pl||{0:0})),5,{gold:2000,pots:5}],
+ ["🌟","Upgrade a sword to +10",()=>Math.max(0,...Object.values(S.plus||{0:0})),10,{gold:10000,crystal:40}]];
 const rwTxt=rw=>[rw.gold?"🪙"+rw.gold:"",rw.pots?"🧪"+rw.pots:"",...["wood","stone","iron","crystal"].filter(r=>rw[r]).map(r=>RES.find(x=>x[0]===r)[1]+rw[r])].filter(Boolean).join(" ");
 const giveRw=rw=>{S.gold+=rw.gold||0;S.pots+=rw.pots||0;for(const r of ["wood","stone","iron","crystal"])S.res[r]+=rw[r]||0};
 const storyNow=()=>STORY[S.story||0];
+function petXp(n){if(!S.pet||S.pet==="none")return;S.pl=S.pl||{};S.pxp=S.pxp||{};const id=S.pet;let l=S.pl[id]||1;if(l>=10)return;S.pxp[id]=(S.pxp[id]||0)+n;while(l<10&&S.pxp[id]>=petNeed(l)){S.pxp[id]-=petNeed(l);l++;S.pl[id]=l;const pp=PETS.find(p=>p.id===id);msg(`🐾 ${pp.n} is level ${l}!`,"#ffb0e0");SFX.lv();ring(pet.x,pet.y,90,"#ffb0e0",6,.6);for(let i=0;i<20;i++)fx.push({x:pet.x,y:pet.y,vx:rnd(-200,200),vy:rnd(-250,-50),life:.8,col:"#ffb0e0",r:4,glow:1,gr:300});if(l===5)toast("🐾 Level 5: your pet now heals you slowly!");if(l===10)toast("🐾 Max level: your pet gives +10% damage!")}}
 /* ---------- main storyline ---------- */
 const ELDER=["🧙","Elder Bram"],SMITH=["🧔","Blacksmith Ola"],KING=["👑","The Shadow King"],ME=["🗡️","You"];
 const bk=z=>()=>(S.bosses&&S.bosses[z])||0,zk=z=>()=>(S.zk&&S.zk[z])||0,lvl=n=>[`Reach level ${n}`,()=>S.lv,n];
@@ -520,7 +528,7 @@ function step(dt){t+=dt;for(const d of deco){if(d.down>0)d.down-=dt;if(d.hit>0)d
  mobs=mobs.filter(m=>m.hp>0&&(m.raid||m.boss||dist(m,P)<2600));
  // pet
  const pt={x:P.x-Math.cos(P.face)*38,y:P.y-Math.sin(P.face)*38-10};pet.x+=(pt.x-pet.x)*Math.min(1,dt*6);pet.y+=(pt.y-pet.y)*Math.min(1,dt*6);pet.cd-=dt;
- if((S.pet==="fox"||S.pet==="dragon")&&pet.cd<=0){const m=mobs.find(m=>dist(m,P)<180);if(m){pet.cd=1;hurtMob(m,dmgOf()*.6,0);fx.push({x:pet.x,y:pet.y,vx:(m.x-pet.x)*3,vy:(m.y-pet.y)*3,life:.25,col:"#ff8a3a",r:6})}}
+ if(petLv()>=5&&!P.dead)P.hp=Math.min(maxHp(),P.hp+maxHp()*.004*dt);if((S.pet==="fox"||S.pet==="dragon")&&pet.cd<=0){const m=mobs.find(m=>dist(m,P)<180);if(m){pet.cd=Math.max(.4,1-(petLv()-1)*.06);hurtMob(m,dmgOf()*.6*petK(),"tw");fx.push({x:pet.x,y:pet.y,vx:(m.x-pet.x)*3,vy:(m.y-pet.y)*3,life:.25,col:"#ff8a3a",r:6})}}
  // coins
  for(const c of coins){c.t+=dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.vx*=.9;c.vy*=.9;const d=dist(c,P);if(c.t>.35&&d<160){const a=Math.atan2(P.y-c.y,P.x-c.x);c.x+=Math.cos(a)*600*dt;c.y+=Math.sin(a)*600*dt}if(d<24&&c.t>.3){S.gold+=c.v;c.got=1;SFX.coin()}}
  coins=coins.filter(c=>!c.got&&c.t<30);
@@ -568,12 +576,12 @@ function drawPlayer(){for(const gh of ghosts){g.globalAlpha=gh.life*1.6;g.fillSt
  const a=ar(),Gq=S.gear||{};person(P.x,P.y,P.face,Gq.chest?Gq.chest.col:a.col,Gq.legs?Gq.legs.col:"#2b3a67",sw().col);if(Gq.feet){g.fillStyle=Gq.feet.col;g.fillRect(P.x-12,P.y+17,11,6);g.fillRect(P.x+1,P.y+17,11,6)}if(Gq.head){g.fillStyle=Gq.head.col;g.fillRect(P.x-14,P.y-42,28,11);g.fillRect(P.x-14,P.y-42,5,18);g.fillRect(P.x+9,P.y-42,5,18);if(Gq.head.rar>=3){g.fillStyle=RAR[Gq.head.rar].c;g.fillRect(P.x-3,P.y-48,6,7)}}
  // sword: swings on attack, circles on spin
  const s=sw();let ang=P.face+.9;if(P.atkT>0)ang=P.face+1.3-(1-P.atkT/.22)*2.6;if(P.spinT>0)ang=P.face+(1-P.spinT/.5)*Math.PI*4;
- const len=34+Math.min(28,s.dmg/16);g.save();g.translate(P.x,P.y-4);g.rotate(ang);g.fillStyle="#6b4a2e";g.fillRect(4,-3,12,6);g.fillStyle="#3a3a44";g.fillRect(15,-8,4,16);g.fillStyle=s.col;g.fillRect(19,-4,len,8);g.beginPath();g.moveTo(19+len,-4);g.lineTo(28+len,0);g.lineTo(19+len,4);g.fill();
+ const len=34+Math.min(28,s.dmg/16);g.save();g.translate(P.x,P.y-4);g.rotate(ang);{const pl=plusOf();if(pl>=5){g.shadowColor=pl>=15?"#ffd24a":pl>=10?"#c06aff":"#7fe3ff";g.shadowBlur=6+pl*1.5;if(pl>=10&&Math.random()<.3)fx.push({x:P.x+Math.cos(ang)*50,y:P.y-4+Math.sin(ang)*50,vx:rnd(-30,30),vy:rnd(-60,-20),life:.5,col:g.shadowColor,r:3,glow:1})}}g.fillStyle="#6b4a2e";g.fillRect(4,-3,12,6);g.fillStyle="#3a3a44";g.fillRect(15,-8,4,16);g.fillStyle=s.col;g.fillRect(19,-4,len,8);g.beginPath();g.moveTo(19+len,-4);g.lineTo(28+len,0);g.lineTo(19+len,4);g.fill();
  if(s.fx){g.globalAlpha=.35+.2*Math.sin(t*10);g.fillStyle=s.col;g.fillRect(19,-8,len+6,16);g.globalAlpha=1}g.restore();
  if(P.atkT>0){const k=1-P.atkT/.22,a0=P.face-1.3,a1=P.face+1.3-k*0,cur=P.face+1.3-k*2.6;g.globalAlpha=P.atkT/.22*.55;g.fillStyle=s.col;g.beginPath();g.arc(P.x,P.y-4,len+30,cur,a1);g.arc(P.x,P.y-4,len*.45,a1,cur,true);g.closePath();g.fill();g.globalAlpha=P.atkT/.22;g.strokeStyle="#fff";g.lineWidth=4;g.beginPath();g.arc(P.x,P.y-4,len+30,cur,a1);g.stroke();g.globalAlpha=1}
  if(P.spinT>0){const k=1-P.spinT/.5;g.globalAlpha=P.spinT*1.4;g.fillStyle=s.col;for(let i=0;i<3;i++){const a=P.face+k*Math.PI*4+i*2.09;g.beginPath();g.arc(P.x,P.y,len+40,a,a+1.4);g.arc(P.x,P.y,len*.5,a+1.4,a,true);g.closePath();g.fill()}g.globalAlpha=1}
  g.globalAlpha=1;
- if(S.pet!=="none"){g.font="30px system-ui";g.textAlign="center";g.fillText(PETS.find(p=>p.id===S.pet).ic,pet.x,pet.y+Math.sin(t*6)*3)}}
+ if(S.pet!=="none"){g.font="30px system-ui";g.textAlign="center";g.fillText(PETS.find(p=>p.id===S.pet).ic,pet.x,pet.y+Math.sin(t*6)*3);const pl2=petLv();if(pl2>1){g.font="bold 12px system-ui";g.lineWidth=3;g.strokeStyle="#000";g.strokeText("Lv"+pl2,pet.x,pet.y-20);g.fillStyle="#ffb0e0";g.fillText("Lv"+pl2,pet.x,pet.y-20)}}}
 function drawMob(m){const r=m.r,c=m.hit>0?"#ffffff":m.col,sh=m.t.shape,w=Math.sin(t*8+m.ph);if(m.boss||m.captain){const ac=m.final?"#9b5cff":m.captain?"#ff9a3a":"#ff4a4a";g.strokeStyle=ac;g.globalAlpha=.35+.2*Math.sin(t*5);g.lineWidth=5;g.beginPath();g.arc(m.x,m.y+r*.9,r*1.3+Math.sin(t*5)*6,0,7);g.stroke();g.globalAlpha=1;if(Math.random()<(m.final?.6:.25))fx.push({x:m.x+rnd(-r,r),y:m.y+r*.6,vx:rnd(-20,20),vy:rnd(-120,-60),life:.6,col:ac,r:4,glow:1})}if(m.gold){g.fillStyle=`rgba(255,220,80,${.25+.15*Math.sin(t*6)})`;g.beginPath();g.arc(m.x,m.y,r+12,0,7);g.fill();if(Math.random()<.2)fx.push({x:m.x+rnd(-r,r),y:m.y+rnd(-r,r),vx:0,vy:-40,life:.5,col:"#fff3b0",r:3})}
  g.fillStyle="#0003";g.beginPath();g.ellipse(m.x,m.y+r*.9,r,r*.35,0,0,7);g.fill();
  g.save();g.translate(m.x,m.y);const fl=P.x<m.x?-1:1;g.scale(fl,1);
@@ -637,6 +645,7 @@ populate();requestAnimationFrame(loop);
 
 /* ---------- what's new: add a line here every update ---------- */
 const NEWS=[
+ {v:21,d:"Update 21 · Forge & Pets",l:["✨ Upgrade your sword from +1 to +15 at the Forge: +10% damage each level","💥 Higher upgrades can fail, but you never lose levels","🌟 Swords glow at +5 (blue), +10 (purple, with sparkles) and +15 (gold)","🐾 Pets level up to 10 by defeating monsters, and their bonus gets stronger","❤️ Level 5 pets heal you slowly, and level 10 pets give +10% damage","🏅 3 new milestones"]},
  {v:20,d:"Update 20",l:["📱 Buttons and text now stay clear of the iPhone camera notch, on both sides."]},
  {v:19,d:"Update 19",l:["🧹 Cleaner screen: smaller buttons and bars, the land name fades away, resources only show in town, and the quest tracker is one line."]},
  {v:18,d:"Update 18",l:["⛶ Fullscreen! The game goes fullscreen when you press Play, and the ⛶ button at the top switches it on and off.","📱 On iPhone, add Sword Quest to your Home Screen (Share ⬆️ → Add to Home Screen) to play fullscreen."]},
