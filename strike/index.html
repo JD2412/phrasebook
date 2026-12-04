@@ -52,7 +52,7 @@ body.touch #feed{top:calc(2% + 9.5em)}
 /* touch controls */
 .tb{position:absolute;display:none;align-items:center;justify-content:center;border-radius:50%;border:2px solid #ffffff55;background:#0b0f1a88;color:#fff;font-weight:900;font-size:1.4em;backdrop-filter:blur(4px)}
 body.touch .tb{display:flex}
-#fireB{right:4%;bottom:16%;width:5.4em;height:5.4em;background:#ff3a4a99;border-color:#ff8a8a;font-size:1.5em}
+#fireB{right:4%;bottom:16%;width:5.4em;height:5.4em;background:#ff3a4a99;border-color:#ff8a8a;font-size:1.5em}#fireB.on{background:#ff3a4add;transform:scale(1.08);box-shadow:0 0 0 6px #ff3a4a44}
 #jumpB{right:17%;bottom:6%;width:3.4em;height:3.4em}
 #reloadB{right:3%;bottom:calc(16% + 9em);width:3em;height:3em;font-size:1.1em}
 #qB{right:28%;bottom:6%;width:3.4em;height:3.4em;border-color:#c4b0ff}#eB{right:17%;bottom:calc(6% + 4.5em);width:3.4em;height:3.4em;border-color:#c4b0ff}
@@ -86,7 +86,7 @@ body:not(.touch) #plantB[style*="flex"]{display:flex!important}
 .hero{flex:1;min-width:10em;max-width:15em;background:#121a2c;border:3px solid #ffffff22;border-radius:16px;color:#fff;padding:.7em;display:flex;flex-direction:column;align-items:center;gap:.2em}
 .hero.on{border-color:var(--hc);box-shadow:0 0 18px var(--hc)}.hero .hi{font-size:2.2em}.hero b{font-size:1.2em;color:var(--hc)}.hero small{opacity:.85;font-size:.8em}.hero .ab{opacity:1;color:#ffd24a}
 .diff{margin:1em 0 .4em;display:flex;gap:.4em;justify-content:center}.diff button{background:#121a2c;border:2px solid #ffffff22;color:#fff;border-radius:10px;padding:.4em 1em;font-weight:800}.diff button.on{background:#ff4a5a;border-color:#ff8a8a}
-.sens{margin:.4em 0;opacity:.85}.sens input{vertical-align:middle;width:10em}
+.sens{margin:.4em 0;opacity:.85}.sens input{vertical-align:middle;width:10em}.sens input[type=checkbox]{width:auto;transform:scale(1.3);margin-right:.4em}
 .go{margin-top:.6em;background:linear-gradient(#ff5a6a,#d02a3a);border:0;color:#fff;font-weight:900;font-size:1.4em;padding:.5em 2.4em;border-radius:14px;box-shadow:0 .25em 0 #7a1020;letter-spacing:.1em}
 .help{opacity:.6;font-size:.85em;margin-top:1em}
 @media (orientation:portrait){#rot{display:flex!important}}

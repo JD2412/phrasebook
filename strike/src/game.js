@@ -555,7 +555,31 @@ function onTouchMove(e) {
 function onTouchEnd(e) { for (const t of e.changedTouches) { if (t.identifier === joy.id) { joy.id = null; joy.dx = joy.dy = 0; $('joy').style.display = 'none'; $('knob').style.transform = '' } if (t.identifier === look.id) look.id = null } }
 ui.addEventListener('touchstart', onTouchStart, { passive: false }); ui.addEventListener('touchmove', onTouchMove, { passive: false }); ui.addEventListener('touchend', onTouchEnd); ui.addEventListener('touchcancel', onTouchEnd)
 const hold = (id, down, up) => { const el = $(id); el.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); down() }, { passive: false }); el.addEventListener('touchend', e => { e.preventDefault(); up && up() }); el.addEventListener('mousedown', e => { e.stopPropagation(); down() }); el.addEventListener('mouseup', () => up && up()) }
-hold('fireB', () => { fireHeld = true; playerFire() }, () => fireHeld = false)
+/* fire button = aim stick: drag to aim, auto guns spray while held, others fire on release */
+let AUTOSCOPE = localStorage.getItem('cs_autoscope') !== '0'
+const fireT = { id: null, x: 0, y: 0 }
+{
+  const fb = $('fireB')
+  fb.addEventListener('touchstart', e => {
+    e.preventDefault(); e.stopPropagation(); if (!started || fireT.id !== null) return
+    const t = e.changedTouches[0]; fireT.id = t.identifier; fireT.x = t.clientX; fireT.y = t.clientY; fb.classList.add('on')
+    const g = GUNS[P.cur]
+    if (g.auto) { fireHeld = true; playerFire() } else if (g.scope && AUTOSCOPE && P.alive && P.reloadT <= 0) { P.scoped = true; SFX.click() }
+  }, { passive: false })
+  fb.addEventListener('touchmove', e => {
+    e.preventDefault(); e.stopPropagation()
+    for (const t of e.changedTouches) if (t.identifier === fireT.id) { const s = .0062 * (P.scoped ? .35 : 1) * SENS; P.yaw -= (t.clientX - fireT.x) * s; P.pitch = cl(P.pitch - (t.clientY - fireT.y) * s, -1.45, 1.45); fireT.x = t.clientX; fireT.y = t.clientY }
+  }, { passive: false })
+  const end = e => {
+    for (const t of e.changedTouches) if (t.identifier === fireT.id) {
+      fireT.id = null; fb.classList.remove('on')
+      if (GUNS[P.cur].auto) fireHeld = false
+      else if (e.type === 'touchend') { if (P.fireT > 0) P.pendingFire = true; else playerFire() }
+    }
+  }
+  fb.addEventListener('touchend', end); fb.addEventListener('touchcancel', end)
+  fb.addEventListener('mousedown', e => { e.stopPropagation(); fireHeld = true; playerFire() }); fb.addEventListener('mouseup', () => fireHeld = false)
+}
 hold('jumpB', jump); hold('reloadB', reload); hold('qB', () => useAbility('q')); hold('eB', () => useAbility('e'))
 hold('scopeB', toggleScope); hold('swapB', () => switchGun(P.cur === 'pulse' ? P.gun : 'pulse'))
 hold('plantB', () => plantHeld = true, () => plantHeld = false); hold('buyB', toggleBuy)
@@ -727,8 +751,9 @@ function playerStep(dt) {
   const hs = Math.hypot(P.vel.x, P.vel.z)
   if (hs > 3 && P.onGround) { stepAcc += dt * hs; if (stepAcc > 2.6) { stepAcc = 0; SFX.step(.05) } }
   if (fireHeld && GUNS[P.cur].auto) playerFire()
+  if (P.pendingFire && P.fireT <= 0) { P.pendingFire = false; playerFire() }
   // aim assist on touch (gentle)
-  if (IS_TOUCH && look.id !== null) {
+  if (IS_TOUCH && (look.id !== null || fireT.id !== null)) {
     let best = null, ba = .06
     for (const a of actors) { if (!a.alive || a.team === 0) continue; const dx = a.pos.x - P.pos.x, dz = a.pos.z - P.pos.z; const ang = Math.atan2(-dx, -dz); let da = ((ang - P.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI; if (Math.abs(da) < ba && los(P.pos, a.pos)) { ba = Math.abs(da); best = da } }
     if (best !== null) P.yaw += best * Math.min(1, dt * 3.5)
@@ -822,11 +847,13 @@ function menu() {
   $('menuIn').innerHTML = `<h1>CORE <span>STRIKE</span></h1><p class="sub">5v5 robot battles · plant or stop the Core · first to ${G.winTo} rounds${wins ? ` · 🏆 ${wins} wins` : ''}</p>
   <div class="heroes">${Object.entries(HEROES).map(([id, h]) => `<button class="hero${id === P.hero ? ' on' : ''}" data-h="${id}" style="--hc:${h.col}"><span class="hi">${h.ic}</span><b>${h.n}</b><small>${h.d}</small><small class="ab">${h.q.ic} ${h.q.n} · ${h.e.ic} ${h.e.n}</small></button>`).join('')}</div>
   <div class="diff">${['Easy', 'Normal', 'Hard'].map((d, i) => `<button data-d="${i}" class="${i === DIFF ? 'on' : ''}">${d}</button>`).join('')}</div>
+  <label class="sens"><input id="asC" type="checkbox" ${AUTOSCOPE ? 'checked' : ''}> 🎯 Sniper scopes while you hold 🔫</label>
   <div class="sens">Look speed <input id="sensR" type="range" min=".4" max="2.2" step=".1" value="${SENS}"><span id="sensV">${SENS.toFixed(1)}</span></div>
   <button id="go" class="go">PLAY</button>
-  <p class="help">${IS_TOUCH ? 'Left side: move · Right side: drag to aim · Buttons to shoot, jump, use abilities' : 'WASD move · Mouse aim · Click shoot · R reload · Q/E abilities · F plant/defuse · B buy · Space jump · Tab scores'}</p>`
+  <p class="help">${IS_TOUCH ? 'Left side: move · Right side or the 🔫 button: drag to aim · 🔫 pistol, shotgun and sniper fire when you let go · SMG and rifle spray while you hold' : 'WASD move · Mouse aim · Click shoot · R reload · Q/E abilities · F plant/defuse · B buy · Space jump · Tab scores'}</p>`
   for (const b of $('menuIn').querySelectorAll('[data-h]')) b.onclick = () => { P.hero = b.dataset.h; localStorage.setItem('cs_hero', P.hero); menu() }
   for (const b of $('menuIn').querySelectorAll('[data-d]')) b.onclick = () => { DIFF = +b.dataset.d; localStorage.setItem('cs_diff', DIFF); menu() }
+  $('asC').onchange = e => { AUTOSCOPE = e.target.checked; localStorage.setItem('cs_autoscope', AUTOSCOPE ? '1' : '0') }
   $('sensR').oninput = e => { SENS = +e.target.value; $('sensV').textContent = SENS.toFixed(1); localStorage.setItem('cs_sens', SENS) }
   $('go').onclick = () => {
     audio(); $('menu').style.display = 'none'; started = true
