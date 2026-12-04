@@ -64,7 +64,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 @media (orientation:portrait){#rot{display:flex}}
 #rot span{font-size:60px;animation:r 1.6s infinite}@keyframes r{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
 #mute{position:absolute;right:13%;top:2%;background:#0006;border:2px solid #000;border-radius:10px;color:#fff;font-size:1em;padding:.2em .45em}
-</style></head><body>
+</style><style id="nozoom">html,body,button,a,label,input,select,textarea,summary,[role=button]{touch-action:manipulation}</style>
+</head><body>
 <div id="wrap">
 <canvas id="c" width="1280" height="720"></canvas>
 <div class="ui" id="ui">
@@ -435,6 +436,7 @@ populate();requestAnimationFrame(loop);
 
 /* ---------- what's new: add a line here every update ---------- */
 const NEWS=[
+ {v:9,d:"Update 9",l:["👆 No more zooming when you double-tap buttons."]},
  {v:8,d:"Update 8",l:["📍 Choose where to build! Tap Build, pick a building, then tap or drag on the map and press ✅ Build here."]},
  {v:7,d:"Update 7",l:["🎉 This box now pops up whenever the game updates, so you know what changed."]},
  {v:6,d:"Update 6",l:["⛏️ One swing mines every tree and rock near you at the same time."]},
