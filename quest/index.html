@@ -36,8 +36,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #bossB{position:absolute;left:1.2%;top:36%;padding:.45em .8em;border-radius:12px;border:3px solid #000a;background:#c9302c;color:#fff;font-weight:900;box-shadow:0 .25em 0 #0006}
 #upB{position:absolute;left:50%;bottom:16%;transform:translateX(-50%);padding:.45em .9em;border-radius:12px;border:3px solid #000a;background:#2fae6a;color:#fff;font-weight:900;box-shadow:0 .25em 0 #0006;white-space:nowrap}
 #upB.hide,#bossB.hide,#placeBar.hide{display:none}
-#placeBar{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);display:flex;gap:.6em;align-items:center;background:#000b;padding:.4em .6em;border-radius:14px;font-weight:800;white-space:nowrap}
-#placeBar button{padding:.45em .9em;border-radius:10px;border:3px solid #000a;color:#fff;font-weight:900}#plOk{background:#2fae6a}#plOk:disabled{opacity:.45}#plNo{background:#c9302c}
+#placeBar{position:absolute;left:50%;top:19%;transform:translateX(-50%);z-index:30;box-shadow:0 6px 18px #0008;display:flex;gap:.6em;align-items:center;background:#000b;padding:.4em .6em;border-radius:14px;font-weight:800;white-space:nowrap}
+#placeBar button{padding:.45em .9em;border-radius:10px;border:3px solid #000a;color:#fff;font-weight:900}#plOk{background:#2fae6a}#plOk:disabled{opacity:.45}#plNo{background:#c9302c}body.placing #atk,body.placing #spin,body.placing #pot{display:none}
 #raid{position:absolute;left:50%;top:15%;transform:translateX(-50%);font-weight:900;color:#ff6b6b;text-shadow:0 2px 0 #000;pointer-events:none;white-space:nowrap}
 .cost{font-size:.8em;opacity:.9}
 .item button.go{background:#c9302c}
@@ -71,7 +71,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 <div class="ui" id="ui">
  <div id="hud"><div id="lv">Lv 1</div><div class="bar" id="hp"><i></i><b></b></div><div class="bar" id="xp"><i></i><b></b></div></div>
  <div id="zone"></div><div id="gold">🪙 0</div>
- <button id="shopB" class="hide">🛒 SHOP</button><div id="res"></div><div id="raid"></div><button id="menuB">🔨 Build</button><button id="bossB" class="hide">👑 Boss</button><button id="upB" class="hide"></button><div id="placeBar" class="hide"><span id="plTx">👆 Tap where to build</span><button id="plOk">✅ Build here</button><button id="plNo">✖</button></div><button id="mute">🔊</button>
+ <button id="shopB" class="hide">🛒 SHOP</button><div id="res"></div><div id="raid"></div><button id="menuB">🔨 Build</button><button id="bossB" class="hide">👑 Boss</button><button id="upB" class="hide"></button><div id="placeBar" class="hide"><span id="plTx">👆 Tap where to build</span><button id="plOk">✅ Build here</button><button id="plNo">✖ Cancel</button></div><button id="mute">🔊</button>
  <button class="btn" id="atk">⚔️</button>
  <button class="btn" id="spin">🌀<div class="cd"></div></button>
  <button class="btn" id="pot">🧪<div class="cd"></div></button>
@@ -263,9 +263,9 @@ function placeBuild(k,at){const B=BUILD[k];if(!canBuild(k))return false;const c=
  pay(0,B.r);S.builds.push({k,x,y,lv:1,hp:B.hp});SFX.buy();for(let i=0;i<16;i++)fx.push({x,y,vx:rnd(-150,150),vy:rnd(-150,150),life:.5,col:"#ffe27a",r:4});toast(`${B.ic} ${B.n} built! Walk to it to upgrade.`);save();return true}
 /* placing mode: a see-through building follows your finger; tap Build here to place it */
 let placing=null;
-function startPlace(k){if(!canBuild(k))return;const c=autoCell();placing={k,x:c.x,y:c.y,drag:null};$("shop").classList.remove("on");$("placeBar").classList.remove("hide");updPlace()}
+function startPlace(k){if(!canBuild(k))return;const c=autoCell();placing={k,x:c.x,y:c.y,drag:null};$("shop").classList.remove("on");$("placeBar").classList.remove("hide");document.body.classList.add("placing");updPlace()}
 function updPlace(){if(!placing)return;const ok=cellOk(placing.x,placing.y);$("plOk").disabled=!ok;$("plTx").textContent=ok?`👆 Tap or drag to move the ${BUILD[placing.k].ic}`:inTown(placing.x,placing.y)?"🚫 Not in town":"🚫 Something is in the way"}
-function endPlace(){placing=null;$("placeBar").classList.add("hide")}
+function endPlace(){placing=null;$("placeBar").classList.add("hide");document.body.classList.remove("placing")}
 function ghostTo(px,py){placing.x=Math.round((cam.x+(px-.5)*W)/GRID)*GRID;placing.y=Math.round((cam.y+(py-.5)*H)/GRID)*GRID;updPlace()}
 $("plOk").onclick=()=>{if(placing&&placeBuild(placing.k,{x:placing.x,y:placing.y})){const k=placing.k;endPlace();if(canBuild(k)&&k==="wall")startPlace(k)}};
 $("plNo").onclick=endPlace;
@@ -436,6 +436,7 @@ populate();requestAnimationFrame(loop);
 
 /* ---------- what's new: add a line here every update ---------- */
 const NEWS=[
+ {v:10,d:"Update 10",l:["🧱 The build bar moved to the top with a clear ✖ Cancel button, and the fight buttons hide while you place a building."]},
  {v:9,d:"Update 9",l:["👆 No more zooming when you double-tap buttons."]},
  {v:8,d:"Update 8",l:["📍 Choose where to build! Tap Build, pick a building, then tap or drag on the map and press ✅ Build here."]},
  {v:7,d:"Update 7",l:["🎉 This box now pops up whenever the game updates, so you know what changed."]},
