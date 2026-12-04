@@ -66,6 +66,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #rot span{font-size:60px;animation:r 1.6s infinite}@keyframes r{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
 #fsB{position:absolute;right:18.5%;top:2%;background:#0006;border:2px solid #000;border-radius:10px;color:#fff;font-size:1em;padding:.2em .45em}#fsB.hide{display:none}#mute{position:absolute;right:13%;top:2%;background:#0006;border:2px solid #000;border-radius:10px;color:#fff;font-size:1em;padding:.2em .45em}
 </style><style id="simple">
+.ui{left:max(env(safe-area-inset-left),0px);right:max(env(safe-area-inset-right),0px);bottom:max(env(safe-area-inset-bottom),0px)}#safeProbe{position:fixed;left:0;top:0;width:0;height:0;padding-right:env(safe-area-inset-right);padding-left:env(safe-area-inset-left);visibility:hidden}
+
 #hud{width:28%}.bar{height:.95em;margin-top:.25em;border-width:1.5px}.bar b{font-size:.65em;line-height:1.45em}#lv{font-size:1.15em}
 #res{font-size:.8em;top:8%;gap:.5em;padding:.15em .6em}#res.off{display:none}
 #zone{font-size:.9em;transition:opacity .6s}#zone.fade{opacity:0}
@@ -79,7 +81,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 </head><body>
 <div id="wrap">
 <canvas id="c" width="1280" height="720"></canvas>
-<div class="ui" id="ui">
+<div id="safeProbe"></div><div class="ui" id="ui">
  <div id="hud"><div id="lv">Lv 1</div><div class="bar" id="hp"><i></i><b></b></div><div class="bar" id="xp"><i></i><b></b></div></div>
  <div id="zone"></div><div id="gold">🪙 0</div>
  <button id="shopB" class="hide">🛒 SHOP</button><div id="res"></div><div id="raid"></div><button id="menuB">🔨<small>Build</small></button><button id="bagB">🎒<small>Bag</small></button><button id="bossB" class="hide">👑<small>Boss</small></button><div id="sqTrack"></div><button id="npcB" class="hide"></button><button id="raidB" class="hide">⚔️<small>Raid +50%</small></button><button id="upB" class="hide"></button><div id="placeBar" class="hide"><span id="plTx">👆 Tap where to build</span><button id="plOk">✅ Build here</button><button id="plNo">✖ Cancel</button></div><button id="fsB" title="Fullscreen">⛶</button><button id="mute">🔊</button>
@@ -587,7 +589,7 @@ function drawMob(m){const r=m.r,c=m.hit>0?"#ffffff":m.col,sh=m.t.shape,w=Math.si
  if(m.burn>0){g.fillStyle="#ff8a3a99";g.beginPath();g.arc(m.x+Math.sin(t*20)*4,m.y-r*.6,5,0,7);g.fill()}if(m.slow>0){g.fillStyle="#bfe9ff55";g.beginPath();g.arc(m.x,m.y,r+4,0,7);g.fill()}
  if(m.hp<m.max||m.boss){const bw=m.boss?r*2.4:r*2,y=m.y-r-(m.boss?30:14);g.fillStyle="#000a";g.fillRect(m.x-bw/2-2,y-2,bw+4,(m.boss?10:6)+4);g.fillStyle=m.boss?"#ff4a4a":"#5ad06a";g.fillRect(m.x-bw/2,y,bw*cl(m.hp/m.max,0,1),m.boss?10:6);
   if(m.boss){g.fillStyle="#fff";g.font="bold 18px system-ui";g.textAlign="center";g.fillText("👑 "+m.name,m.x,y-8)}}}
-function drawMini(){const s=110,x=W-s-18,y=H-s-18-(W*.0)+0;const mx=x+s/2,my=26+s/2+70;const k=s/2/WORLD;
+function drawMini(){const pr=parseFloat(getComputedStyle($("safeProbe")).paddingRight)||0,sc=W/($("wrap").getBoundingClientRect().width||W),s=110,x=W-s-18-pr*sc,y=H-s-18-(W*.0)+0;const mx=x+s/2,my=26+s/2+70;const k=s/2/WORLD;
  g.save();g.globalAlpha=.85;g.fillStyle="#000a";g.beginPath();g.arc(mx,my,s/2+4,0,7);g.fill();
  for(let z=ZONES.length-1;z>=0;z--){g.fillStyle=ZONES[z].lv>S.lv?"#333":ZONES[z].g[0];g.beginPath();g.arc(mx,my,RING[z+1]*k,0,7);g.fill()}
  g.fillStyle="#ffe27a";for(const b of S.builds)g.fillRect(mx+b.x*k-1,my+b.y*k-1,2,2);for(const n of npcList()){g.fillStyle=n.k==="trader"?"#c48aff":n.k==="smith"?"#8fd0ff":"#7fffa0";g.beginPath();g.arc(mx+n.x*k,my+n.y*k,3.5,0,7);g.fill()}g.fillStyle="#ff4a4a";for(const m of mobs)if(m.boss||m.raid){g.fillRect(mx+m.x*k-3,my+m.y*k-3,6,6)}
@@ -635,6 +637,7 @@ populate();requestAnimationFrame(loop);
 
 /* ---------- what's new: add a line here every update ---------- */
 const NEWS=[
+ {v:20,d:"Update 20",l:["📱 Buttons and text now stay clear of the iPhone camera notch, on both sides."]},
  {v:19,d:"Update 19",l:["🧹 Cleaner screen: smaller buttons and bars, the land name fades away, resources only show in town, and the quest tracker is one line."]},
  {v:18,d:"Update 18",l:["⛶ Fullscreen! The game goes fullscreen when you press Play, and the ⛶ button at the top switches it on and off.","📱 On iPhone, add Sword Quest to your Home Screen (Share ⬆️ → Add to Home Screen) to play fullscreen."]},
  {v:17,d:"Update 17",l:["🎒 New Bag button next to Build: tap it to see and wear your gear. A red number shows new items."]},
