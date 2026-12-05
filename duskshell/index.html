@@ -40,14 +40,16 @@ h1{font-size:clamp(38px,9vw,72px);letter-spacing:8px;margin:0;font-weight:900;co
  <b>Tips</b>: Hold UP + attack to slash up, DOWN + attack in the air to bounce (pogo) off enemies and spikes. Press UP at a bench to rest and save, or at the merchant to shop. Hold DOWN + jump to drop through thin ledges. If a friend falls, hold FOCUS by their lantern to revive them.</div>
  <button class="b go" data-close>Back</button></div></div>
 <div id="news" class="ov hide"><div class="panel"><h2>What's new</h2>
+ <div class="box"><b>v2 — The Story of the Hearthbloom</b><br>• A full storyline: an opening tale, 7 characters to meet (Elder Thistle, Pip, Old Moss, the mysterious Sable…), boss conversations and a two-part ending<br>• Dialogue that changes as you progress — talk to everyone again!<br>• 8 Memory Stones hidden across the shell. Find them all for the true ending<br>• P1 is Wick, P2 is Ember. Playing solo, Ember rides along as a little spark</div>
  <div class="box"><b>v1 — The first journey</b><br>• Two-player co-op on one screen (keyboard, two gamepads or shared touch)<br>• 9 areas: Ashfall Crossing, Lanternhollow, Mossway, Twin Gate, Brood Chamber, Windward Spires, Old Well, Crystal Deep, Throne of Dusk<br>• 2 bosses, 2 abilities (Moth Wings double jump, Gust Cloak dash), 2 mask shards, a merchant<br>• Revive your partner, Twin Gate plates, benches that save</div>
  <button class="b go" data-close>Back</button></div></div>
-<div id="pause" class="ov hide"><div class="panel"><h2>Paused</h2>
+<div id="pause" class="ov hide"><div class="panel"><h2>Paused</h2><div class="sub" id="pInfo"></div>
  <button class="b go" id="pRes">Resume</button><button class="b" id="pMus">🎵 Music: on</button><button class="b" id="pHelp">🎮 Controls</button><button class="b" id="pQuit">Quit to title</button></div></div>
 <div id="shop" class="ov hide"><div class="panel"><h2>🍄 Old Moss's Stall</h2><div class="sub" id="shopGeo"></div><div id="shopList"></div>
  <div style="color:#8fa0c8;font-size:13px">Up/Down choose · Jump buy · Attack leave</div><button class="b" id="shopX">Leave</button></div></div>
 <div id="end" class="ov hide"><div class="panel"><h1 style="font-size:40px">THE DUSK LIFTS</h1><div class="sub" id="endTxt"></div>
  <button class="b go" id="endT">Back to title</button></div></div>
+<div id="story" class="ov hide" style="background:#03040af6"><div class="panel"><div id="stTxt" style="font:400 clamp(18px,3.2vw,26px)/1.55 Georgia,serif;color:#e8ecf5;min-height:140px;transition:opacity .25s"></div><div style="color:#6f7fa6;font-size:13px;margin-top:18px">tap or press any key</div><button class="b" id="stSkip" style="max-width:120px;margin-top:14px">Skip</button></div></div>
 <div id="rot" class="hide">🔄<br>Turn your phone sideways to play</div>
 <script>
 "use strict";
@@ -70,32 +72,32 @@ function mk(w,h,f){const g=[];for(let y=0;y<h;y++)g.push(Array(w).fill("."));con
 const ROOMS={
  start:{name:"Ashfall Crossing",pal:0,exits:{R:["town","L"]},...mk(30,17,({fill,open,put})=>{open("R",11,14);
   fill(1,2,6,2);fill(19,2,6,3);fill(11,2,2,1);fill(6,11,4,1,"=");fill(14,10,5,1);fill(10,15,3,1,"^");
-  put(3,14,"sign",{t:"move"});put(15,14,"sign",{t:"pogo"});put(22,14,"crawler");put(26,14,"sign",{t:"coop"})})},
+  put(3,14,"sign",{t:"move"});put(12,14,"stone",{id:"start"});put(15,14,"sign",{t:"pogo"});put(22,14,"crawler");put(26,14,"sign",{t:"coop"})})},
  town:{name:"Lanternhollow",pal:1,exits:{L:["start","R"],R:["tunnels","L"],D:["well","U"],U:["spires","L"]},...mk(60,17,({fill,open,put})=>{
   open("L",11,14);open("R",11,14);open("D",44,46);open("U",49,53);
   fill(1,2,8,2);fill(28,2,6,2);fill(56,2,3,3);fill(49,11,5,1,"=");fill(49,7,5,1,"=");fill(49,3,5,1,"=");fill(25,11,6,1,"=");
-  put(5,14,"house");put(33,14,"house");put(10,14,"bench");put(20,14,"merchant");put(29,14,"sign",{t:"town"});put(15,14,"lamp");put(38,14,"lamp");put(42,14,"sign",{t:"well"})})},
+  put(5,14,"house");put(33,14,"house");put(10,14,"bench");put(20,14,"merchant");put(29,14,"sign",{t:"town"});put(36,14,"npc",{id:"thistle"});put(24,14,"npc",{id:"pip",cond:"warden"});put(55,14,"stone",{id:"town"});put(15,14,"lamp");put(38,14,"lamp");put(42,14,"sign",{t:"well"})})},
  tunnels:{name:"Mossway",pal:2,exits:{L:["town","R"],R:["twin","L"]},...mk(60,17,({fill,open,put})=>{open("L",11,14);open("R",11,14);
   fill(12,13,6,2);fill(24,15,6,1,"^");fill(22,12,3,1,"=");fill(28,12,3,1,"=");fill(40,12,8,3);fill(34,2,10,4);fill(6,2,5,3);fill(50,2,6,3);
-  put(4,14,"deposit",{id:"d1"});put(8,14,"crawler");put(44,11,"crawler");put(30,6,"flyer");put(52,7,"flyer");put(56,14,"spitter")})},
+  put(4,14,"deposit",{id:"d1"});put(16,12,"npc",{id:"pip",cond:"!warden"});put(35,14,"stone",{id:"tunnels"});put(8,14,"crawler");put(44,11,"crawler");put(30,6,"flyer");put(52,7,"flyer");put(56,14,"spitter")})},
  twin:{name:"Twin Gate",pal:2,exits:{L:["tunnels","R"],R:["warden","L"]},...mk(30,17,({fill,open,put})=>{open("L",11,14);open("R",11,14);
   fill(17,9,9,1);fill(11,12,3,1,"=");fill(28,11,1,4,"W");fill(20,2,6,3);
-  put(4,14,"plate",{id:0});put(21,8,"plate",{id:1});put(8,14,"sign",{t:"twin"});put(14,5,"flyer")})},
+  put(4,14,"plate",{id:0});put(21,8,"plate",{id:1});put(8,14,"sign",{t:"twin"});put(24,8,"stone",{id:"twin"});put(14,5,"flyer")})},
  warden:{name:"Brood Chamber",pal:3,boss:"warden",exits:{L:["twin","R"],U:["spires","D"]},...mk(30,17,({fill,open,put})=>{open("L",11,14);open("U",20,24);
-  fill(24,9,5,1);fill(20,5,5,1,"=");fill(1,2,5,3);put(15,13,"bossWarden")})},
+  fill(24,9,5,1);fill(20,5,5,1,"=");fill(1,2,5,3);put(15,13,"bossWarden");put(3,14,"stone",{id:"warden"})})},
  spires:{name:"Windward Spires",pal:3,exits:{D:["warden","U"],L:["town","U"]},...mk(60,17,({fill,open,put})=>{open("D",21,23);open("L",11,14);
   fill(8,11,4,1,"=");fill(14,8,4,1,"=");fill(26,10,5,5);fill(34,15,8,1,"^");fill(35,12,2,1,"=");fill(39,11,2,1,"=");fill(44,6,4,1,"=");
   fill(5,2,4,2);fill(30,2,6,3);fill(52,2,5,2);
-  put(12,14,"bench");put(45,5,"shard",{id:"s1"});put(56,14,"relic",{k:"dash"});put(17,14,"charger");put(28,9,"spitter");put(38,5,"flyer");put(50,6,"flyer");put(50,14,"charger")})},
+  put(12,14,"bench");put(7,14,"npc",{id:"sable"});put(45,5,"shard",{id:"s1"});put(47,5,"stone",{id:"spires"});put(56,14,"relic",{k:"dash"});put(17,14,"charger");put(28,9,"spitter");put(38,5,"flyer");put(50,6,"flyer");put(50,14,"charger")})},
  well:{name:"Old Well",pal:4,exits:{U:["town","D"],R:["deep","L"]},...mk(30,34,({fill,open,put})=>{open("U",13,17);open("R",28,31);
   fill(22,28,1,4,"C");
   for(const[x,y,w]of[[4,28,6],[12,25,6],[20,22,6],[12,19,6],[4,16,6],[12,13,6],[20,10,6],[12,7,6],[13,4,5]])fill(x,y,w,1,"=");
   fill(1,20,1,4,"^");fill(28,14,1,4,"^");
-  put(4,31,"bench");put(16,31,"sign",{t:"crystal"});put(10,12,"flyer");put(22,18,"flyer");put(14,24,"crawler");put(24,21,"spitter")})},
+  put(4,31,"bench");put(10,31,"npc",{id:"sable",cond:"dash"});put(25,31,"stone",{id:"well"});put(16,31,"sign",{t:"crystal"});put(10,12,"flyer");put(22,18,"flyer");put(14,24,"crawler");put(24,21,"spitter")})},
  deep:{name:"Crystal Deep",pal:4,exits:{L:["well","R"],R:["crown","L"]},...mk(60,17,({fill,open,put})=>{open("L",11,14);open("R",11,14);
   fill(14,12,5,3);fill(22,15,7,1,"^");fill(23,12,2,1,"=");fill(27,12,2,1,"=");fill(34,9,6,1,"=");fill(44,11,6,4);
   fill(8,2,6,3);fill(28,2,8,2);fill(50,2,5,4);
-  put(4,14,"bench");put(36,8,"shard",{id:"s2"});put(31,14,"charger");put(55,14,"charger");put(16,11,"spitter");put(46,10,"spitter");put(26,6,"flyer");put(40,5,"flyer");
+  put(4,14,"bench");put(9,14,"npc",{id:"sable"});put(36,8,"shard",{id:"s2"});put(57,14,"stone",{id:"deep"});put(31,14,"charger");put(55,14,"charger");put(16,11,"spitter");put(46,10,"spitter");put(26,6,"flyer");put(40,5,"flyer");
   for(const x of[10,20,33,42,52])put(x,14,"gem")})},
  crown:{name:"Throne of Dusk",pal:5,boss:"crown",exits:{L:["deep","R"]},...mk(30,17,({fill,open,put})=>{open("L",11,14);
   fill(5,11,4,1,"=");fill(21,11,4,1,"=");fill(13,8,4,1,"=");put(15,6,"bossCrown")})},
@@ -112,7 +114,7 @@ const SHOP=[{id:"mask1",name:"Mask Shard",desc:"+1 mask for both of you",cost:15
 
 // ---------- save ----------
 const SKEY="duskshell-save-v1";let S=null;
-function newSave(mode){return{mode,bench:null,has:{double:false,dash:false},maxHp:5,dmg:1,soulx:1,geo:0,twin:false,boss:{},shards:[],deps:[],crys:false,buys:{},deaths:0,time:0}}
+function newSave(mode){return{mode,bench:null,has:{double:false,dash:false},maxHp:5,dmg:1,soulx:1,geo:0,twin:false,boss:{},shards:[],deps:[],crys:false,buys:{},deaths:0,time:0,story:{},stones:[]}}
 function loadSave(){try{return JSON.parse(localStorage.getItem(SKEY))}catch(e){return null}}
 function save(){try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}}
 
@@ -133,7 +135,7 @@ function setMusic(on){musicOn=on;localStorage.setItem("duskshell-music",on?"1":"
 
 // ---------- input ----------
 const keys=new Set(),tap=new Set();let usedTouch=false;
-addEventListener("keydown",e=>{if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code))e.preventDefault();keys.add(e.code);tap.add(e.code);au();
+addEventListener("keydown",e=>{if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code))e.preventDefault();keys.add(e.code);tap.add(e.code);au();if(PG&&!e.repeat){nextPg();return}
  if((e.code=="Escape"||e.code=="KeyP"||e.code=="Enter")&&G&&G.on)togglePause()});
 addEventListener("keyup",e=>keys.delete(e.code));
 addEventListener("blur",()=>keys.clear());
@@ -147,7 +149,7 @@ function ctrlLayout(){const two=G&&G.mode==2,L=[];
  else{for(const p of[1,2]){const s=p==1?1:-1,ox=p==1?0:W;L.push({p,stick:1,zone:p==1?[0,0,W*.2,H]:[W*.8,0,W*.2,H]});
   const cx=ox+s*W*.3,by=H-52;L.push({p,b:"jump",x:cx+s*30,y:by,r:29,ic:"⤒"},{p,b:"atk",x:cx-s*36,y:by+4,r:26,ic:"⚔"},{p,b:"dash",x:cx+s*30,y:by-68,r:22,ic:"➶"},{p,b:"focus",x:cx-s*34,y:by-62,r:22,ic:"✚"})}}
  L.push({pause:1,x:W/2,y:24,r:18,ic:"Ⅱ"});return L}
-function pdown(e){usedTouch=true;au();if(!G||!G.on||G.paused)return;e.preventDefault();const x=e.clientX,y=e.clientY;const L=ctrlLayout();
+function pdown(e){if(e.pointerType=="touch")usedTouch=true;au();if(!G||!G.on||G.paused)return;e.preventDefault();if(G.dlg){advDlg();return}const x=e.clientX,y=e.clientY;const L=ctrlLayout();
  for(const c of L)if(c.r&&Math.hypot(x-c.x,y-c.y)<c.r*1.35){if(c.pause){togglePause();return}ptr.set(e.pointerId,{c});return}
  for(const c of L)if(c.stick){const[zx,zy,zw,zh]=c.zone;if(x>=zx&&x<=zx+zw&&y>=zy&&y<=zy+zh){ptr.set(e.pointerId,{c,ox:x,oy:y,x,y});return}}}
 function pmove(e){const p=ptr.get(e.pointerId);if(p&&p.c.stick){p.x=e.clientX;p.y=e.clientY;const dx=p.x-p.ox,dy=p.y-p.oy,d=Math.hypot(dx,dy);if(d>50){p.ox=p.x-dx/d*50;p.oy=p.y-dy/d*50}}}
@@ -166,6 +168,7 @@ function readInput(p,mode){const cur={};for(const k of BTN)cur[k]=false;
 
 // ---------- game state ----------
 let G=null;
+function updSpark(dt){const p=G.players[0];if(!G.spark)G.spark={x:p.x,y:p.y};const tx=p.x+5-p.face*14,ty=p.y-10+Math.sin(G.t*2.5)*3;G.spark.x+=(tx-G.spark.x)*Math.min(1,dt*4);G.spark.y+=(ty-G.spark.y)*Math.min(1,dt*4)}
 function mkPlayer(n){return{n,x:0,y:0,w:10,h:14,vx:0,vy:0,face:1,onG:false,coy:0,jbuf:0,canD:true,airDash:true,dashT:0,dashCd:0,atkT:0,atkCd:0,atkDir:"s",hit:null,
  hp:5,soul:0,inv:0,focT:0,revT:0,dead:false,lock:0,dropT:0,safe:null,safeT:0,sit:false,anim:0,offT:0,col:n==1?"#6f93ff":"#ff8a3d",glow:n==1?"#9fc0ff":"#ffb070"}}
 function startGame(mode,cont){au();if(AC&&AC.state=="suspended")AC.resume();
@@ -175,6 +178,7 @@ function startGame(mode,cont){au();if(AC&&AC.state=="suspended")AC.resume();
  for(const p of G.players)p.hp=S.maxHp;
  for(const id of["title","help","news","end"])$(id).classList.add("hide");
  if(S.bench)enterRoom(S.bench.room,null,S.bench);else enterRoom("start",null,{x:3*TS,y:14*TS});
+ if(!S.story.wake)pages(OPEN,()=>once("wake",STORY.wake));
  if(usedTouch&&document.documentElement.requestFullscreen&&!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{})}
 function enterRoom(name,side,at){const D=ROOMS[name];G.room=name;G.R={w:D.w,h:D.h,g:D.g.map(r=>r.slice())};const R=G.R;
  if(S.twin)for(const r of R.g)for(let i=0;i<r.length;i++)if(r[i]=="W")r[i]=".";
@@ -187,13 +191,13 @@ function enterRoom(name,side,at){const D=ROOMS[name];G.room=name;G.R={w:D.w,h:D.
   else if(e.type=="deposit"){if(!S.deps.includes(e.id))G.ents.push({type:"deposit",id:e.id,x,y:y-2,w:16,h:18,hp:4,fl:0})}
   else if(e.type=="shard"){if(!S.shards.includes(e.id))G.ents.push({type:"shard",id:e.id,x:x+2,y:y+2,w:12,h:12})}
   else if(e.type=="relic"){if(!S.has[e.k])G.ents.push({type:"relic",k:e.k,x:x,y:y-4,w:16,h:20})}
-  else G.ents.push(Object.assign({},e,{x,y,w:16,h:16,lit:0}))}
+  else if(cond(e.cond))G.ents.push(Object.assign({},e,{x,y,w:16,h:16,lit:0}))}
  if(name=="warden"&&S.boss.warden&&!S.has.double)G.ents.push({type:"relic",k:"double",x:15*TS,y:14*TS-4,w:16,h:20});
  const ps=G.players;
  if(at){ps.forEach((p,i)=>{Object.assign(p,{x:at.x+i*14,y:at.y-p.h+TS,vx:0,vy:0,dead:false,lock:0,sit:false});p.safe={x:p.x,y:p.y}})}
  else{const e=entryPos(side);ps.forEach((p,i)=>{const dx=side=="R"?-i*14:i*14;Object.assign(p,{x:e.x+dx,y:e.y,vx:e.vx||0,vy:e.vy||0,lock:e.lock||0,sit:false,noCut:e.vy<0?.6:0});if(e.nudge){p.nudge=(i?-1:1)*e.nudge;p.vx=p.nudge}else p.nudge=0;p.safe=null;if(p.dead){p.x=e.x;p.y=e.y-20}})}
  const mx=ps.reduce((a,p)=>a+p.x,0)/ps.length,my=ps.reduce((a,p)=>a+p.y,0)/ps.length;camTarget(mx,my,true);
- G.banner={t:name,time:2.6};G.enterT=.5;roomCache=null;bgLayers=null}
+ G.banner={t:name,time:2.6};G.enterT=.5;roomCache=null;bgLayers=null;G.dlg=null;if(!PG)storyEnter(name)}
 function entryPos(side){const R=G.R;
  if(side=="L"||side=="R"){const x=side=="L"?0:R.w-1;let yb=0;for(let y=0;y<R.h;y++)if(R.g[y][x]==".")yb=y;return{x:side=="L"?TS+4:(R.w-1)*TS-14,y:(yb+1)*TS-14}}
  const row=side=="U"?0:R.h-1;const cols=[];for(let x=0;x<R.w;x++)if(R.g[row][x]==".")cols.push(x);const cx=(cols[0]+cols[cols.length-1])/2;
@@ -247,7 +251,7 @@ function updEnemy(e,dt){e.t+=dt;e.fl-=dt;e.stT-=dt;const[p,d]=nearest(e);const c
  case"crown":updCrown(e,dt,p,px,py);break}
  // contact
  if(!e.dead)for(const pl of G.players)if(!pl.dead&&pl.inv<=0&&ov(e,pl))hurt(pl,cx)}
-function updWarden(e,dt,p,px,py){const cx=e.x+e.w/2;if(!e.awake){if(p&&G.players.some(q=>!q.dead&&q.x>4*TS)){e.awake=true;G.lock=true;lockArena(true);bossIntro("BROOD WARDEN");e.stT=1.2}e.vy+=G_*dt;physMove(e,dt);return}
+function updWarden(e,dt,p,px,py){const cx=e.x+e.w/2;if(!e.awake){if(p&&G.players.some(q=>!q.dead&&q.x>4*TS)){e.awake=true;G.lock=true;lockArena(true);bossIntro("BROOD WARDEN");e.stT=1.2;once("warden1",STORY.warden1)}e.vy+=G_*dt;physMove(e,dt);return}
  e.vy+=G_*dt;const wasAir=!grounded(e);
  if(e.st=="idle"){e.vx*=.85;e.dir=px<cx?-1:1;if(e.stT<=0){const r=Math.random(),low=e.hp<e.max*.6;
   if(low&&r<.25&&G.en.filter(x=>x.type=="hatch").length<4){e.st="brood";e.stT=.8}else if(r<.6){e.st="leap";e.stT=1.2;e.vy=-560;e.vx=clamp((px-cx)/1.05,-230,230)}else{e.st="wind";e.stT=.55}}}
@@ -259,8 +263,8 @@ function updWarden(e,dt,p,px,py){const cx=e.x+e.w/2;if(!e.awake){if(p&&G.players
  if(e.st=="charge"&&r.hx){e.st="stun";e.stT=1.1;G.shake=8;SFX.hit();burst(e.dir>0?e.x+e.w:e.x,e.y+e.h/2,14,"#cfdcff",120)}
  if(e.st=="leap"&&e.vy>=0&&grounded(e)&&e.stT<1.0){e.st="idle";e.stT=e.hp<e.max*.5?.5:.9;G.shake=9;SFX.land();noise(.3,.25,200);burst(cx,e.y+e.h,16,"#8a93b5",120);
   for(const s of[-1,1])G.proj.push({x:cx-6,y:e.y+e.h-14,w:12,h:14,vx:s*170,vy:0,g:0,life:3,kind:"wave",ground:true})}}
-function updCrown(e,dt,p,px,py){const cx=e.x+e.w/2,cy=e.y+e.h/2,ph2=e.hp<e.max*.5,k=ph2?1.3:1;
- if(!e.awake){if(p&&G.players.some(q=>!q.dead&&q.x>4*TS)){e.awake=true;G.lock=true;lockArena(true);bossIntro("THE HOLLOW CROWN");e.stT=1.4;e.st="drift"}return}
+function updCrown(e,dt,p,px,py){const cx=e.x+e.w/2,cy=e.y+e.h/2,ph2=e.hp<e.max*.5,k=ph2?1.3:1;if(ph2&&!e.half){e.half=true;say(null,STORY.queen2)}
+ if(!e.awake){if(p&&G.players.some(q=>!q.dead&&q.x>4*TS)){e.awake=true;G.lock=true;lockArena(true);bossIntro("THE HOLLOW CROWN");e.stT=1.4;e.st="drift";once("queen1",STORY.queen1)}return}
  if(e.st=="drift"){const tx=px,ty=Math.min(py-70,96);e.vx+=((tx-cx)*1.6-e.vx)*dt*2;e.vy+=((ty-cy)*1.6-e.vy)*dt*2;
   if(e.stT<=0){const r=Math.random();if(r<.35){e.st="volley";e.n=ph2?3:2;e.stT=.5}else if(r<.65){e.st="dwind";e.stT=.55;e.tgt=[px,py]}else{e.st="lances";e.stT=.9;e.marks=[];const n=ph2?7:5;for(let i=0;i<n;i++)e.marks.push(rnd(2*TS,(G.R.w-2)*TS))}}}
  else if(e.st=="volley"){e.vx*=.9;e.vy*=.9;if(e.stT<=0){const a0=Math.atan2(py-cy,px-cx);for(let i=-2;i<=2;i++){const a=a0+i*.22;shoot(cx,cy,Math.cos(a)*140*k,Math.sin(a)*140*k)}SFX.slash();e.n--;e.stT=.6;
@@ -276,8 +280,8 @@ function hitEnemy(e,dmg,dir,p){if(e.dead)return;e.hp-=dmg;e.fl=.12;SFX.hit();G.s
  const big=e.type=="warden"||e.type=="crown";
  if(!big){if(e.type=="flyer"||e.type=="hatch"){e.kbx=dir[0]*160;e.kby=dir[1]*160}else e.kb=dir[0]*150}
  if(e.hp<=0){e.dead=true;dropGeo(e.x+e.w/2,e.y+e.h/2,e.geo);burst(e.x+e.w/2,e.y+e.h/2,big?50:16,big?"#fff":"#c9d7ff",big?200:120,big?1.2:.6,big?3:2);
-  if(e.type=="warden"){S.boss.warden=true;G.shake=14;SFX.roar();lockArena(false);G.lock=false;G.ents.push({type:"relic",k:"double",x:15*TS,y:14*TS-4,w:16,h:20});toast("The Brood Warden falls. Something glimmers…");save()}
-  if(e.type=="crown"){S.boss.crown=true;G.shake=18;SFX.roar();save();G.ending=3.5}}}
+  if(e.type=="warden"){S.boss.warden=true;G.shake=14;SFX.roar();lockArena(false);G.lock=false;save();say("warden2",STORY.warden2,()=>G.ents.push({type:"relic",k:"double",x:15*TS,y:14*TS-4,w:16,h:20}))}
+  if(e.type=="crown"){S.boss.crown=true;G.shake=18;SFX.roar();save();G.proj=[];say("queen3",STORY.queen3,()=>{G.ending=2.6})}}}
 
 // ---------- players ----------
 function hurt(p,sx){if(p.inv>0||p.dead||p.dashT>0&&false)return;p.hp--;p.inv=1.3;p.vx=(p.x+p.w/2<sx?-1:1)*170;p.vy=-230;p.lock=.18;p.focT=0;p.sit=false;
@@ -327,8 +331,177 @@ function updPlayer(p,inp,dt){const other=G.players.find(q=>q!==p);
  // interact
  if(inp.uP&&p.onG)for(const t of G.ents){if(Math.abs(t.x+8-(p.x+5))>18||Math.abs(t.y+8-(p.y+7))>20)continue;
   if(t.type=="bench"){for(const q of G.players){q.hp=S.maxHp;if(q.dead){q.dead=false;q.x=t.x;q.y=t.y}q.inv=1}p.sit=true;p.x=t.x+3;S.bench={room:G.room,x:t.x,y:t.y};save();SFX.heal();toast("Rested. Masks restored · game saved",2.2);break}
-  if(t.type=="merchant"){openShop();break}}}
+  if(t.type=="merchant"){if(!S.story.moss)say("moss",STORY.moss,openShop);else openShop();break}
+  if(t.type=="npc"){say(null,npcLines(t));break}
+  if(t.type=="stone"){readStone(t);break}}}
 function atkBox(p){if(p.atkDir=="u")return{x:p.x-8,y:p.y-24,w:26,h:26};if(p.atkDir=="d")return{x:p.x-8,y:p.y+p.h-2,w:26,h:24};return p.face>0?{x:p.x+p.w-2,y:p.y-4,w:26,h:20}:{x:p.x-24,y:p.y-4,w:26,h:20}}
+
+// ---------- story ----------
+const SPK={Wick:"#9fc0ff",Ember:"#ffb070",Thistle:"#b9e08a",Pip:"#f3e2c0",Sable:"#7fe3d6","Brood Warden":"#c9b3ff","The Queen":"#ff8ae0","Old Moss":"#e9a07a","Memory Stone":"#d9d2ff"};
+const L=s=>s.trim().split("\n").map(l=>{const i=l.indexOf(":");return{who:l.slice(0,i).trim(),text:l.slice(i+1).trim()}});
+const OPEN=["Deep beneath the world lies <b>Duskshell</b>, a kingdom built inside a vast and ancient shell.",
+ "For a thousand years its bugs lived by the glow of the <b>Hearthbloom</b>, a living lantern that never went out.",
+ "Its keepers gave the Bloom's light away every spring, a little to every home, so that no one was ever in the dark.",
+ "Then the light began to flicker. The Queen, afraid of losing it, gathered every last glow into her crown, to keep it safe.",
+ "The Bloom withered. The crown grew hollow. And a long <b>Dusk</b> fell over the shell.",
+ "Now its bugs wander, cold and forgetful, through tunnels that were once bright.",
+ "But in a forgotten corner of Ashfall Crossing, two tiny seeds of light have started to glow…",
+ "<i>Wake up, little lanterns.</i>"];
+const STORY={
+wake:L(`
+Ember: Wick… Wick! Wake up!
+Wick: Ember? Where… where are we? Everything is so dark.
+Ember: I don't know. But look, your head is glowing. So is mine!
+Wick: We're glowing. Is that… normal?
+Ember: Nothing about this is normal. I can hear something crawling out there.
+Wick: Then we stay together and light the way. There's a sign up ahead. Let's go.`),
+thistle:L(`
+Thistle: Lights?! Real lights! Stay back… no, no, come closer. Let these old eyes look at you.
+Thistle: Two of them. Lanternborn… I thought the Keepers' last seeds were only a bedtime story.
+Wick: Keepers? We just woke up in the ash. We don't remember anything.
+Thistle: Then listen, little ones, and remember this. I am Thistle, elder of Lanternhollow, the last town with any lamps left.
+Thistle: The Hollow Crown drinks every light in Duskshell. Lamp by lamp, bug by bug. Soon there will be none, and we will forget we ever had a sun.
+Ember: Who wears the Crown?
+Thistle: Our Queen, once. She sits on the Throne of Dusk, far below the Crystal Deep. Nobody who went down has come back.
+Thistle: The only way down is the Old Well, east of here. But a wall of crystal seals its bottom.
+Thistle: They say a cloak that rides the wind rests high in the Windward Spires. Wind breaks crystal, if it moves fast enough.
+Thistle: To reach the Spires you must cross Mossway and pass the Twin Gate. It only opens for two hearts that beat together.
+Ember: Two hearts. Wick, that's us!
+Thistle: Rest at the bench whenever you are hurt. Old Moss will trade with you for geo. And be careful.
+Thistle: The Crown wants lights like yours more than anything in this world.`),
+th1:L(`
+Thistle: Mossway lies east. Beyond it, the Twin Gate. Stay close to each other, little lights.`),
+th1b:L(`
+Thistle: The Twin Gate opened for you? Then the stories are true… Beyond it lies the old hatchery. Something still guards it.`),
+th2:L(`
+Thistle: The Brood Warden… she was the royal nursemaid once, you know. She sang to every grub in the shell.
+Thistle: If she is at rest, then the Spires are open to you. Climb, little lights. Find the wind.`),
+th3:L(`
+Thistle: The Gust Cloak! I can feel the wind from here. Go to the Old Well, east of the benches, and break the crystal.
+Thistle: Whatever waits at the bottom… remember you are not alone down there.`),
+th4:L(`
+Thistle: The well is open. The Deep is calling. I am too old to follow you, but my lamps will be lit when you come home.`),
+pip:L(`
+Pip: D-don't step on me! Oh… you're glowing. Are you ghosts?
+Ember: We're not ghosts! I'm Ember, this is Wick. Who are you?
+Pip: I'm Pip. I went looking for the hatchery where I was born… but the big Warden chased me out.
+Pip: She used to sing to us before the Dusk. Now she just screams at anything that glows.
+Pip: If you go past the Twin Gate… and you see her… tell her Pip is OK. Please?`),
+pipWait:L(`
+Pip: The Warden's past the Twin Gate. Tell her Pip is OK, okay?`),
+pipHome:L(`
+Pip: You came back! I heard the hatchery went quiet… Did you tell her about me?
+Wick: We did. She said… "good."
+Pip: …Then I'm gonna be brave too. Old Moss says I can help at the stall. I'm learning about geo!`),
+moss:L(`
+Old Moss: Hrmm. Lanternborn, eh? Haven't seen that glow since your mother bought dried spores here every spring.
+Ember: You knew our mother?
+Old Moss: Everyone knew the Keeper. Paid me in light, she did. I'll take geo from you two, though. Times are hard.`),
+gate:L(`
+Ember: It opened! Wick, it opened for us!
+Wick: Two hearts that beat together… I guess that's what we are.
+Ember: Then whatever's beyond it can't split us up. Come on!`),
+warden1:L(`
+Brood Warden: LIGHTS. Turn back, little lights. No light leaves this nest again.
+Ember: We're not here to take anything!
+Brood Warden: That is what the Keepers said. Then the Queen came and took everything that glowed.
+Brood Warden: I will keep my hatchlings in the dark, where she can never find them. Even if I must keep you here too.`),
+warden2:L(`
+Brood Warden: …So bright. My eyes… had forgotten.
+Wick: Pip says he's okay. He misses your songs.
+Brood Warden: Pip… good. Good. The hatchlings… always missed the sun.
+Brood Warden: Take the wings by the wall. A Keeper left them with me long ago… for two lights that would come someday.
+Brood Warden: I think… she meant you. Now let me sleep.`),
+wings:L(`
+Wick: Wings! They're warm… like someone left them here just for us.
+Ember: Press jump again in the air, Wick! We can fly! Well… almost.
+Wick: Those high ledges at the back of the chamber. I bet they lead to the Spires.`),
+sable1:L(`
+Sable: Two lanterns in the Spires. I had stopped believing I would see this.
+Wick: Who are you?
+Sable: No one. A broken sword. My name is Sable. I keep watch over old promises.
+Sable: The cloak you seek lies at the far end of this ridge. Its guardians are hungry, and the wind is cruel.
+Sable: Go carefully, Lanternborn. I will be watching.`),
+sable1b:L(`
+Sable: The cloak lies east, past the spikes. The wind will not wait for you.`),
+cloak:L(`
+Ember: Listen… there's wind inside it. It's humming.
+Wick: Thistle said wind breaks crystal. Press dash, and if we hit the crystal hard enough…
+Ember: The Old Well! Back to Lanternhollow!`),
+sealed:L(`
+Wick: There's crystal at the bottom of the well. It's sealing the way.
+Ember: Thistle said we need the wind cloak to break it. It's somewhere in the Windward Spires.`),
+sable2:L(`
+Sable: You found the wind. Good.
+Sable: This crystal… she wept it, you know. The Queen. Every tear froze as it fell, until it sealed the Deep.
+Ember: The Queen… cried?
+Sable: Fear looks like many things, little one. Dash through, and do not look back. I will follow when I can.`),
+sable2b:L(`
+Sable: Dash into the crystal. It will break for you.`),
+sable3:L(`
+Sable: Stop. Before you go to the throne, you should know the truth.
+Sable: I was Captain of the Queen's guard. When the Bloom flickered, she ordered us to gather every light in Duskshell into her crown.
+Sable: The Keepers refused. They said: "Light that is kept goes out. Only light that is given grows."
+Sable: She would not listen. I broke my own sword rather than take the Keepers' last two seeds.
+Wick: …The last two seeds. That's us, isn't it?
+Sable: Your mother sang you to sleep in the ashes and hid you from the Crown. You are the last of the Keepers' light.
+Sable: The Queen will ask for your sparks. She will beg. Do not give them to her. Give them to everyone.
+Ember: Wick… whatever happens down there, we stay together.
+Wick: Always.`),
+sable3b:L(`
+Sable: Light that is kept goes out. Light that is given grows. Remember it, at the end.`),
+queen1:L(`
+The Queen: Ah… there you are. The last little lights. I have waited so long.
+The Queen: Do you know how cold it is, to watch the only light you love grow dim? I kept it safe. I KEPT IT SAFE.
+Ember: You kept it all for yourself. And now everything is dying.
+The Queen: Then give me yours, and it will live forever inside my crown!
+Wick: No. Light isn't for keeping.`),
+queen2:L(`
+The Queen: Why won't it STAY? Why does everything I hold go dark?!`),
+queen3:L(`
+The Queen: …It's so dark inside this crown. It always was.
+The Queen: I only wanted… not to be alone in the dark.
+Ember: Wick. The Keepers said light that is given grows.
+Wick: Then let's give it. All of it. Together.
+Ember: Together.`)};
+const STONES={start:"Before the Dusk, the Hearthbloom hung in the heart of the shell, and every bug carried a little of its light home.",
+ town:"The Lantern-Keepers tended the Bloom. Each spring they gave its seeds away, so that light would always be shared.",
+ tunnels:"Queen Ysolde was crowned beneath the Bloom. She loved its light more than anything, and feared the day it would fade.",
+ twin:"The Twin Gate was built for the Keepers, who always worked in pairs. \"One light can be stolen,\" they said. \"Two can only be given.\"",
+ warden:"The royal hatchery was the brightest room in the shell. Every grub was born into light, and sung to sleep by the Warden.",
+ spires:"One winter the Bloom flickered. The Queen ordered every light gathered into her crown, \"to keep it safe.\"",
+ well:"The Keepers refused. The last of them hid two seeds of light in the ash, and sang them to sleep until the dark was over.",
+ deep:"With all its light in one place, the Bloom withered. The crown grew heavy and hollow. The Dusk began."};
+function END(){const all=S.stones.length>=8;return["The twins raised their lanterns high… and let their light go.",
+ "It poured out of them like a sunrise: through the throne, through the crystal, up the old well, into every cold corner of the shell.",
+ "The Hollow Crown cracked open. Inside was only a small, frightened moth, blinking at the dawn.",
+ "In the heart of Duskshell, a tiny new Hearthbloom began to grow.",
+ "In Lanternhollow, Elder Thistle lit every lamp in town. Pip opened a stall right next to Old Moss. Sable laid her broken sword at the foot of the new Bloom.",
+ "And Wick and Ember? Their heads still glow, just a little. Just enough to share.",
+ all?"<b>Many seasons later</b>, a small moth tended the young Bloom each spring, and gave its seeds away to every bug who passed by. She was the first new Keeper. She was never afraid of the dark again.":"<span style='color:#9fb0d6'>(You found "+S.stones.length+" of 8 Memory Stones. Find them all to see the true ending.)</span>"]}
+function say(id,lines,onEnd){if(id){S.story[id]=true;save()}G.dlg={lines,i:0,t:0,onEnd}}
+function once(id,lines,onEnd){if(S.story[id])return false;say(id,lines,onEnd);return true}
+function advDlg(){const d=G.dlg;if(!d)return;if(d.t*55<d.lines[d.i].text.length){d.t=999;return}d.i++;d.t=0;if(d.i>=d.lines.length){G.dlg=null;d.onEnd&&d.onEnd()}}
+function cond(c){if(!c)return true;const neg=c[0]=="!",k=neg?c.slice(1):c;const v=k=="warden"?!!S.boss.warden:k=="dash"?!!S.has.dash:false;return neg?!v:v}
+function npcLines(t){if(t.id=="thistle")return S.crys?STORY.th4:S.has.dash?STORY.th3:S.boss.warden?STORY.th2:S.twin?STORY.th1b:STORY.th1;
+ if(t.id=="pip"){if(S.boss.warden){S.story.pipHome=true;return STORY.pipHome}if(!S.story.pip){S.story.pip=true;save();return STORY.pip}return STORY.pipWait}
+ if(t.id=="sable")return G.room=="deep"?STORY.sable3b:G.room=="well"?STORY.sable2b:STORY.sable1b;return[]}
+function readStone(t){say(null,[{who:"Memory Stone",text:STONES[t.id]}]);if(!S.stones.includes(t.id)){S.stones.push(t.id);save();toast(`Memory Stone ${S.stones.length}/8`,2.5);SFX.relic()}}
+function storyEnter(r){if(r=="town")return once("thistle",STORY.thistle);if(r=="spires")return once("sable1",STORY.sable1);
+ if(r=="well")return S.has.dash?once("sable2",STORY.sable2):once("sealed",STORY.sealed);if(r=="deep")return once("sable3",STORY.sable3)}
+let PG=null;
+function pages(list,done){PG={list,i:0,done};$("story").classList.remove("hide");showPg()}
+function showPg(){const t=$("stTxt");t.style.opacity=0;clearTimeout(showPg.to);showPg.to=setTimeout(()=>{if(PG){t.innerHTML=PG.list[PG.i];t.style.opacity=1}},260)}
+function nextPg(){if(!PG)return;PG.i++;if(PG.i>=PG.list.length){const d=PG.done;PG=null;$("story").classList.add("hide");d&&d()}else showPg()}
+$("story").addEventListener("click",e=>{if(!PG)return;if(e.target.id=="stSkip")PG.i=PG.list.length;nextPg()});
+let padPrev=false;function pollPadPages(){const pads=navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[];const any=pads.some(p=>p.buttons.some(b=>b.pressed));if(PG&&any&&!padPrev)nextPg();padPrev=any}
+function drawDlg(){const d=G.dlg;if(!d)return;const l=d.lines[d.i],n=Math.floor(d.t*55),txt=l.text.slice(0,n);
+ const bx=16,bw=VW-32,bh=62,by=usedTouch?38:VH-bh-10;ctx.fillStyle="#070a14ee";ctx.strokeStyle=(SPK[l.who]||"#fff")+"88";ctx.lineWidth=1;ctx.beginPath();ctx.roundRect?ctx.roundRect(bx,by,bw,bh,6):ctx.rect(bx,by,bw,bh);ctx.fill();ctx.stroke();
+ ctx.fillStyle=SPK[l.who]||"#fff";ctx.font="800 9px system-ui";ctx.textAlign="left";ctx.textBaseline="top";ctx.fillText(l.who,bx+10,by+7);
+ ctx.fillStyle="#e8ecf5";ctx.font=(l.who=="Memory Stone"?"italic 400 10px Georgia,serif":"500 9.5px system-ui");const words=txt.split(" ");let line="",yy=by+21;
+ for(const w of words){if(ctx.measureText(line+w).width>bw-22&&line){ctx.fillText(line,bx+10,yy);yy+=12;line=""}line+=w+" "}ctx.fillText(line,bx+10,yy);
+ if(n>=l.text.length&&Math.sin(G.t*8)>0){ctx.fillStyle=SPK[l.who]||"#fff";ctx.fillText("▼",bx+bw-14,by+bh-14)}
+ ctx.fillStyle="#6f7fa6";ctx.font="600 7px system-ui";ctx.textAlign="right";ctx.fillText(`${d.i+1}/${d.lines.length}`,bx+bw-8,by+7)}
 
 // ---------- shop ----------
 let shopSel=0;
@@ -349,12 +522,13 @@ function camTarget(mx,my,snap){const R=G.R,rw=R.w*TS,rh=R.h*TS;let tx=rw<=VW?(rw
 function update(dt){G.t+=dt;S.time+=dt;
  if(G.trans){G.trans.t+=dt;if(G.trans.t>=.22&&!G.trans.done){G.trans.done=true;const[r,s]=G.trans.to;enterRoom(r,s)}if(G.trans.t>=.44)G.trans=null;else return}
  if(G.wipe){G.wipe-=dt;if(G.wipe<=0){G.wipe=0;for(const p of G.players){p.dead=false;p.hp=S.maxHp;p.soul=0;p.inv=1.5}if(S.bench)enterRoom(S.bench.room,null,S.bench);else enterRoom("start",null,{x:3*TS,y:14*TS})}}
- if(G.ending){G.ending-=dt;if(G.ending<=0){G.on=false;showEnd();return}}
+ if(G.ending){G.ending-=dt;if(G.ending<=0){G.ending=0;G.on=false;pages(END(),showEnd);return}}
+ if(G.dlg){G.dlg.t+=dt;const ins=G.players.map(p=>readInput(p.n,G.mode));tap.clear();if(ins.some(i=>i.jumpP||i.atkP||i.focusP))advDlg();if(G.spark)updSpark(dt);return}
  if(G.shopOpen){const ins=G.players.map(p=>readInput(p.n,G.mode));tap.clear();for(const i of ins){if(i.uP){shopSel--;renderShop()}if(i.dP){shopSel++;renderShop()}if(i.jumpP)buy();if(i.atkP||i.focusP)closeShop()}return}
  if(G.stop>0){G.stop-=dt;return}
  G.enterT-=dt;
  const ins=G.players.map(p=>readInput(p.n,G.mode));tap.clear();
- G.players.forEach((p,i)=>updPlayer(p,ins[i],dt));
+ G.players.forEach((p,i)=>updPlayer(p,ins[i],dt));if(G.mode==1)updSpark(dt);
  for(const e of G.en)if(!e.dead)updEnemy(e,dt);
  G.en=G.en.filter(e=>!e.dead||e===G.boss);
  // projectiles
@@ -376,9 +550,9 @@ function update(dt){G.t+=dt;S.time+=dt;
  for(const t of G.ents){if(t.type=="plate"){const on=G.players.some(p=>!p.dead&&p.onG&&p.x+p.w>t.x&&p.x<t.x+16&&Math.abs(p.y+p.h-(t.y+16))<3);if(on){if(t.lit<=0)SFX.plate();t.lit=G.mode==1?5:.35}else t.lit-=dt;if(t.lit>0)pressed++}
   if(t.type=="shard"||t.type=="relic"){for(const p of G.players)if(!p.dead&&!t.gone&&ov(p,t)){t.gone=true;SFX.relic();G.shake=4;burst(t.x+8,t.y+8,30,"#fff",150,.9);
    if(t.type=="shard"){S.shards.push(t.id);S.maxHp++;for(const q of G.players){q.hp=S.maxHp}toast("Mask Shard! +1 mask for everyone",3)}
-   else{S.has[t.k]=true;toast(t.k=="double"?"MOTH WINGS — press Jump again in mid-air":"GUST CLOAK — press Dash. Dash into crystal to shatter it",4.5)}save()}}}
+   else{S.has[t.k]=true;toast(t.k=="double"?"MOTH WINGS: press Jump again in mid-air":"GUST CLOAK: press Dash. Dash into crystal to shatter it",4.5);say(null,t.k=="double"?STORY.wings:STORY.cloak)}save()}}}
  G.ents=G.ents.filter(t=>!t.gone);
- if(G.room=="twin"&&!S.twin&&pressed>=2){S.twin=true;save();for(const r of G.R.g)for(let i=0;i<r.length;i++)if(r[i]=="W")r[i]=".";roomCache=null;SFX.open();G.shake=8;burst(28*TS+8,13*TS,30,"#e8dcc0",120,.9);toast("The Twin Gate opens!")}
+ if(G.room=="twin"&&!S.twin&&pressed>=2){S.twin=true;save();for(const r of G.R.g)for(let i=0;i<r.length;i++)if(r[i]=="W")r[i]=".";roomCache=null;SFX.open();G.shake=8;burst(28*TS+8,13*TS,30,"#e8dcc0",120,.9);once("gate",STORY.gate)}
  // particles
  for(const q of G.parts){q.life-=dt;q.vy+=q.g*dt;q.x+=q.vx*dt;q.y+=q.vy*dt}G.parts=G.parts.filter(q=>q.life>0);if(G.parts.length>600)G.parts.splice(0,G.parts.length-600);
  // camera
@@ -437,6 +611,16 @@ function drawEnt(t){const P=PAL[ROOMS[G.room].pal],x=t.x,y=t.y;
  case"shard":{const b=Math.sin(G.t*3)*2;glow(x+6,y+6+b,26,"#ffffff",.4);ctx.fillStyle="#f2f5ff";ctx.beginPath();ctx.moveTo(x+6,y+b);ctx.lineTo(x+12,y+6+b);ctx.lineTo(x+6,y+12+b);ctx.lineTo(x,y+6+b);ctx.fill();break}
  case"relic":{const b=Math.sin(G.t*2.4)*2.5;ctx.fillStyle="#2a2f45";ctx.fillRect(x-2,y+14,20,6);glow(x+8,y+4+b,44,t.k=="dash"?"#9ff":"#fff2b0",.5);ctx.fillStyle=t.k=="dash"?"#aef8ff":"#fff2b0";
   ctx.beginPath();if(t.k=="double"){ctx.ellipse(x+3,y+4+b,6,3.5,-.5,0,7);ctx.ellipse(x+13,y+4+b,6,3.5,.5,0,7)}else{ctx.moveTo(x,y+b);ctx.lineTo(x+16,y+4+b);ctx.lineTo(x,y+9+b);ctx.lineTo(x+5,y+4+b)}ctx.fill();break}
+ case"npc":{const b=Math.sin(G.t*2+x)*.6,np=G.players.reduce((a,p)=>Math.abs(p.x-x)<Math.abs(a-x)?p.x:a,1e9),f=np<x?-1:1;ctx.save();ctx.translate(x+8,y+16);ctx.scale(f,1);
+  if(t.id=="thistle"){ctx.fillStyle="#1d2233";ctx.fillRect(-5,-3,2,3);ctx.fillRect(2,-3,2,3);ctx.fillStyle="#3d5a2e";ctx.beginPath();ctx.ellipse(-1,-7+b*.2,8,7,0,Math.PI,0);ctx.fill();ctx.fillRect(-9,-7,16,4);ctx.fillStyle="#5c7f45";ctx.fillRect(-1,-14,1,7);
+   ctx.fillStyle="#d9d2c0";ctx.beginPath();ctx.arc(6,-10+b,3.6,0,7);ctx.fill();ctx.fillStyle="#222";ctx.fillRect(7,-11+b,1.3,1.3);ctx.fillStyle="#f1ece0";ctx.beginPath();ctx.moveTo(4,-8+b);ctx.lineTo(9,-8+b);ctx.lineTo(6,-3+b);ctx.fill();ctx.fillStyle="#6b5a48";ctx.fillRect(10,-12,1.5,12);ctx.fillStyle="#ffcf7a";ctx.beginPath();ctx.arc(10.7,-13,1.8,0,7);ctx.fill();glow(10.7,-13,14,"#ffb35c",.3)}
+  else if(t.id=="pip"){const w=Math.sin(G.t*3)*.8;ctx.fillStyle="#efe2c4";for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(-5+i*4,-3-(i==2?1:0)+(i==1?w*.3:0),3.2-(i==0?.6:0),0,7);ctx.fill()}ctx.fillStyle="#2a2133";ctx.fillRect(4,-6,1.2,1.4);ctx.fillStyle="#d8c7a4";ctx.fillRect(-3,-3,.8,3);ctx.fillRect(1,-3,.8,3)}
+  else if(t.id=="sable"){ctx.fillStyle="#9fe8de";ctx.globalAlpha=.35;ctx.beginPath();ctx.ellipse(-6,-16,9,2.5,-.6+Math.sin(G.t*20)*.08,0,7);ctx.ellipse(-6,-13,8,2,-.3,0,7);ctx.fill();ctx.globalAlpha=1;
+   ctx.fillStyle="#1d3a3a";ctx.beginPath();ctx.moveTo(-6,0);ctx.lineTo(5,0);ctx.lineTo(3,-17);ctx.lineTo(-2,-18);ctx.fill();ctx.fillStyle="#2c5554";ctx.beginPath();ctx.ellipse(1,-21+b*.4,4.5,4,0,0,7);ctx.fill();
+   ctx.fillStyle="#7fe3d6";ctx.fillRect(1.5,-23+b*.4,3,1.6);glow(3,-22,14,"#7fe3d6",.35);ctx.fillStyle="#b9c4d6";ctx.save();ctx.translate(-6,-6);ctx.rotate(.5);ctx.fillRect(0,0,1.4,9);ctx.restore();ctx.fillRect(-8,-6,4,1.2)}
+  ctx.restore();break}
+ case"stone":{const read=S.stones.includes(t.id);ctx.fillStyle="#2a2f45";ctx.beginPath();ctx.moveTo(x+2,y+16);ctx.lineTo(x+3,y+1);ctx.lineTo(x+8,y-3);ctx.lineTo(x+13,y+1);ctx.lineTo(x+14,y+16);ctx.fill();
+  ctx.strokeStyle=read?"#6f6a9a":"#d9d2ff";ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x+8,y+2);ctx.lineTo(x+8,y+11);ctx.moveTo(x+5,y+5);ctx.lineTo(x+11,y+8);ctx.moveTo(x+11,y+5);ctx.lineTo(x+5,y+8);ctx.stroke();if(!read)glow(x+8,y+6,20+Math.sin(G.t*3)*3,"#b9a8ff",.45);break}
  case"gem":ctx.fillStyle="#6ff3ff";ctx.globalAlpha=.7;ctx.beginPath();ctx.moveTo(x+4,y+16);ctx.lineTo(x+7,y+4);ctx.lineTo(x+10,y+16);ctx.fill();ctx.beginPath();ctx.moveTo(x+9,y+16);ctx.lineTo(x+13,y+8);ctx.lineTo(x+14,y+16);ctx.fill();ctx.globalAlpha=1;glow(x+8,y+10,22,"#6ff3ff",.25);break}}
 function glow(x,y,r,c,a){ctx.save();ctx.globalCompositeOperation="lighter";const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,c);g.addColorStop(1,"transparent");ctx.globalAlpha=a;ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);ctx.restore()}
 function drawGates(){const R=G.R;for(let ty=0;ty<R.h;ty++)for(let tx=0;tx<R.w;tx++){const t=R.g[ty][tx],X=tx*TS,Y=ty*TS;
@@ -517,6 +701,7 @@ function drawHUD(){const ps=G.players;ps.forEach((p,i)=>{const right=i==1,x0=rig
  if(G.boss&&G.boss.awake&&!G.boss.dead){const b=G.boss,w=180;ctx.fillStyle="#000a";ctx.fillRect(VW/2-w/2-1,VH-14,w+2,6);ctx.fillStyle="#ff5a8a";ctx.fillRect(VW/2-w/2,VH-13,w*b.hp/b.max,4);ctx.fillStyle="#fff";ctx.font="700 7px system-ui";ctx.fillText(b.type=="warden"?"Brood Warden":"The Hollow Crown",VW/2,VH-20)}
  if(G.banner){const a=Math.min(1,G.banner.time,2.6-G.banner.time+.2);ctx.globalAlpha=clamp(a,0,1);ctx.fillStyle="#fff";ctx.font="300 18px Georgia,serif";ctx.textAlign="center";ctx.fillText(ROOMS[G.banner.t].name.toUpperCase().split("").join(" "),VW/2,VH*.3);ctx.fillRect(VW/2-50,VH*.3+14,100,1);ctx.globalAlpha=1}
  if(G.bossTitle){const a=clamp(Math.min(G.bossTitle.time,2.6-G.bossTitle.time)*2,0,1);ctx.globalAlpha=a;ctx.fillStyle="#ffd0e6";ctx.font="900 22px Georgia,serif";ctx.textAlign="center";ctx.fillText(G.bossTitle.t,VW/2,VH*.42);ctx.globalAlpha=1}
+ drawDlg();
  G.toasts.slice(-2).forEach((t,i)=>{ctx.globalAlpha=clamp(t.time*2,0,1);ctx.font="700 9px system-ui";const w=ctx.measureText(t.t).width+16;const y=VH-(usedTouch?110:34)-i*16;ctx.fillStyle="#0b0f1cd8";ctx.fillRect(VW/2-w/2,y-7,w,14);ctx.fillStyle="#fff";ctx.textAlign="center";ctx.fillText(t.t,VW/2,y);ctx.globalAlpha=1})}
 function drawTouch(){if(!usedTouch||!G.on)return;const L=ctrlLayout();ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);
  const held=new Set();for(const[,v]of ptr)held.add(v.c);
@@ -532,11 +717,11 @@ function render(){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle="#04060c";ctx.fill
  ctx.drawImage(roomCache,0,0,roomCache.width/rcQ,roomCache.height/rcQ);drawGates();
  for(const t of G.ents)if(!["house","lamp"].includes(t.type))drawEnt(t);
  for(const g of G.geo){ctx.fillStyle=g.v>1?"#ffe08a":"#ffd36b";ctx.beginPath();ctx.moveTo(g.x+2.5,g.y);ctx.lineTo(g.x+5,g.y+2.5);ctx.lineTo(g.x+2.5,g.y+5);ctx.lineTo(g.x,g.y+2.5);ctx.fill()}
- for(const e of G.en)drawEnemy(e);for(const pr of G.proj)drawProj(pr);for(const p of G.players)drawPlayer(p);
+ for(const e of G.en)drawEnemy(e);for(const pr of G.proj)drawProj(pr);for(const p of G.players)drawPlayer(p);if(G.mode==1&&G.spark){const s=G.spark;glow(s.x,s.y,22,"#ffb070",.55);ctx.fillStyle="#ffe0c0";ctx.beginPath();ctx.arc(s.x,s.y,2.6,0,7);ctx.fill();ctx.fillStyle="#ff8a3d";ctx.fillRect(s.x-1.4,s.y-.8,1,1.2);ctx.fillRect(s.x+.6,s.y-.8,1,1.2)}
  for(const q of G.parts){ctx.globalAlpha=clamp(q.life/q.max,0,1);ctx.fillStyle=q.c;ctx.fillRect(q.x-q.s/2,q.y-q.s/2,q.s,q.s)}ctx.globalAlpha=1;
  // speech bubbles
- for(const t of G.ents){if(t.type!="sign"&&t.type!="merchant"&&t.type!="bench")continue;const near=G.players.some(p=>!p.dead&&Math.abs(p.x+5-(t.x+8))<26&&Math.abs(p.y-t.y)<24);if(!near)continue;
-  if(t.type=="sign")bubble(signText(t.t),t.x+8,t.y);else if(t.type=="merchant")bubble("\"Wares for lanterns!\"  ↑ shop",t.x+8,t.y-4);else bubble("↑ rest",t.x+8,t.y)}
+ for(const t of G.ents){if(!["sign","merchant","bench","npc","stone"].includes(t.type))continue;const near=G.players.some(p=>!p.dead&&Math.abs(p.x+5-(t.x+8))<26&&Math.abs(p.y-t.y)<24);if(!near)continue;
+  if(t.type=="sign")bubble(signText(t.t),t.x+8,t.y);else if(t.type=="merchant")bubble("\"Wares for lanterns!\"  ↑ shop",t.x+8,t.y-4);else if(t.type=="npc")bubble((t.id=="thistle"?"Elder Thistle":t.id=="pip"?"Pip":"Sable")+"  ↑ talk",t.x+8,t.y-(t.id=="sable"?12:2));else if(t.type=="stone")bubble("↑ read",t.x+8,t.y-4);else bubble("↑ rest",t.x+8,t.y)}
  for(const p of G.players)if(p.dead){const o=G.players.find(q=>q!==p);if(o&&!o.dead&&Math.hypot(o.x-p.x,o.y-p.y)<60)bubble("hold ✚ FOCUS to revive",p.x+5,p.y-4)}
  ctx.restore();
  // vignette
@@ -552,20 +737,20 @@ function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight
  $("rot").classList.toggle("hide",!(usedTouch&&H>W&&G&&G.on))}
 addEventListener("resize",resize);resize();
 let last=performance.now();
-function loop(now){const dt=Math.min(.033,(now-last)/1000);last=now;if(G&&G.on&&!G.paused)update(dt);music(dt);render();requestAnimationFrame(loop)}
+function loop(now){const dt=Math.min(.033,(now-last)/1000);last=now;pollPadPages();if(G&&G.on&&!G.paused&&!PG)update(dt);music(dt);render();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
-function togglePause(){if(!G||!G.on||G.shopOpen)return;G.paused=!G.paused;$("pause").classList.toggle("hide",!G.paused);keys.clear()}
+function togglePause(){if(!G||!G.on||G.shopOpen||PG)return;G.paused=!G.paused;$("pInfo").textContent=`${ROOMS[G.room].name} · Memory Stones ${S.stones.length}/8 · Masks ${S.maxHp}`;$("pause").classList.toggle("hide",!G.paused);keys.clear()}
 $("pRes").onclick=togglePause;$("pMus").onclick=()=>setMusic(!musicOn);$("pHelp").onclick=()=>$("help").classList.remove("hide");
 $("pQuit").onclick=()=>{G.on=false;G.paused=false;$("pause").classList.add("hide");showTitle()};
 let selMode=+(localStorage.getItem("duskshell-mode")||2);
 function showTitle(){const sv=loadSave();$("bCont").classList.toggle("hide",!sv);$("bNew").classList.toggle("go",!sv);$("title").classList.remove("hide");segUpd();$("rot").classList.add("hide")}
 function segUpd(){document.querySelectorAll("#modeSeg button").forEach(b=>b.classList.toggle("on",+b.dataset.m==selMode))}
 document.querySelectorAll("#modeSeg button").forEach(b=>b.onclick=()=>{selMode=+b.dataset.m;localStorage.setItem("duskshell-mode",selMode);segUpd()});
-$("bCont").onclick=()=>{S=loadSave();startGame(selMode,true);resize()};
+$("bCont").onclick=()=>{S=loadSave();S.story=S.story||{};S.stones=S.stones||[];startGame(selMode,true);resize()};
 $("bNew").onclick=()=>{if(loadSave()&&!confirm("Start a new journey? Your old save will be replaced."))return;S=null;startGame(selMode,false);resize()};
 $("bHelp").onclick=()=>$("help").classList.remove("hide");$("bNews").onclick=()=>$("news").classList.remove("hide");
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest(".ov").classList.add("hide"));
-function showEnd(){const m=Math.floor(S.time/60),s=Math.floor(S.time%60);$("endTxt").innerHTML=`The Hollow Crown is broken and dawn creeps into the Deep.<br><br>Time ${m}:${String(s).padStart(2,"0")} · Geo ${S.geo} · Falls ${S.deaths} · Masks ${S.maxHp}`;$("end").classList.remove("hide")}
+function showEnd(){const m=Math.floor(S.time/60),s=Math.floor(S.time%60);$("endTxt").innerHTML=`The Hollow Crown is broken and dawn creeps into the Deep.<br><br>Time ${m}:${String(s).padStart(2,"0")} · Geo ${S.geo} · Falls ${S.deaths} · Masks ${S.maxHp} · Memory Stones ${S.stones.length}/8`;$("end").classList.remove("hide")}
 $("endT").onclick=()=>{$("end").classList.add("hide");showTitle()};
 setMusic(musicOn);showTitle();
 addEventListener("touchstart",()=>{usedTouch=true},{passive:true});
