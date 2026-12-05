@@ -1,195 +1,40 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#07160f"><title>Touchline – Move Studio</title>
-<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#07160f"><title>Touchline – Move Studio</title><link rel="apple-touch-icon" href="icon-180.png">
 <style>
-:root{--bg:#07160f;--card:#10251bcc;--line:#ffffff14;--tx:#eef7f0;--mut:#9bb8a6;--acc:#c6ff3d;--R:#ff5a5f;--L:#4aa8ff}
+:root{--bg:#07160f;--card:#10251bcc;--line:#ffffff14;--tx:#eef7f0;--mut:#9bb8a6;--acc:#c6ff3d}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:manipulation}
 body{background:radial-gradient(900px 500px at 80% -10%,#1d5a3a66,transparent 60%),var(--bg);min-height:100vh}
 .app{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 30px)}
-button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
-h1{margin:0;font-size:1.5em}h2{margin:0;font-size:1.25em}
-.top{display:flex;align-items:center;gap:10px;margin-bottom:10px}.top a{color:var(--tx);text-decoration:none;background:#ffffff12;border-radius:12px;padding:7px 12px;font-weight:800;font-size:.9em}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}h1{margin:0;font-size:1.5em}h2{margin:0;font-size:1.25em}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:8px}.top a{color:var(--tx);text-decoration:none;background:#ffffff12;border-radius:12px;padding:7px 12px;font-weight:800;font-size:.9em}
 .grp{font-size:.72em;font-weight:900;letter-spacing:1px;color:var(--mut);margin:10px 2px 6px;text-transform:uppercase}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
 .chip{flex:none;padding:8px 12px;border-radius:99px;background:#ffffff10;border:1px solid var(--line);font-weight:800;font-size:.85em;white-space:nowrap}.chip.on{background:var(--acc);color:#06210f}
-.stage{position:relative;margin-top:12px;border-radius:22px;overflow:hidden;box-shadow:0 14px 34px #0007;border:1px solid #ffffff1a}
-canvas{display:block;width:100%;height:auto;background:#1f7a46}
-.cap{position:absolute;left:10px;right:10px;bottom:10px;background:#000b;border-radius:14px;padding:9px 12px;font-weight:800;text-align:center;font-size:1em;backdrop-filter:blur(6px)}
-.stepn{position:absolute;left:10px;top:10px;background:var(--acc);color:#06210f;border-radius:10px;padding:3px 10px;font-weight:900;font-size:.85em}
-.spd{position:absolute;right:10px;top:10px;background:#000a;border-radius:10px;padding:3px 10px;font-weight:900;font-size:.85em}
-.ctl{display:flex;gap:8px;margin-top:10px}.ctl button{flex:1;background:#ffffff12;border:1px solid var(--line);border-radius:14px;padding:12px 6px;font-weight:900;font-size:1em}
-.ctl .play{flex:1.6;background:linear-gradient(135deg,var(--acc),#8fe84a);color:#06210f;border:0}
-.seg{display:flex;gap:4px;background:#ffffff0d;border:1px solid var(--line);padding:4px;border-radius:14px;margin-top:8px}.seg button{flex:1;padding:7px;border-radius:10px;font-weight:800;font-size:.85em;color:var(--mut)}.seg button.on{background:#ffffff1c;color:#fff}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:12px}
-.steps{margin:6px 0 0;padding:0;list-style:none;counter-reset:s}
-.steps li{counter-increment:s;display:flex;gap:10px;padding:8px;border-radius:12px;cursor:pointer;transition:.2s;color:var(--mut)}
+.steps{margin:6px 0 0;padding:0;list-style:none;counter-reset:s}.steps li{counter-increment:s;display:flex;gap:10px;padding:8px;border-radius:12px;cursor:pointer;color:var(--mut)}
 .steps li:before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;background:#ffffff14;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.85em}
 .steps li.on{background:#c6ff3d1a;color:#fff}.steps li.on:before{background:var(--acc);color:#06210f}
-.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.8em;color:var(--mut);margin-top:10px}.leg b{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-1px;margin-right:4px}
-.tip{display:flex;gap:8px;margin:6px 0;font-size:.92em}
-.why{font-size:.92em;color:var(--mut);margin-top:4px}
 </style></head><body><div class="app">
 <div class="top"><a href="./">← Touchline</a><h1>🎬 Move Studio</h1></div>
-<div class="mut" style="color:var(--mut);font-size:.9em">Watch each skill from above in slow motion, step by step. Then copy it with a ball.</div>
-<div id="pick"></div>
-<div class="stage"><canvas id="cv" width="720" height="760"></canvas><div class="stepn" id="stepn"></div><div class="spd" id="spdl"></div><div class="cap" id="cap"></div></div>
-<div class="ctl"><button id="bPrev">⏮ Step</button><button class="play" id="bPlay">⏸ Pause</button><button id="bNext">Step ⏭</button></div>
-<div class="seg" id="speed"><button data-s=".25">🐢 ¼ speed</button><button data-s=".5">½ speed</button><button data-s="1">Normal</button></div>
-<div class="card"><h2 id="mName"></h2><div class="why" id="mWhy"></div><ol class="steps" id="steps"></ol>
-<div class="leg"><span><b style="background:var(--R)"></b>Right foot</span><span><b style="background:var(--L)"></b>Left foot</span><span>✨ glowing = touching the ball</span><span>⬆ bigger with shadow = foot lifted</span><span>┅ dotted line = where the ball goes</span></div></div>
-<div class="card"><h2>💡 Tips</h2><div id="tips"></div></div>
-<div class="card" style="font-size:.9em;color:var(--mut)">🧭 You're looking down from above. The player is facing <b style="color:#fff">up the screen</b> at the start. Left-footed? Do everything mirrored.</div>
-</div>
+<div style="color:var(--mut);font-size:.9em">Every skill from above, in slow motion, step by step. 🐢 = super slow, ⏮ ⏭ = one step at a time.</div>
+<div id="pick"></div><div id="stage" style="margin-top:12px"></div>
+<div class="card"><h2 id="mName"></h2><div style="color:var(--mut);font-size:.92em;margin-top:4px" id="mWhy"></div><ol class="steps" id="steps"></ol></div>
+<div class="card"><h2>💡 Tips</h2><div id="tips"></div></div></div>
+<script src="moves.js"></script>
 <script>
-"use strict";
-const W=360,H=380,cv=document.getElementById("cv"),g=cv.getContext("2d");g.scale(2,2);
-/* ---------- helpers to author moves ----------
-   b = body [x,y,angle] (angle 0 = facing up). Feet/ball given relative to the body: [right, forward, lift]. */
-const rel=(b,p)=>{const a=b[2],r=p[0],f=p[1];return[b[0]+r*Math.cos(a)+f*Math.sin(a),b[1]+r*Math.sin(a)-f*Math.cos(a),p[2]||0]};
-function F(b,o){return{b:b.slice(),L:rel(b,o.L||[-14,0]),R:rel(b,o.R||[14,0]),B:o.Bw||rel(b,o.B||[6,30]),hl:o.hl||"",s:o.s||0,d:o.d||400,def:o.def||null}}
-const ang=(x0,y0,x1,y1)=>Math.atan2(x1-x0,-(y1-y0));
-function run(fr,to,n,dur,s,o={}){const last=fr[fr.length-1],b0=last.b,a=o.a??ang(b0[0],b0[1],to[0],to[1]);
- for(let i=1;i<=n;i++){const t=i/n,b=[b0[0]+(to[0]-b0[0])*t,b0[1]+(to[1]-b0[1])*t,a],k=i%2;
-  fr.push(F(b,{L:k?[-12,10,1]:[-12,-6],R:k?[12,-6]:[12,10,1],B:[o.bx??4,o.bf??30],hl:o.touch&&!k?"R":"",s,d:dur,def:o.def?o.def(t):null}))}
- return fr}
-const M={};
-/* ---- BALL MASTERY ---- */
-{const b=[180,250,0];M.toetaps={zoom:2.6,g:"Ball mastery",n:"Toe Taps",why:"Quick feet and soft touch. The base of all dribbling.",
- steps:["Stand behind the ball, on your tiptoes, knees soft.","Tap the TOP of the ball with the bottom of your RIGHT toes.","Put it down, then tap with your LEFT toes.","Keep swapping fast, like running on the spot. The ball stays still."],
- tips:["Light taps: the ball shouldn't roll.","Arms help your balance.","Try 30 seconds without stopping."],
- fr:[F(b,{B:[0,36],s:0,d:500}),F(b,{B:[0,36],R:[4,32,1],hl:"R",s:1,d:350}),F(b,{B:[0,36],s:1,d:300}),F(b,{B:[0,36],L:[-4,32,1],hl:"L",s:2,d:350}),F(b,{B:[0,36],s:2,d:300}),
-  F(b,{B:[0,36],R:[4,32,1],hl:"R",s:3,d:220}),F(b,{B:[0,36],s:3,d:200}),F(b,{B:[0,36],L:[-4,32,1],hl:"L",s:3,d:220}),F(b,{B:[0,36],s:3,d:200})]};
-M.solerolls={zoom:2.6,g:"Ball mastery",n:"Sole Rolls",why:"Teaches you to move the ball sideways with the bottom of your foot.",
- steps:["Put the bottom of your RIGHT foot on top of the ball.","Roll the ball across in front of you to the LEFT, foot staying on it.","Your LEFT foot takes over on top of the ball.","LEFT foot rolls it back to the right. Keep going side to side."],
- tips:["Hop lightly on your standing foot.","The ball always has a foot on it.","Start slow, then faster."],
- fr:[F(b,{B:[16,28],R:[16,28,1],s:0,d:600}),F(b,{B:[-16,28],R:[-16,28,1],hl:"R",s:1,d:800}),F(b,{B:[-16,28],L:[-16,28,1],s:2,d:400}),F(b,{B:[16,28],L:[16,28,1],hl:"L",s:3,d:800}),F(b,{B:[16,28],R:[16,28,1],s:3,d:400})]};
-M.insideout={zoom:2.6,g:"Ball mastery",n:"Inside-Inside (Bells)",why:"Super-fast little touches between your feet. Builds the croqueta.",
- steps:["Ball between your feet, feet wide apart.","Tap it with the INSIDE of your RIGHT foot to your left foot.","The INSIDE of your LEFT foot taps it straight back.","Keep it going: tap-tap-tap, hopping lightly."],
- tips:["Tiny touches: the ball moves only a little.","Try not to look down after a while.","Stay on your toes."],
- fr:[F(b,{L:[-24,0],R:[24,0],B:[8,12],s:0,d:600}),F(b,{L:[-24,0],R:[17,6,1],B:[8,12],hl:"R",s:1,d:260}),F(b,{L:[-24,0],R:[24,0],B:[-8,12],s:1,d:320}),F(b,{L:[-17,6,1],R:[24,0],B:[-8,12],hl:"L",s:2,d:260}),F(b,{L:[-24,0],R:[24,0],B:[8,12],s:2,d:320}),
-  F(b,{L:[-24,0],R:[17,6,1],B:[8,12],hl:"R",s:3,d:180}),F(b,{L:[-24,0],R:[24,0],B:[-8,12],s:3,d:220}),F(b,{L:[-17,6,1],R:[24,0],B:[-8,12],hl:"L",s:3,d:180}),F(b,{L:[-24,0],R:[24,0],B:[8,12],s:3,d:220})]};
-M.vpull={zoom:2.6,g:"Ball mastery",n:"V-Pull Back",why:"Pull the ball back and away: the start of many turns.",
- steps:["Bottom of your RIGHT foot on top of the ball.","PULL the ball back toward you with your sole.","Quickly push it forward-left with the INSIDE of the same foot (that's the V).","Now do the same with your LEFT foot."],
- tips:["Pull, then push in one smooth move.","Watch the V shape on the dotted line.","10 each foot."],
- fr:[F(b,{B:[14,44],R:[14,44,1],s:0,d:600}),F(b,{B:[14,14],R:[14,12,1],hl:"R",s:1,d:600}),F(b,{B:[14,14],R:[22,14,1],s:2,d:250}),F(b,{B:[-22,50],R:[-6,32,1],hl:"R",s:2,d:600}),
-  F(b,{B:[-22,50],L:[-22,50,1],s:3,d:400}),F(b,{B:[-22,14],L:[-22,12,1],hl:"L",s:3,d:600}),F(b,{B:[-22,14],L:[-30,14,1],s:3,d:250}),F(b,{B:[14,44],L:[0,32,1],hl:"L",s:3,d:600}),F(b,{B:[14,44],R:[14,44,1],s:0,d:400})]};}
-/* ---- DRIBBLING ---- */
-{const fr=[],cones=[];for(let i=0;i<6;i++)cones.push([180,320-i*48]);const N=60;let px=180,py=356;
- for(let i=0;i<=N;i++){const t=i/N,y=356-t*300,x=180+30*Math.sin(t*Math.PI*6),a=ang(px,py,x,y)||0,k=i%2,dx=x-px;px=x;py=y;
-  const s=t<.05?0:dx<0?1:2;fr.push(F([x,y,a],{L:k?[-11,9,1]:[-11,-6],R:k?[11,-6]:[11,9,1],B:[0,24],hl:i%3===0?(dx<0?"R":"L"):"",s,d:i?140:600}))}
- fr.push(F(fr[fr.length-1].b,{B:[0,24],s:3,d:700}));
- M.slalom={zoom:1,g:"Dribbling",n:"Cone Slalom",why:"Close control at speed. Use both feet.",cones,
- steps:["Line up 6 cones, one big step apart. Ball close to your feet.","Going LEFT round a cone: outside of the RIGHT foot (or inside of the left).","Going RIGHT: outside of the LEFT foot (or inside of the right).","Touch the ball every step. Time yourself and beat it."],
- tips:["Ball no more than one step away.","Look up between touches.","Slow and perfect first, then faster."],fr}}
-/* ---- TURNS ---- */
-{const fr=[F([180,350,0],{s:0,d:500})];run(fr,[180,250],6,220,0,{touch:1});const b=[180,250,0];
- fr.push(F(b,{R:[14,-16,1],L:[-14,6],s:1,d:420}),F(b,{R:[12,22,1],L:[-14,6],s:1,d:300}),F(b,{R:[8,44,1],L:[-14,8],s:2,d:350}),
-  F(b,{R:[-6,8,1],L:[-14,8],B:[-22,-26],hl:"R",s:3,d:550}));const Bw=fr[fr.length-1].B.slice(0,2),b2=[174,254,Math.PI+.35];
- fr.push(F(b2,{Bw,s:4,d:500}));fr.push(F(b2,{B:[4,22],s:4,d:300}));run(fr,[130,350],5,220,4,{touch:1,bf:24});
- M.cruyff={g:"Turns",n:"Cruyff Turn",why:"Fake a pass or shot, then go the other way.",
- steps:["Dribble forward with the ball in front of your right foot.","FAKE: swing your right leg back as if to kick it.","Instead of kicking, put your right foot IN FRONT of the ball.","With the INSIDE of that foot, push the ball BEHIND your standing (left) leg.","Turn your body and run away the other way."],
- tips:["The fake must look real: big swing, eyes up.","Don't push the ball too far behind you.","Walk it, then jog, then full speed."],fr}}
-{const fr=[F([180,350,0],{s:0,d:500})];run(fr,[180,240],6,220,0,{touch:1});const b=[180,240,0];
- fr.push(F(b,{R:[6,30,1],s:1,d:350}),F(b,{R:[8,-4,1],B:[8,-18],hl:"R",s:2,d:550}));const Bw=fr[fr.length-1].B.slice(0,2),b2=[180,240,Math.PI];
- fr.push(F(b2,{Bw,s:3,d:500}),F(b2,{B:[0,22],s:3,d:300}));run(fr,[180,350],5,220,4,{touch:1,bf:24});
- M.dragback={g:"Turns",n:"Drag-Back",why:"Stop and go back when a defender blocks the way.",
- steps:["Dribble forward.","Put the BOTTOM of your foot on top of the ball.","PULL the ball straight back past you.","Spin your body round to face the other way.","Take the ball away with your next touch."],
- tips:["Pull firmly so the ball rolls past your standing foot.","Turn fast, low and close to the ball.","Practise with both feet."],fr}}
-{const fr=[F([180,350,0],{s:0,d:500})];run(fr,[180,240],6,220,0,{touch:1});const b=[180,240,0];
- fr.push(F(b,{R:[18,46,1],s:1,d:400}),F(b,{R:[26,22,1],B:[36,10],hl:"R",s:2,d:500}));const Bw=fr[fr.length-1].B.slice(0,2),b2=[190,244,1.75];
- fr.push(F(b2,{Bw,s:3,d:450}),F(b2,{B:[2,22],s:3,d:300}));run(fr,[320,270],5,220,3,{touch:1,bf:24});
- M.hook={g:"Turns",n:"Outside Hook",why:"A sharp turn to your strong side.",
- steps:["Dribble forward, ball on your right foot.","Reach your right foot PAST the ball.","Hook it back and to the right with the OUTSIDE of your foot.","Turn with the ball and dribble away."],
- tips:["Bend your knees: get low to turn quickly.","The hook is a C-shape around the ball."],fr}}
-/* ---- 1v1 MOVES ---- */
-{const D0=[180,96],lean=t=>[180+26*t,96+22*t];
- {const fr=[F([180,360,0],{s:0,d:500,def:D0})];run(fr,[180,220],6,240,0,{touch:1,def:()=>D0});const b=[180,220,0];
-  fr.push(F(b,{R:[-6,22,1],s:1,d:300,def:D0}),F(b,{R:[-4,46,1],s:1,d:250,def:D0}),F(b,{R:[16,50,1],s:1,d:250,def:D0}),F(b,{R:[28,30,1],s:1,d:250,def:D0}));
-  const Bw=fr[0+fr.length-1].B.slice(0,2),b2=[190,222,.15];fr.push(F(b2,{R:[22,4],L:[-12,2],Bw,s:2,d:450,def:lean(1)}));
-  const b3=[190,222,0];fr.push(F(b3,{L:[2,30,1],Bw,s:3,d:250,def:lean(1)}),F(b3,{L:[-14,40,1],B:[-46,64],hl:"L",s:3,d:450,def:lean(1)}));
-  const Bw2=fr[fr.length-1].B.slice(0,2);fr.push(F([170,214,-.6],{Bw:Bw2,s:4,d:250,def:lean(1)}));run(fr,[110,80],6,200,4,{touch:1,bf:26,def:()=>lean(1)});
-  M.stepover={g:"1v1 moves",n:"Step-Over",why:"Fake one way, go the other. The classic 1v1 move.",
-  steps:["Dribble at the defender, not too fast.","Swing your RIGHT foot round the FRONT of the ball, left to right, without touching it.","Land it and LEAN your body right. The defender follows the fake.","Push the ball LEFT with the OUTSIDE of your LEFT foot.","EXPLODE away past the defender."],
-  tips:["Lean your shoulders: that's what sells it.","The burst of speed afterwards matters most.","Cone first, then a friend."],fr}}
- {const lean2=t=>[180-26*t,96+22*t],fr=[F([180,360,0],{s:0,d:500,def:D0})];run(fr,[180,220],6,240,0,{touch:1,def:()=>D0});const b=[180,220,0];
-  fr.push(F(b,{R:[22,20,1],s:1,d:300,def:D0}),F(b,{R:[22,46,1],s:1,d:250,def:D0}),F(b,{R:[2,52,1],s:1,d:250,def:D0}),F(b,{R:[-12,32,1],s:1,d:250,def:D0}));
-  const Bw=fr[fr.length-1].B.slice(0,2),b2=[172,222,-.15];fr.push(F(b2,{R:[-6,8],L:[-24,0],Bw,s:2,d:450,def:lean2(1)}));
-  const b3=[172,222,0];fr.push(F(b3,{R:[4,28,1],L:[-14,0],Bw,s:3,d:250,def:lean2(1)}),F(b3,{R:[22,40,1],B:[52,64],hl:"R",s:3,d:450,def:lean2(1)}));
-  const Bw2=fr[fr.length-1].B.slice(0,2);fr.push(F([196,214,.6],{Bw:Bw2,s:4,d:250,def:lean2(1)}));run(fr,[256,80],6,200,4,{touch:1,bf:26,def:()=>lean2(1)});
-  M.scissors={g:"1v1 moves",n:"Scissors",why:"Like the step-over, but your foot circles the other way.",
-  steps:["Dribble at the defender.","Swing your RIGHT foot round the FRONT of the ball, right to left, without touching it.","Land it on the LEFT of the ball and lean left. The defender follows.","Push the ball RIGHT with the OUTSIDE of your RIGHT foot.","Burst away past the defender."],
-  tips:["Step-over = foot circles outward. Scissors = foot circles inward.","Sell it with your shoulders.","Try doing two in a row."],fr}}
- {const fr=[F([180,360,0],{s:0,d:500,def:D0})];run(fr,[180,224],6,240,0,{touch:1,def:t=>[180,96+40*t]});const b=[180,224,0],dl=[184,150];
-  fr.push(F(b,{B:[10,28],s:1,d:400,def:dl}),F(b,{R:[18,28,1],B:[10,28],s:1,d:150,def:dl}),F(b,{R:[18,28,1],B:[-14,28],hl:"R",s:1,d:220,def:[190,158]}),
-   F(b,{L:[-24,26,1],B:[-14,28],s:2,d:120,def:[190,158]}),F(b,{L:[-26,40,1],B:[-36,80],hl:"L",s:2,d:300,def:[190,160]}));
-  const Bw=fr[fr.length-1].B.slice(0,2);fr.push(F([168,210,-.35],{Bw,s:3,d:250,def:[190,160]}));run(fr,[130,70],6,200,3,{touch:1,bf:26,def:()=>[190,160]});
-  M.croqueta={g:"1v1 moves",n:"Croqueta",why:"Slide the ball across, foot to foot, just as the defender lunges.",
-  steps:["Dribble at the defender and wait for them to reach in.","Tap the ball across with the INSIDE of your RIGHT foot…","…and straight away push it forward with the INSIDE of your LEFT foot: tap-tap!","Run past the defender."],
-  tips:["Do it when the defender lunges, not before.","It's Inside-Inside, but moving forward.","Two quick touches, very close together."],fr}}}
-/* ---------- player ---------- */
-const ORDER=Object.keys(M);let cur=location.hash.slice(1),i=0,t=0,play=true,spd=.5,last=performance.now();
-if(!M[cur])cur=cur==="cones_slalom"?"slalom":cur==="turns"?"cruyff":cur==="fake"?"stepover":"toetaps";
-const groups=[...new Set(ORDER.map(k=>M[k].g))];
-document.getElementById("pick").innerHTML=groups.map(gn=>`<div class="grp">${gn}</div><div class="chips">${ORDER.filter(k=>M[k].g===gn).map(k=>`<button class="chip" data-m="${k}">${M[k].n}</button>`).join("")}</div>`).join("");
+const G={"Ball mastery":["toetaps","solerolls","insideout","vpull"],"Dribbling":["slalom"],"Turns":["cruyff","dragback","hook","innerhook","insidecut","chop","stopturn"],"1v1 moves":["stepover","doublestep","scissors","bodyfeint","elastico","croqueta","ballroll","feintshot","nutmeg","roulette","shield"],"Flicks":["rainbow","sombrero"]};
+let P=null,cur=location.hash.slice(1);if(MV.ALIAS[cur])cur=MV.ALIAS[cur];if(!MV.A[cur])cur="toetaps";
+document.getElementById("pick").innerHTML=Object.entries(G).map(([g,ks])=>`<div class="grp">${g}</div><div class="chips">${ks.map(k=>`<button class="chip" data-m="${k}">${MV.A[k].n}</button>`).join("")}</div>`).join("");
 document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>pick(b.dataset.m));
-function pick(k){cur=k;i=0;t=0;play=true;history.replaceState(null,"","#"+k);const m=M[k];
+function pick(k){cur=k;history.replaceState(null,"","#"+k);const m=Object.assign({key:k},MV.A[k]);
  document.querySelectorAll("[data-m]").forEach(b=>b.classList.toggle("on",b.dataset.m===k));
  document.getElementById("mName").textContent=m.n;document.getElementById("mWhy").textContent=m.why;
  document.getElementById("steps").innerHTML=m.steps.map((s,j)=>`<li data-st="${j}">${s}</li>`).join("");
- document.querySelectorAll("[data-st]").forEach(li=>li.onclick=()=>{const j=m.fr.findIndex(f=>f.s===+li.dataset.st);if(j>=0){i=j;t=0;play=false;ui()}});
- document.getElementById("tips").innerHTML=m.tips.map(x=>`<div class="tip">✅<span>${x}</span></div>`).join("");
- m.trail=[];for(let k2=0;k2<m.fr.length-1;k2++)for(let u=0;u<1;u+=.1)m.trail.push(lerpP(m.fr[k2].B,m.fr[k2+1].B,ease(u)));ui()}
-const ease=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2,lerp=(a,b,u)=>a+(b-a)*u,lerpP=(a,b,u)=>[lerp(a[0],b[0],u),lerp(a[1],b[1],u),lerp(a[2]||0,b[2]||0,u)];
-function lerpA(a,b,u){let d=b-a;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return a+d*u}
-function state(){const m=M[cur],A=m.fr[i],B=m.fr[Math.min(i+1,m.fr.length-1)],u=ease(Math.min(1,t/B.d));
- return{b:[lerp(A.b[0],B.b[0],u),lerp(A.b[1],B.b[1],u),lerpA(A.b[2],B.b[2],u)],L:lerpP(A.L,B.L,u),R:lerpP(A.R,B.R,u),B:lerpP(A.B,B.B,u),hl:u>.5?B.hl:A.hl,s:u>.5?B.s:A.s,def:A.def&&B.def?lerpP(A.def,B.def,u):A.def||B.def}}
-let ballSpin=0,lastB=null;
-let cam=null;
-function draw(){const m=M[cur],S=state(),z=m.zoom||1.8;
- let tx,ty;if(m.cones){tx=180;ty=200}else{tx=(S.b[0]*2+S.B[0])/3;ty=(S.b[1]*2+S.B[1])/3-(m.zoom>2?4:28);if(S.def&&!m.zoom){tx=(tx*2+S.def[0])/3;ty=Math.min(ty,(ty*2+S.def[1])/3)}}
- if(!cam||cam.k!==cur)cam={x:tx,y:ty,k:cur};else{cam.x+=(tx-cam.x)*.08;cam.y+=(ty-cam.y)*.08}
- g.setTransform(2*z,0,0,2*z,2*(180-cam.x*z),2*(165-cam.y*z));
- // pitch
- g.fillStyle="#1f7a46";g.fillRect(-400,-400,1200,1200);for(let k=-10;k<24;k++){g.fillStyle=k%2?"#228250":"#1d7343";g.fillRect(-400,k*H/8,1200,H/8)}
- g.strokeStyle="#ffffff30";g.lineWidth=2;g.beginPath();g.arc(180,H+30,90,Math.PI,2*Math.PI);g.stroke();
- // cones
- (m.cones||[]).forEach(([x,y])=>{g.fillStyle="#0004";g.beginPath();g.ellipse(x+3,y+4,9,6,0,0,7);g.fill();g.fillStyle="#ff8a1f";g.beginPath();g.moveTo(x,y-11);g.lineTo(x+9,y+7);g.lineTo(x-9,y+7);g.closePath();g.fill();g.fillStyle="#fff";g.fillRect(x-5,y-2,10,3)});
- // ball trail
- g.setLineDash([3,5]);g.strokeStyle="#ffffffaa";g.lineWidth=2;g.beginPath();m.trail.forEach((p,k)=>k?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();g.setLineDash([]);
- // defender
- if(S.def){const[x,y]=S.def;g.fillStyle="#0005";g.beginPath();g.ellipse(x+3,y+5,24,13,0,0,7);g.fill();g.fillStyle="#7a1d2a";g.beginPath();g.ellipse(x,y,24,12,0,0,7);g.fill();g.fillStyle="#e7b98f";g.beginPath();g.arc(x,y,9,0,7);g.fill();g.fillStyle="#2b1a12";g.beginPath();g.arc(x,y-1,8,Math.PI,2*Math.PI);g.fill();
-  g.fillStyle="#fff";g.font="900 10px system-ui";g.textAlign="center";g.fillText("DEFENDER",x,y-20)}
- // body
- const[bx,by,ba]=S.b;foot(S.L,ba,"#4aa8ff","L",S.hl==="L");foot(S.R,ba,"#ff5a5f","R",S.hl==="R");
- g.save();g.translate(bx,by);g.rotate(ba);g.translate(0,9);g.fillStyle="#0004";g.beginPath();g.ellipse(3,5,22,11,0,0,7);g.fill();
- g.fillStyle="#f4f4f4";g.beginPath();g.ellipse(0,0,22,11,0,0,7);g.fill();g.fillStyle="#c6ff3d";g.fillRect(-22,-1,44,3);
- g.fillStyle="#7b4a2e";g.beginPath();g.arc(0,0,9,0,7);g.fill();g.fillStyle="#24140c";g.beginPath();g.arc(0,1.5,8.5,0,Math.PI,false);g.fill();
- g.fillStyle="#7b4a2e";g.beginPath();g.moveTo(-3,-8);g.lineTo(3,-8);g.lineTo(0,-13);g.fill();g.restore();
- // ball (drawn under a lifted foot that's on top of it)
- const[x,y]=S.B;if(lastB)ballSpin+=Math.hypot(x-lastB[0],y-lastB[1])/11;lastB=[x,y];
- g.fillStyle="#0005";g.beginPath();g.ellipse(x+3,y+4,11,7,0,0,7);g.fill();g.fillStyle="#fff";g.beginPath();g.arc(x,y,11,0,7);g.fill();g.strokeStyle="#222";g.lineWidth=1;g.stroke();
- g.save();g.beginPath();g.arc(x,y,11,0,7);g.clip();g.fillStyle="#222";for(let k=0;k<5;k++){const a=ballSpin+k*1.2566;g.beginPath();g.arc(x+Math.cos(a)*8,y+Math.sin(a)*8,3.2,0,7);g.fill()}g.beginPath();g.arc(x,y,3.6,0,7);g.fill();g.restore();
- // re-draw lifted feet on top of the ball
- if(S.L[2]>.5)foot(S.L,ba,"#4aa8ff","L",S.hl==="L",true);if(S.R[2]>.5)foot(S.R,ba,"#ff5a5f","R",S.hl==="R",true);
- g.setTransform(2,0,0,2,0,0);ui(S)}
-function foot(p,a,col,lab,hl,top){const[x,y,l]=p,sc=1+.18*l;g.save();g.translate(x,y);g.rotate(a);
- if(!top){g.fillStyle="#0005";g.beginPath();g.ellipse(2+5*l,4+6*l,6,12,0,0,7);g.fill()}
- g.scale(sc,sc);if(hl){g.shadowColor="#fffb3d";g.shadowBlur=16}g.fillStyle=col;g.beginPath();g.moveTo(0,-14);g.bezierCurveTo(7,-14,7,-2,6,6);g.bezierCurveTo(6,12,-6,12,-6,6);g.bezierCurveTo(-7,-2,-7,-14,0,-14);g.fill();
- g.shadowBlur=0;if(hl){g.strokeStyle="#fffb3d";g.lineWidth=2.5;g.stroke()}g.fillStyle="#fff";g.font="900 9px system-ui";g.textAlign="center";g.fillText(lab,0,3);g.restore()}
-let lastS=-1;
-function ui(S){S=S||state();const m=M[cur];document.getElementById("cap").textContent=m.steps[S.s];document.getElementById("stepn").textContent=`STEP ${S.s+1}/${m.steps.length}`;
- document.getElementById("spdl").textContent=play?(spd<1?(spd===.25?"🐢 ¼×":"½×"):"1×"):"⏸ paused";document.getElementById("bPlay").textContent=play?"⏸ Pause":"▶ Play";
- if(S.s!==lastS){lastS=S.s;document.querySelectorAll("[data-st]").forEach(li=>li.classList.toggle("on",+li.dataset.st===S.s))}
- document.querySelectorAll("[data-s]").forEach(b=>b.classList.toggle("on",+b.dataset.s===spd))}
-function loop(now){const dt=Math.min(60,now-last);last=now;const m=M[cur];
- if(play){t+=dt*spd;while(t>=(m.fr[Math.min(i+1,m.fr.length-1)].d)){t-=m.fr[Math.min(i+1,m.fr.length-1)].d;i++;if(i>=m.fr.length-1){i=0;t=-700;lastB=null;break}}}
- if(t<0&&play){const keep=t;t=0;draw();t=keep}else draw();requestAnimationFrame(loop)}
-// step controls jump between steps
-function jump(dir){const m=M[cur],s=state().s,target=Math.max(0,Math.min(m.steps.length-1,s+dir)),j=m.fr.findIndex(f=>f.s===target);if(j>=0){i=Math.max(0,j-(j>0?1:0));t=m.fr[Math.min(i+1,m.fr.length-1)].d;if(j===0){i=0;t=0}}play=false;lastB=null}
-document.getElementById("bPlay").onclick=()=>{play=!play};document.getElementById("bPrev").onclick=()=>jump(-1);document.getElementById("bNext").onclick=()=>jump(1);
-document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{spd=+b.dataset.s;play=true});
-pick(cur);requestAnimationFrame(loop);
+ document.getElementById("tips").innerHTML=m.tips.map(x=>`<div style="margin:6px 0">✅ ${x}</div>`).join("");
+ if(P)P.stop();P=MV.player(document.getElementById("stage"),m,{onStep:s=>document.querySelectorAll("[data-st]").forEach(li=>li.classList.toggle("on",+li.dataset.st===s))});
+ document.querySelectorAll("[data-st]").forEach(li=>li.onclick=()=>P.goStep(+li.dataset.st))}
+pick(cur);
 </script></body></html>

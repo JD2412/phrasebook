@@ -67,6 +67,8 @@ ul.tips{padding-left:1.1em;margin:.3em 0}ul.tips li{margin:.3em 0}
 .pl-top{display:flex;justify-content:space-between;align-items:center}
 .pl-mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
 .timer{position:relative;width:min(70vw,300px);aspect-ratio:1}
+#plMv:not(:empty)+.timer{width:min(36vw,150px)}#plMv:not(:empty)+.timer .t{font-size:2.2em}
+ol.steps li.mvon{background:#c6ff3d1f;border-radius:10px;color:#fff}
 .timer svg{width:100%;height:100%;transform:rotate(-90deg)}
 .timer .t{position:absolute;inset:0;display:grid;place-items:center;font-size:3.6em;font-weight:900;font-variant-numeric:tabular-nums}
 .phase{font-weight:900;letter-spacing:2px;text-transform:uppercase;font-size:.9em;padding:.3em .9em;border-radius:99px}
@@ -148,6 +150,7 @@ a{color:var(--acc)}
 <script src="data2.js"></script>
 <script src="learn.js"></script>
 <script src="academy.js"></script>
+<script src="moves.js"></script>
 <script>
 "use strict";
 /* ============================================================
@@ -542,7 +545,7 @@ const MVMAP={toetaps:"toetaps",solerolls:"solerolls",insideout:"insideout",vpull
 function openDrill(id){const d=D[id],C=CATS[d.c];
  openSheet(`<div class="row sp"><div><span class="pill" style="color:${C.col}">${C.ic} ${C.n}</span> <span class="lvl lvl${d.l}">${["","Easy","Medium","Hard"][d.l]}</span></div><button class="fav" id="favB">${S.favs.includes(id)?"⭐":"☆"}</button></div>
  <h2 style="margin:10px 0 6px">${esc(d.n)}</h2><div class="mut">${esc(d.d)}</div>${d.use?`<div class="card sm" style="margin:10px 0 0;padding:10px 12px">🎮 <b>When to use it:</b> ${esc(d.use)}</div>`:""}${IDOLS.filter(i=>i.sig.includes(id)).length?`<div class="xs mut" style="margin-top:8px">⭐ Signature skill of: ${IDOLS.filter(i=>i.sig.includes(id)).map(i=>i.n).join(", ")}</div>`:""}
- <canvas class="pitch" id="pitch" style="margin:14px 0"></canvas>${MVMAP[id]?`<a class="btn big" href="moves.html#${MVMAP[id]}" style="text-decoration:none;color:#06210f;background:linear-gradient(135deg,#ffd23f,#ff9f1c);border:0;margin:-4px 0 12px">🎬 Watch it step by step (slow motion)</a>`:""}
+ <div id="mvBox" style="margin:14px 0 6px"></div><div class="xs mut" style="margin-bottom:10px;text-align:center">🎬 Watch it step by step: 🐢 for super slow, ⏮ ⏭ for one step at a time</div>
  <div class="grid3"><div class="stat"><b>${d.s}×</b><span>Sets</span></div><div class="stat"><b>${d.w}s</b><span>Work</span></div><div class="stat"><b>${d.r}s</b><span>Rest</span></div></div>
  <div style="margin:10px 0">${d.eq.length?d.eq.map(e=>`<span class="tag">${{ball:"⚽ Ball",cones:"🔶 Cones",wall:"🧱 Wall",goal:"🥅 Goal",partner:"🧑‍🤝‍🧑 Partner",ladder:"🪜 Ladder"}[e]}</span>`).join(""):`<span class="tag">No equipment</span>`}<span class="tag">📐 ${d.sp}</span></div>
  <div class="sec" style="margin-top:6px">How to do it</div><ol class="steps">${d.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>
@@ -550,7 +553,8 @@ function openDrill(id){const d=D[id],C=CATS[d.c];
  ${d.mistakes.length?`<div class="sec">Common mistakes</div><ul class="tips">${d.mistakes.map(s=>`<li>⚠️ ${esc(s)}</li>`).join("")}</ul>`:""}
  ${d.var.length?`<div class="sec">Make it harder</div><ul class="tips">${d.var.map(s=>`<li>⬆️ ${esc(s)}</li>`).join("")}</ul>`:""}
  <button class="btn pri big" id="doDrill" style="margin-top:14px">▶ Do this drill · ${fmt(d.s*(d.w+d.r))}</button>`);
- stopAnim=pitchAnim($("#pitch"),d);
+ {const mv=MV.forDrill(d),own=!mv.key,lis=()=>document.querySelectorAll("#sheetIn ol.steps li");const pl=MV.player($("#mvBox"),mv,{onStep:s=>{if(own)lis().forEach((li,k)=>li.classList.toggle("mvon",k===s))}});stopAnim=()=>pl.stop();
+  if(own)lis().forEach((li,k)=>{li.style.cursor="pointer";li.onclick=()=>pl.goStep(k)})}
  $("#favB").onclick=()=>{S.favs=S.favs.includes(id)?S.favs.filter(x=>x!==id):[...S.favs,id];save();$("#favB").textContent=S.favs.includes(id)?"⭐":"☆";toast(S.favs.includes(id)?"Saved to ⭐":"Removed")};
  $("#doDrill").onclick=()=>{closeSheet();startSession([id],"single")};
 }
@@ -584,6 +588,7 @@ function drawPlayer(){const s=P.steps[P.i];
  <div class="pl-mid">
   <span class="phase" id="plPh"></span>
   <h2 id="plName" style="font-size:1.6em"></h2><div class="mut sm" id="plSub"></div>
+  <div id="plMv" style="width:min(80vw,340px)"></div>
   <div class="timer"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" stroke="#ffffff14" stroke-width="7" fill="none"/><circle id="plRing" cx="50" cy="50" r="44" stroke="#c6ff3d" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="276.5"/></svg><div class="t kbd" id="plT"></div></div>
   <div class="card sm" id="plTip" style="max-width:520px;margin:0"></div>
  </div>
@@ -595,6 +600,7 @@ function drawPlayer(){const s=P.steps[P.i];
  $("#plInfo").onclick=()=>{P.run=false;$("#plPause").textContent="▶ Resume";openDrill(P.steps[P.i].d.id)};
 }
 function updPlayer(){const s=P.steps[P.i];if(!s)return;
+ if(P.mvId!==s.d.id&&$("#plMv")){if(P.mv)P.mv.stop();P.mvId=s.d.id;P.mv=MV.player($("#plMv"),MV.forDrill(s.d),{compact:true,speed:.5})}
  const ph=$("#plPh");ph.className="phase ph-"+s.t;ph.textContent=s.t==="work"?"Work":s.t==="rest"?"Rest":"Get ready";
  $("#plName").textContent=s.t==="rest"&&P.steps[P.i+1]&&P.steps[P.i+1].d!==s.d?"Next: "+P.steps[P.i+1].d.n:s.d.n;
  $("#plSub").textContent=s.t==="prep"?`${s.d.s} sets × ${s.d.w}s`:`Set ${s.set} of ${s.d.s}`;
@@ -604,8 +610,8 @@ function updPlayer(){const s=P.steps[P.i];if(!s)return;
  const di=P.ids.indexOf(s.d.id);$("#plCount").textContent=`Drill ${di+1}/${P.ids.length} · ${fmt(P.total-P.done)} left`;
  const tip=s.t==="work"?s.d.tips[(s.set-1)%s.d.tips.length]:s.t==="prep"?s.d.steps.join(" → "):"Breathe. Sip water. "+(s.d.var[0]?"Next level: "+s.d.var[0]:"");
  const el=$("#plTip");if(el.dataset.v!==tip){el.dataset.v=tip;el.textContent=(s.t==="work"?"✅ ":s.t==="prep"?"📋 ":"💧 ")+tip}}
-function endPlayer(){if(P)cancelAnimationFrame(P.raf);P=null;$("#player").classList.remove("on");keepAwake(false);try{speechSynthesis.cancel()}catch(e){}render()}
-function finishSession(partial){cancelAnimationFrame(P.raf);const sec=Math.round(P.done),ids=P.ids,kind=P.kind;
+function endPlayer(){if(P){cancelAnimationFrame(P.raf);if(P.mv)P.mv.stop()}P=null;$("#player").classList.remove("on");keepAwake(false);try{speechSynthesis.cancel()}catch(e){}render()}
+function finishSession(partial){cancelAnimationFrame(P.raf);if(P.mv)P.mv.stop();const sec=Math.round(P.done),ids=P.ids,kind=P.kind;
  const gained={};ids.forEach(id=>{const d=D[id];const sets=P.steps.filter((s,i)=>s.t==="work"&&s.d===d&&(i<P.i||!partial)).length;const xp=sets*d.w/6*(1+(d.l-1)*.3);gained[d.c]=(gained[d.c]||0)+xp});
  say(partial?"Session saved. Nice work.":"Session complete! Great work.");beep(1320,.2,.25);setTimeout(()=>beep(1760,.3,.25),220);keepAwake(false);
  const before=Object.fromEntries(Object.keys(gained).map(k=>[k,lvlOf(S.xp[k])]));
