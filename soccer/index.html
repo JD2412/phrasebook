@@ -452,6 +452,7 @@ function viewHome(){
 function viewDrills(){
  const L=DRILLS.filter(d=>(filt.cat==="all"||(filt.cat==="fav"?S.favs.includes(d.id):d.c===filt.cat))&&(!filt.lvl||d.l===filt.lvl)&&(filt.eq==="all"||(filt.eq==="none"?d.eq.filter(e=>e!=="ball").length===0:true))&&(!filt.q||(d.n+" "+d.d+" "+CATS[d.c].n).toLowerCase().includes(filt.q.toLowerCase())));
  return header(`${DRILLS.length} drills`)+`
+ <a href="moves.html" class="card row sp" style="text-decoration:none;color:#1a0f00;background:linear-gradient(135deg,#ffd23f,#ff9f1c);border:0;padding:12px 14px"><div><b>🎬 Move Studio</b><div class="xs" style="opacity:.8">See skills step by step in slow motion</div></div><b style="font-size:1.4em">▶</b></a>
  <input id="q" placeholder="🔎 Search drills — e.g. 'weak foot', 'turn', 'wall'" value="${esc(filt.q)}" style="margin-bottom:10px">
  <div class="chips" style="margin-bottom:8px">${[["all","All"],["fav","⭐ Saved"],...Object.entries(CATS).map(([k,c])=>[k,c.ic+" "+c.n])].map(([k,n])=>`<button class="chip ${filt.cat===k?"on":""}" data-cat="${k}">${n}</button>`).join("")}</div>
  <div class="chips" style="margin-bottom:12px">${[[0,"Any level"],[1,"Easy"],[2,"Medium"],[3,"Hard"]].map(([k,n])=>`<button class="chip ${filt.lvl===k?"on":""}" data-lvl="${k}">${n}</button>`).join("")}<button class="chip ${filt.eq==="none"?"on":""}" data-eq="${filt.eq==="none"?"all":"none"}">🎒 Ball only</button></div>
@@ -537,10 +538,11 @@ function closeSheet(){$("#sheet").classList.remove("on");if(stopAnim){stopAnim()
 $("#sheet").addEventListener("click",e=>{if(e.target.id==="sheet")closeSheet()});
 {let y0=null;const el=$("#sheetIn");el.addEventListener("touchstart",e=>{y0=el.scrollTop<=0?e.touches[0].clientY:null},{passive:true});el.addEventListener("touchmove",e=>{if(y0==null)return;const dy=e.touches[0].clientY-y0;if(dy>0)el.style.transform=`translateY(${dy}px)`},{passive:true});el.addEventListener("touchend",e=>{if(y0==null)return;const dy=e.changedTouches[0].clientY-y0;el.style.transform="";y0=null;if(dy>90)closeSheet()})}
 
+const MVMAP={toetaps:"toetaps",solerolls:"solerolls",insideout:"insideout",vpull:"vpull",cones_slalom:"slalom",gates:"slalom",turns:"cruyff",cruyff:"cruyff",dragback:"dragback",fake:"stepover",stepover:"stepover",scissors:"scissors",croqueta:"croqueta",outsidecut:"hook"};
 function openDrill(id){const d=D[id],C=CATS[d.c];
  openSheet(`<div class="row sp"><div><span class="pill" style="color:${C.col}">${C.ic} ${C.n}</span> <span class="lvl lvl${d.l}">${["","Easy","Medium","Hard"][d.l]}</span></div><button class="fav" id="favB">${S.favs.includes(id)?"⭐":"☆"}</button></div>
  <h2 style="margin:10px 0 6px">${esc(d.n)}</h2><div class="mut">${esc(d.d)}</div>${d.use?`<div class="card sm" style="margin:10px 0 0;padding:10px 12px">🎮 <b>When to use it:</b> ${esc(d.use)}</div>`:""}${IDOLS.filter(i=>i.sig.includes(id)).length?`<div class="xs mut" style="margin-top:8px">⭐ Signature skill of: ${IDOLS.filter(i=>i.sig.includes(id)).map(i=>i.n).join(", ")}</div>`:""}
- <canvas class="pitch" id="pitch" style="margin:14px 0"></canvas>
+ <canvas class="pitch" id="pitch" style="margin:14px 0"></canvas>${MVMAP[id]?`<a class="btn big" href="moves.html#${MVMAP[id]}" style="text-decoration:none;color:#06210f;background:linear-gradient(135deg,#ffd23f,#ff9f1c);border:0;margin:-4px 0 12px">🎬 Watch it step by step (slow motion)</a>`:""}
  <div class="grid3"><div class="stat"><b>${d.s}×</b><span>Sets</span></div><div class="stat"><b>${d.w}s</b><span>Work</span></div><div class="stat"><b>${d.r}s</b><span>Rest</span></div></div>
  <div style="margin:10px 0">${d.eq.length?d.eq.map(e=>`<span class="tag">${{ball:"⚽ Ball",cones:"🔶 Cones",wall:"🧱 Wall",goal:"🥅 Goal",partner:"🧑‍🤝‍🧑 Partner",ladder:"🪜 Ladder"}[e]}</span>`).join(""):`<span class="tag">No equipment</span>`}<span class="tag">📐 ${d.sp}</span></div>
  <div class="sec" style="margin-top:6px">How to do it</div><ol class="steps">${d.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>
