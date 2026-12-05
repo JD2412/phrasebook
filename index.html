@@ -1622,11 +1622,29 @@ function songWordSheet(x,c,wEl){const w=wEl.dataset.w.replace(/[^\p{L}\p{N}'’-
 
 /* ---------- find the real lyrics online (LRCLIB, a free open lyrics library). Saved with the song, so they work offline after ---------- */
 function parseLRC(t){const out=[];for(const raw of String(t||"").split(/\r?\n/)){const ms=[...raw.matchAll(/\[(\d+):(\d+(?:[.:]\d+)?)\]/g)];const txt=raw.replace(/\[[^\]]*\]/g,"").trim();if(!ms.length||!txt)continue;for(const m of ms)out.push([+m[1]*60+parseFloat(m[2].replace(":",".")),txt])}return out.sort((a,b)=>a[0]-b[0])}
-function findLyrics(x,c){const au=c.querySelector("audio"),dur=au&&isFinite(au.duration)?au.duration:0;const q0=x.name.replace(/\b(official|video|audio|lyrics?|letra|clipe|clip|hd|4k|mp3|m4a)\b/gi,"").replace(/[\(\[].*?[\)\]]/g,"").replace(/\s+/g," ").trim();
+/* YouTube titles carry junk ("y2mate.com - ", "(Official Music Video)", "[4K]", "_1080p", "ft. X", "| Channel"): strip it, then search LRCLIB several ways until something matches */
+function ytClean(n){let s=String(n||"").replace(/\.(mp3|m4a|aac|wav|ogg|webm|mp4|opus)$/i,"");
+ s=s.replace(/^\s*(y2mate(\.com|\.is)?|ytmp3(\.cc)?|savefrom(\.net)?|ssyoutube|yt1s(\.com)?|x2download(\.com)?|snaptube|mp3juices?|onlymp3|320ytmp3|tomp3(\.cc)?|loader\.to|notube(\.\w+)?|cnvmp3)\s*[-–—_:|]*\s*/i,"");
+ s=s.replace(/_(\d{3,4}p|\d+k(bps)?|hd|hq)\b/gi," ").replace(/[_]+/g," ");
+ s=s.replace(/[\(\[\{【「][^\)\]\}】」]*[\)\]\}】」]/g," ");
+ s=s.replace(/\s[|｜•·]\s.*$/,"");
+ s=s.replace(/\b(music|musical)\s+(video|vídeo|clip)\b/gi," ").replace(/\b(official|oficial|officiel|video|vídeo|vidéo|videoclip|clipe?|audio|áudio|lyrics?|letra|paroles|legendad[oa]|traduç[aã]o|tradu[cç]ci[oó]n|visuali[sz]er|lyric|en vivo|ao vivo|hd|hq|4k|8k|1080p|720p|remaster(ed)?|mp3|m4a|vevo|topic)\b/gi," ");
+ s=s.replace(/\s(ft\.?|feat\.?|featuring|x)\s.*?(?=\s[-–—]\s|$)/i," ");
+ s=s.replace(/[#@][A-Za-z]\w*/g," ").replace(/[\u{1F000}-\u{1FFFF}☀-➿]/gu," ");
+ s=s.replace(/\s*[-–—]\s*/g," - ").replace(/^\s*-\s*|\s*-\s*$/g,"").replace(/\s+/g," ").trim();return s}
+async function lrcSearch(q){const seen=new Set(),out=[];let reached=false,lastErr=null;
+ const get=async(qs)=>{try{const r=await fetch("https://lrclib.net/api/search?"+qs);if(!r.ok)throw new Error("HTTP "+r.status);reached=true;const L=await r.json();for(const v of(Array.isArray(L)?L:[]))if(v&&!seen.has(v.id)){seen.add(v.id);out.push(v)}}catch(e){lastErr=e}};
+ const c=ytClean(q),parts=c.split(" - ").map(z=>z.trim()).filter(Boolean),tries=[];
+ tries.push("q="+encodeURIComponent(q));if(c&&c!==q)tries.push("q="+encodeURIComponent(c));
+ if(parts.length>=2){const a=parts[0],t=parts.slice(1).join(" ");tries.push("track_name="+encodeURIComponent(t)+"&artist_name="+encodeURIComponent(a));tries.push("track_name="+encodeURIComponent(a)+"&artist_name="+encodeURIComponent(t));tries.push("q="+encodeURIComponent(a+" "+t));tries.push("track_name="+encodeURIComponent(t))}
+ else if(c)tries.push("track_name="+encodeURIComponent(c));
+ for(const tq of tries){await get(tq);if(out.filter(v=>v.syncedLyrics||v.plainLyrics).length>=3)break}
+ if(!reached)throw lastErr||new Error("offline");return out}
+function findLyrics(x,c){const au=c.querySelector("audio"),dur=au&&isFinite(au.duration)?au.duration:0;const q0=ytClean(x.name);
  openSheet(`<div class="wd"><b style="font-size:22px">🔎 Find the real lyrics</b></div><p class="note" style="margin:4px 0 10px">Type the song name (and the singer if you know it). Lyrics come from LRCLIB, a free lyrics library, and are saved with your song so they work offline after.</p><input class="nm" id="lyrQ" value="${esc(q0)}" aria-label="Song name and singer"><div class="row"><button class="btn go" data-k="search">Search</button><button class="btn sm" data-k="x">Cancel</button></div><div id="lyrRes" style="margin-top:12px;display:grid;gap:8px"></div>`,
  async(k,b)=>{if(k==="x"){closeSheet();return}
   if(k==="search"){const q=$("lyrQ").value.trim(),box=$("lyrRes");if(!q)return;box.innerHTML='<p class="note">Searching…</p>';
-   try{const r=await fetch("https://lrclib.net/api/search?q="+encodeURIComponent(q));if(!r.ok)throw new Error("HTTP "+r.status);let L=await r.json();L=(Array.isArray(L)?L:[]).filter(v=>v&&(v.syncedLyrics||v.plainLyrics)&&!v.instrumental);
+   try{let L=await lrcSearch(q);L=L.filter(v=>v&&(v.syncedLyrics||v.plainLyrics)&&!v.instrumental);
     if(dur)L.sort((a,b2)=>Math.abs((a.duration||0)-dur)-Math.abs((b2.duration||0)-dur)-(b2.syncedLyrics?3:0)+(a.syncedLyrics?3:0));
     findLyrics._L=L.slice(0,8);if(!findLyrics._L.length){box.innerHTML='<p class="note">No lyrics found. Try the exact title, or add the singer\'s name.</p>';return}
     box.innerHTML=findLyrics._L.map((v,i)=>`<button class="btn" data-k="pick${i}" style="text-align:start;display:block;width:100%;height:auto;padding:10px 14px;line-height:1.3"><b>${esc(v.trackName||"")}</b> · ${esc(v.artistName||"")}<br><small style="opacity:.75">${v.duration?fmtT(v.duration):""}${v.syncedLyrics?" · ⏱ timed: lights up with the song":" · words only"}${dur&&v.duration&&Math.abs(v.duration-dur)<4?" · ✓ same length as your song":""}</small></button>`).join("")}
