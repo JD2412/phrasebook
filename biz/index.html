@@ -7,70 +7,112 @@
 <title>Boss Mode</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-:root{--bg:#0f1b2d;--card:#18273d;--card2:#203350;--txt:#eef3fb;--mut:#9fb0c8;--g:#3ddc84;--r:#ff5a5f;--y:#ffd23f;--b:#4aa8ff;--p:#a77bff}
-html,body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
-body{padding:calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 84px)}
+:root{--bg:#0b1020;--bg2:#121a33;--card:#161f3bcc;--card2:#22305a;--line:#ffffff14;--txt:#f1f4ff;--mut:#a3aed0;--g:#34d399;--r:#fb7185;--y:#fcd34d;--b:#60a5fa;--p:#a78bfa;--o:#fb923c;
+ --rd:"SF Pro Rounded",ui-rounded,"Nunito","Segoe UI Rounded",system-ui,sans-serif}
+html,body{margin:0;color:var(--txt);font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+html{background:var(--bg)}
+body{min-height:100vh;padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 92px);max-width:680px;margin:0 auto;
+ background:radial-gradient(900px 500px at 110% -10%,#6d28d955,transparent 60%),radial-gradient(700px 500px at -20% 10%,#0ea5e940,transparent 60%),radial-gradient(800px 600px at 50% 120%,#10b98130,transparent 60%),var(--bg);background-attachment:fixed}
 button{font-family:inherit;touch-action:manipulation;cursor:pointer}
-h1,h2,h3{margin:0}h2{font-size:20px}h3{font-size:16px}
-.top{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
-.chip{background:var(--card);border-radius:12px;padding:6px 10px;font-weight:800;font-size:14px;white-space:nowrap}
-.cash{font-size:20px;color:var(--g)}.cash.neg{color:var(--r)}
-.card{background:var(--card);border-radius:18px;padding:14px;margin:10px 0}
-.card.hi{background:linear-gradient(135deg,#21406b,#2a2050)}
+h1,h2,h3{margin:0;font-family:var(--rd);letter-spacing:-.01em}h1{font-size:28px;font-weight:900}h2{font-size:21px;font-weight:900}h3{font-size:16px;font-weight:800}
+.top{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.chip{background:#ffffff12;border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-weight:800;font-size:13px;white-space:nowrap;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.cash{font-size:16px;color:var(--g)}.cash.neg{color:var(--r)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin:12px 0;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px #0004;animation:rise .35s ease both}
+.card.hi{background:linear-gradient(135deg,#3b2a8acc,#1e3a8acc 60%,#0e7490cc);border-color:#ffffff22}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .mut{color:var(--mut);font-size:13px}.small{font-size:12px}
 .row{display:flex;gap:8px;align-items:center}.sp{justify-content:space-between}.wrap{flex-wrap:wrap}
-.btn{border:0;border-radius:14px;padding:12px 16px;font-weight:800;font-size:16px;background:var(--card2);color:var(--txt)}
-.btn.go{background:linear-gradient(90deg,#2fbf71,#21a3c7);width:100%;font-size:19px;padding:16px}
-.btn.sm{padding:7px 12px;font-size:14px;border-radius:11px}.btn.y{background:var(--y);color:#222}.btn:disabled{opacity:.4}
+.btn{border:0;border-radius:14px;padding:12px 16px;font-weight:800;font-size:16px;background:#ffffff14;color:var(--txt);transition:transform .1s}
+.btn:active,.opt:active,.les:active,.course:active{transform:scale(.97)}
+.btn.go{background:linear-gradient(90deg,#10b981,#06b6d4);width:100%;font-size:18px;padding:16px;box-shadow:0 8px 24px #10b98140;font-family:var(--rd)}
+.btn.sm{padding:8px 13px;font-size:14px;border-radius:12px}.btn.y{background:linear-gradient(90deg,#fcd34d,#fb923c);color:#1a1300}.btn:disabled{opacity:.4}
 .step{display:flex;align-items:center;gap:6px}.step b{min-width:56px;text-align:center;font-size:18px}
-.step button{width:40px;height:40px;border-radius:12px;border:0;background:var(--card2);color:#fff;font-size:20px;font-weight:900}
+.step button{width:40px;height:40px;border-radius:12px;border:0;background:#ffffff14;color:#fff;font-size:20px;font-weight:900}
 input[type=range]{width:100%;accent-color:var(--y);height:30px}
-.dec{margin:12px 0 4px}.dec .lab{display:flex;justify-content:space-between;align-items:baseline;font-weight:800}
+.dec{margin:14px 0 4px}.dec .lab{display:flex;justify-content:space-between;align-items:baseline;font-weight:800}
 .dec .lab b{font-size:20px;color:var(--y)}
-.hint{background:#ffd23f1a;border-left:4px solid var(--y);border-radius:10px;padding:8px 10px;font-size:13px;margin-top:6px}
+.hint{background:#fcd34d14;border:1px solid #fcd34d33;border-radius:12px;padding:9px 11px;font-size:13px;margin-top:6px}
 .good{color:var(--g)}.bad{color:var(--r)}
-nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#0b1422ee;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:6px 6px calc(env(safe-area-inset-bottom) + 6px);border-top:1px solid #ffffff14;z-index:5}
-nav button{flex:1;border:0;background:none;color:var(--mut);font-size:11px;font-weight:700;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:2px}
-nav button i{font-style:normal;font-size:22px}nav button.on{color:#fff}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 10px);width:min(94vw,560px);display:flex;background:#0f1630e6;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);padding:6px;border:1px solid #ffffff1c;border-radius:24px;z-index:5;box-shadow:0 12px 40px #0008}
+nav button{flex:1;border:0;background:none;color:var(--mut);font-size:10.5px;font-weight:800;padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:18px;transition:.2s}
+nav button i{font-style:normal;font-size:21px}nav button.on{color:#fff;background:linear-gradient(135deg,#7c3aed66,#0891b266)}
 .tab{display:none}.tab.on{display:block}
-.les{display:flex;gap:12px;align-items:center;cursor:pointer}.les .ic{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;background:var(--card2);flex:none}
-.les.done .ic{background:#3ddc8433}.les.lock{opacity:.45}
-.pbar{height:8px;background:#ffffff14;border-radius:8px;overflow:hidden}.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--g),var(--b));border-radius:8px}
-#sheet{position:fixed;inset:0;background:#000a;z-index:10;display:none;align-items:flex-end;justify-content:center}#sheet.on{display:flex}
-#sheet .in{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom) + 18px)}
-.opt{display:block;width:100%;text-align:left;margin:6px 0;background:var(--card);border:2px solid transparent;color:var(--txt);border-radius:14px;padding:12px;font-size:15px;font-weight:600}
-.opt.right{border-color:var(--g);background:#3ddc8422}.opt.wrong{border-color:var(--r);background:#ff5a5f22}
-table{width:100%;border-collapse:collapse;font-size:14px}td{padding:5px 2px;border-bottom:1px solid #ffffff10}td:last-child{text-align:right;font-weight:800}
-.big{font-size:30px;font-weight:900}
-.street{position:relative;height:120px;background:linear-gradient(#7cc6ff,#bfe6ff 60%,#8a8f98 60%,#6f747c);border-radius:16px;overflow:hidden;margin:8px 0}
-.street .shop{position:absolute;right:14px;bottom:30px;font-size:46px}.street .cust{position:absolute;bottom:22px;font-size:26px;transition:left linear}
+.les{display:flex;gap:12px;align-items:center;cursor:pointer}.les .ic{width:48px;height:48px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:24px;background:#ffffff12;flex:none}
+.les.done .ic{background:#34d39933}.les.lock{opacity:.45}
+.pbar{height:8px;background:#ffffff14;border-radius:8px;overflow:hidden}.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--g),var(--b),var(--p));border-radius:8px;transition:width .6s}
+#sheet{position:fixed;inset:0;background:#05081499;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:10;display:none;align-items:flex-end;justify-content:center}#sheet.on{display:flex}
+#sheet .in{background:linear-gradient(#141c38,#0b1020);border:1px solid #ffffff1a;border-bottom:0;width:100%;max-width:640px;max-height:94vh;overflow:auto;border-radius:28px 28px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom) + 18px);animation:up .3s cubic-bezier(.2,.9,.3,1.1)}
+@keyframes up{from{transform:translateY(40px);opacity:.3}to{transform:none;opacity:1}}
+.opt{display:flex;gap:10px;align-items:center;width:100%;text-align:left;margin:8px 0;background:#ffffff0d;border:2px solid #ffffff14;color:var(--txt);border-radius:16px;padding:13px;font-size:15px;font-weight:650;transition:.15s}
+.opt .L{flex:none;width:28px;height:28px;border-radius:9px;background:#ffffff18;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px}
+.opt.right{border-color:var(--g);background:#34d39922;animation:pop .3s}.opt.wrong{border-color:var(--r);background:#fb718522;animation:shake .35s}
+@keyframes pop{50%{transform:scale(1.03)}}@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+table{width:100%;border-collapse:collapse;font-size:14px}td{padding:6px 2px;border-bottom:1px solid #ffffff10}td:last-child{text-align:right;font-weight:800}
+.big{font-size:34px;font-weight:900;font-family:var(--rd)}
+.street{position:relative;height:130px;background:linear-gradient(#7dd3fc,#c7ecff 58%,#94a3b8 58%,#64748b);border-radius:18px;overflow:hidden;margin:10px 0}
+.street .shop{position:absolute;right:14px;bottom:30px;font-size:48px;filter:drop-shadow(0 4px 4px #0004)}.street .cust{position:absolute;bottom:22px;font-size:26px;transition:left linear}
 .street .wx{position:absolute;left:10px;top:6px;font-size:28px}
 .up{display:flex;gap:10px;align-items:center}.up .ic{font-size:28px;width:44px;text-align:center}.up .tx{flex:1}
 .owned{opacity:.55}
 canvas.ch{width:100%;height:170px;display:block}
-.kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kpi div{background:var(--card2);border-radius:12px;padding:8px 10px}.kpi b{display:block;font-size:18px}
-.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);transform:translate(-50%,-80px);background:#000d;padding:10px 16px;border-radius:14px;font-weight:800;z-index:20;transition:.3s;max-width:90vw;text-align:center}.toast.on{transform:translate(-50%,0)}
-.evt{background:linear-gradient(90deg,#a77bff33,#4aa8ff22);border-radius:12px;padding:8px 10px;font-size:14px;margin-top:8px}
-.coach{background:#4aa8ff1c;border-left:4px solid var(--b);border-radius:10px;padding:10px;margin:6px 0;font-size:14px;line-height:1.4}
-.lcard{font-size:16px;line-height:1.5}.lcard .ex{background:var(--card);border-radius:12px;padding:10px;margin:10px 0;font-size:15px}
-.dots{display:flex;gap:5px;justify-content:center;margin:10px 0}.dots i{width:8px;height:8px;border-radius:50%;background:#ffffff30}.dots i.on{background:var(--y)}
-.field{display:block;width:100%;background:var(--card2);border:0;border-radius:12px;color:var(--txt);padding:11px 12px;font-size:16px;font-family:inherit;margin:4px 0 10px}textarea.field{min-height:64px;resize:vertical}
-.trk{margin:16px 0 4px;display:flex;align-items:center;gap:8px}.trk h3{font-size:17px}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kpi div{background:#ffffff0d;border:1px solid var(--line);border-radius:14px;padding:9px 11px}.kpi b{display:block;font-size:18px}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);transform:translate(-50%,-90px);background:#111a35f2;border:1px solid #ffffff22;padding:11px 18px;border-radius:16px;font-weight:800;z-index:30;transition:.35s cubic-bezier(.2,.9,.3,1.2);max-width:90vw;text-align:center;box-shadow:0 10px 30px #0008}.toast.on{transform:translate(-50%,0)}
+.evt{background:linear-gradient(90deg,#a78bfa33,#60a5fa22);border-radius:12px;padding:9px 11px;font-size:14px;margin-top:8px}
+.coach{background:#60a5fa14;border:1px solid #60a5fa30;border-left:4px solid var(--b);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px;line-height:1.45}
+.lcard{font-size:17px;line-height:1.6;animation:slide .35s ease both}.lcard .ex{background:#ffffff0f;border:1px dashed #ffffff30;border-radius:14px;padding:12px;margin:12px 0;font-size:15px}
+.lcard b{color:#fde68a}
+@keyframes slide{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+.dots{display:flex;gap:5px;margin:12px 0 0}.dots i{flex:1;height:5px;border-radius:5px;background:#ffffff30}.dots i.on{background:#fff}
+/* academy */
+.field{display:block;width:100%;background:#ffffff0f;border:1px solid #ffffff1c;border-radius:14px;color:var(--txt);padding:12px 13px;font-size:16px;font-family:inherit;margin:4px 0 12px}textarea.field{min-height:66px;resize:vertical}
+.field:focus{outline:2px solid #a78bfa88}
+.trk{margin:18px 0 4px;display:flex;align-items:center;gap:10px}.trk h3{font-size:17px}
 .pl td:first-child{padding-left:4px}.pl tr.tot td{border-top:2px solid #ffffff40;font-weight:900}.pl tr.sub td{color:var(--mut);font-size:13px}
-.seg{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.seg button{flex:1;min-width:90px}
+.seg{display:flex;gap:4px;background:#ffffff0d;border:1px solid var(--line);padding:4px;border-radius:16px;margin:4px 0 8px}.seg button{flex:1;border:0;background:none;color:var(--mut);font-weight:800;padding:9px;border-radius:12px;font-size:14px}.seg button.on{background:#ffffff1c;color:#fff}
 .cert{background:#fffdf5;color:#222;border-radius:16px;padding:22px;text-align:center;border:6px double #c9a227}
-.rival{background:linear-gradient(90deg,#ff5a5f22,#ffd23f14);border-radius:12px;padding:10px;margin-top:8px}
+.rival{background:linear-gradient(90deg,#fb718522,#fcd34d14);border-radius:12px;padding:10px;margin-top:8px}
 .sharebar{height:14px;border-radius:8px;overflow:hidden;display:flex;margin:6px 0}.sharebar i{display:block;height:100%}
+.hero{position:relative;overflow:hidden;border-radius:28px;padding:20px;margin:6px 0 12px;background:linear-gradient(135deg,#7c3aed,#2563eb 55%,#0891b2);box-shadow:0 18px 40px #4c1d9555;animation:rise .4s both}
+.hero:before{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:#ffffff1a}
+.hero:after{content:"";position:absolute;right:40px;bottom:-80px;width:160px;height:160px;border-radius:50%;background:#ffffff12}
+.hero>*{position:relative;z-index:1}
+.rank{display:inline-flex;gap:6px;align-items:center;background:#0003;border-radius:999px;padding:5px 12px 5px 6px;font-weight:900;font-size:14px}.rank i{font-style:normal;width:26px;height:26px;border-radius:50%;background:#fff3;display:flex;align-items:center;justify-content:center}
+.stat3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.stat3 div{background:#0003;border-radius:16px;padding:10px;text-align:center}.stat3 b{display:block;font-size:20px;font-family:var(--rd)}.stat3 span{font-size:11px;opacity:.85;font-weight:700}
+.courses{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.course{border-radius:22px;padding:14px;min-height:150px;position:relative;overflow:hidden;cursor:pointer;box-shadow:0 10px 24px #0005;animation:rise .4s both}
+.course .ci{font-size:34px}.course h3{margin-top:6px;font-size:15px}.course .mut{color:#ffffffcc;font-size:11.5px}
+.ring{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900}
+.ring:before{content:"";position:absolute;inset:5px;border-radius:50%;background:#0006}.ring span{position:relative}
+.badges{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none}.badges::-webkit-scrollbar{display:none}
+.bdg{flex:none;width:84px;text-align:center}.bdg .bi{width:64px;height:64px;margin:0 auto 4px;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:30px;background:linear-gradient(135deg,#fcd34d,#fb923c);box-shadow:0 6px 16px #fb923c55}
+.bdg.off .bi{background:#ffffff10;box-shadow:none;filter:grayscale(1);opacity:.45}.bdg div:last-child{font-size:11px;font-weight:700;color:var(--mut)}
+.path{position:relative;padding:10px 0 6px}
+.node{display:flex;align-items:center;gap:12px;margin:0 0 14px;cursor:pointer;animation:rise .4s both}
+.node .nb{flex:none;width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;position:relative;box-shadow:0 6px 0 #0006,0 10px 20px #0004;border:3px solid #ffffff40}
+.node.lock .nb{background:#2a3358!important;filter:grayscale(1);opacity:.6}.node.lock .nt{opacity:.5}
+.node.cur .nb{animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 6px 0 #0006,0 0 0 0 #fcd34daa}50%{box-shadow:0 6px 0 #0006,0 0 0 12px #fcd34d00}}
+.node .chk{position:absolute;right:-4px;bottom:-4px;width:24px;height:24px;border-radius:50%;background:var(--g);font-size:13px;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg)}
+.node .nt{flex:1;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px}
+.node:nth-child(4n+2){padding-left:34px}.node:nth-child(4n+3){padding-left:58px}.node:nth-child(4n+4){padding-left:34px}
+.lhead{margin:-18px -16px 14px;padding:18px 16px 16px;border-radius:28px 28px 0 0;position:relative}
+.lhead .x{position:absolute;right:14px;top:14px;border:0;background:#0003;color:#fff;width:34px;height:34px;border-radius:50%;font-size:16px}
+.lic{font-size:44px;filter:drop-shadow(0 4px 6px #0005)}
+.mentor{display:flex;gap:10px;align-items:flex-start;margin-top:12px}.mentor .av{flex:none;width:38px;height:38px;border-radius:50%;background:#ffffff1a;display:flex;align-items:center;justify-content:center;font-size:20px}.mentor .bub{background:#ffffff10;border-radius:4px 16px 16px 16px;padding:9px 12px;font-size:13.5px;line-height:1.4}
+.daily{background:linear-gradient(135deg,#f59e0b33,#ef444422);border-color:#f59e0b44}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:40}
+.gl{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #ffffff10}
 </style></head><body>
 
-<div class="top"><span class="chip cash" id="hCash">$0</span><span class="chip" id="hDay">Day 1</span><span class="chip" id="hSeason"></span><span class="chip" id="hRep">★ 3.0</span><span class="chip" id="hStage">🍋</span><span class="chip" id="hXP">🎓 0</span></div>
-<section class="tab on" id="tBiz"></section><section class="tab" id="tLearn"></section><section class="tab" id="tPlan"></section><section class="tab" id="tStats"></section><section class="tab" id="tTools"></section>
-<nav><button class="on" data-t="tBiz"><i>🏪</i>Business</button><button data-t="tLearn"><i>📚</i>Learn</button><button data-t="tPlan"><i>📝</i>Plan</button><button data-t="tStats"><i>📈</i>Stats</button><button data-t="tTools"><i>🧮</i>Tools</button></nav>
+<div class="top" id="topbar"><span class="chip cash" id="hCash">$0</span><span class="chip" id="hDay">Day 1</span><span class="chip" id="hSeason"></span><span class="chip" id="hRep">★ 3.0</span><span class="chip" id="hStage">🍋</span><span class="chip" id="hXP">🎓 0</span></div>
+<section class="tab on" id="tHome"></section><section class="tab" id="tLearn"></section><section class="tab" id="tBiz"></section><section class="tab" id="tPlan"></section><section class="tab" id="tStats"></section><section class="tab" id="tTools"></section>
+<nav><button class="on" data-t="tHome"><i>🏛️</i>Home</button><button data-t="tLearn"><i>📚</i>Academy</button><button data-t="tBiz"><i>🏪</i>Shop</button><button data-t="tPlan"><i>📝</i>Plan</button><button data-t="tStats"><i>📊</i>Reports</button></nav>
 <div id="sheet"><div class="in" id="sIn"></div></div><div class="toast" id="toast"></div>
 <script src="content.js"></script>
 <script>
 "use strict";
-const VERSION=2;
+const VERSION=3;
 const $=id=>document.getElementById(id),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),r2=v=>Math.round(v*100)/100;
 const money=v=>{v=r2(v);return(v<0?"−$":"$")+Math.abs(v).toLocaleString("en-US",{minimumFractionDigits:Math.abs(v)<1000&&v%1?2:0,maximumFractionDigits:Math.abs(v)<1000?2:0})};
 const pct=v=>Math.round(v*100)+"%",esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -219,7 +261,7 @@ function checkMissions(R){for(const m of MISSIONS)if(!S.missions[m.id]&&(!m.need
 
 /* ---------- UI: business ---------- */
 let busy=false;
-function hdr(){$("hCash").textContent=money(S.cash);$("hCash").classList.toggle("neg",S.cash<0);$("hDay").textContent="Day "+S.day;$("hSeason").textContent=season().ic+" "+season().n;$("hRep").textContent="★ "+S.rep.toFixed(1);$("hStage").textContent=ST().ic+" "+ST().name;$("hXP").textContent="🎓 "+S.xp}
+function hdr(){rankCheck();const tb=document.querySelector(".tab.on");$("topbar").style.display=tb&&(tb.id==="tBiz"||tb.id==="tStats"||tb.id==="tTools")?"flex":"none";$("hCash").textContent=money(S.cash);$("hCash").classList.toggle("neg",S.cash<0);$("hDay").textContent="Day "+S.day;$("hSeason").textContent=season().ic+" "+season().n;$("hRep").textContent="★ "+S.rep.toFixed(1);$("hStage").textContent=ST().ic+" "+ST().name;$("hXP").textContent=RANKS[rankI()][2]+" "+S.xp}
 function renderBiz(){
  hdr();const st=ST(),{wx,ev}=forecast(),R=simulate(true);
  const lp=learned("price"),lm=learned("mkt"),lc=learned("cost"),li=learned("inv");
@@ -293,7 +335,7 @@ function negotiate(){sheet(`<h2>🚚 Talk to your supplier</h2><p class="mut">Pi
   S.supp=m;S.suppWk=week();save();sheet(`<div style="text-align:center"><div style="font-size:54px">${m<1?"🤝":m>1?"😬":"🤷"}</div><h3>${msg}</h3><button class="btn go" style="margin-top:12px" onclick="closeSheet();renderBiz()">OK</button></div>`)})}
 
 /* ---------- the day plays out, then the report and the coach ---------- */
-function openDay(){if(busy)return;const cost0=S.buy*buyPrice(S.buy)+(learned("prod")&&S.p2on?S.p2buy*p2Cost():0)+(learned("mkt")?S.mkt:0);if(cost0>S.cash+1e-9){toast("You can't afford that much. Buy less, or get a loan.");return}
+function openDay(){if(busy)return;streakBump();const cost0=S.buy*buyPrice(S.buy)+(learned("prod")&&S.p2on?S.p2buy*p2Cost():0)+(learned("mkt")?S.mkt:0);if(cost0>S.cash+1e-9){toast("You can't afford that much. Buy less, or get a loan.");return}
  busy=true;const before=S.cash,{R,wkr}=runDay(),c=$("crowd");
  if(c){const n=cl(Math.round(R.sold/6),2,16);let i=0;c.innerHTML="";const P=["🧍","🧍‍♀️","🧑","👩","👦","👧","🧓","🧑‍🦱"];const iv=setInterval(()=>{if(i>=n){clearInterval(iv);return}const s=document.createElement("span");s.className="cust";s.textContent=P[i%P.length];s.style.left="-10%";s.style.transitionDuration="1.1s";c.appendChild(s);requestAnimationFrame(()=>requestAnimationFrame(()=>{s.style.left="78%"}));setTimeout(()=>s.remove(),1200);i++},110)}
  setTimeout(()=>{busy=false;report(R,before,wkr);hdr()},1800)}
@@ -337,30 +379,87 @@ function weekReport({rep,chr,rv}){
  <div class="coach">🆕 New challenge: <b>${S.ch.t}</b></div>
  <button class="btn go" style="margin-top:12px" onclick="closeSheet();renderBiz()">Start week ${rep.wk+2} →</button>`)}
 
+/* ---------- academy: ranks, streaks, badges, home ---------- */
+const TCOL={1:["#10b981","#0891b2"],2:["#f97316","#e11d48"],3:["#8b5cf6","#3b82f6"],4:["#f59e0b","#d946ef"]};
+const tgrad=t=>`linear-gradient(135deg,${TCOL[t][0]},${TCOL[t][1]})`;
+const CORE=LESSONS.filter(l=>l.tr<=3);
+const RANKS=[[0,"Intern","🧑‍🎓"],[150,"Assistant","📎"],[400,"Team Lead","🧑‍💼"],[800,"Manager","📋"],[1300,"Director","🗂️"],[2000,"Vice President","💼"],[3000,"CEO","👑"]];
+const rankI=()=>{let i=0;RANKS.forEach((r,k)=>{if(S.xp>=r[0])i=k});return i};
+const MENTORS=[["🦉","Professor Hoot"],["🦊","Fixit Fox"],["🐼","Penny Panda"],["🐯","Coach Stripes"]];
+const today=()=>new Date().toISOString().slice(0,10);
+function streakBump(){const t=today();if(!S.streak)S.streak={last:"",n:0,best:0};if(S.streak.last===t)return;const y=new Date(Date.now()-864e5).toISOString().slice(0,10);S.streak.n=S.streak.last===y?S.streak.n+1:1;S.streak.last=t;S.streak.best=Math.max(S.streak.best||0,S.streak.n);save();if(S.streak.n>1)toast(`🔥 ${S.streak.n}-day streak!`)}
+const streakN=()=>{const s=S.streak;if(!s)return 0;const y=new Date(Date.now()-864e5).toISOString().slice(0,10);return s.last===today()||s.last===y?s.n:0};
+function trackDone(t){return LESSONS.filter(l=>l.tr===t).every(l=>learned(l.id))}
+const BADGES=[
+ ["🌱","First lesson",()=>LESSONS.some(l=>learned(l.id))],["🌿","Basics graduate",()=>trackDone(1)],["⚙️","Operator",()=>trackDone(2)],["🚀","Founder",()=>trackDone(3)],["💰","Money Smart",()=>trackDone(4)],
+ ["🧩","Case cracker (5)",()=>Object.keys(S.cases).length>=5],["🌟","Perfect judge",()=>CASES.every(c=>S.cases[c.id]===2)],["🔥","3-day streak",()=>(S.streak&&S.streak.best||0)>=3],["☄️","7-day streak",()=>(S.streak&&S.streak.best||0)>=7],
+ ["💵","First profit",()=>!!S.missions.m1],["🌮","Truck owner",()=>S.stage>=1||!!S.missions.m7],["☕","Café owner",()=>S.stage>=2||!!S.missions.m9],["🏆","Challenge champ",()=>S.chDone>=3],
+ ["📝","Planner",()=>S.plan&&Object.values(S.plan).filter(v=>typeof v==="string"&&v.trim()).length>=6],["❓","Daily thinker",()=>(S.dailyN||0)>=5],["🎓","Graduate",()=>!!(S.grad&&S.grad.pass)],["👑","CEO rank",()=>S.xp>=3000]];
+let lastRank=null;
+function rankCheck(){const i=rankI();if(lastRank!==null&&i>lastRank){const r=RANKS[i];confetti();sheet(`<div style="text-align:center;padding:10px 0"><div style="font-size:80px">${r[2]}</div><div class="mut">PROMOTION!</div><h1>You're now ${/^[AEIOU]/.test(r[1])?"an":"a"} ${r[1]}</h1><p class="mut">Keep learning and running your business to climb all the way to CEO.</p><button class="btn go" onclick="closeSheet()">Let's go</button></div>`)}lastRank=i}
+function dailyQ(){const pool=[];LESSONS.forEach(l=>{if(learned(l.id)||l.tr===1&&l===LESSONS[0])l.q.forEach(q=>pool.push([l,q]))});if(!pool.length)return null;let h=0;for(const c of today())h=(h*31+c.charCodeAt(0))>>>0;return pool[h%pool.length]}
+function ring(p,c){return`<div class="ring" style="background:conic-gradient(#fff ${p*360}deg,#ffffff33 0)"><span>${Math.round(p*100)}%</span></div>`}
+function nextLesson(){const i=LESSONS.findIndex((l,i)=>!learned(l.id)&&lessonOpen(i));return i}
+function renderHome(){const ri=rankI(),r=RANKS[ri],nx=RANKS[ri+1],n=LESSONS.filter(l=>learned(l.id)).length,st=ST(),nl=nextLesson(),dq=dailyQ(),dDone=S.daily&&S.daily.date===today();
+ const hr=new Date().getHours(),greet=hr<12?"Good morning":hr<18?"Good afternoon":"Good evening",nm=S.name||"";
+ let h=`<div class="hero"><div class="row sp"><span class="rank"><i>${r[2]}</i>${r[1]}</span><span class="chip" style="background:#0003">🔥 ${streakN()}</span></div>
+ <h1 style="margin-top:14px">${greet}${nm?", "+esc(nm):""}!</h1><div style="opacity:.9;margin-top:2px">Welcome to <b>Boss Mode Academy</b></div>
+ <div style="margin-top:14px" class="row sp small"><b>🎓 ${S.xp} XP</b><span style="opacity:.85">${nx?`${nx[0]-S.xp} XP to ${nx[2]} ${nx[1]}`:"Top rank reached!"}</span></div>
+ <div class="pbar" style="margin-top:6px;background:#0003"><i style="width:${nx?cl((S.xp-r[0])/(nx[0]-r[0])*100,0,100):100}%;background:#fff"></i></div>
+ <div class="stat3"><div><b>${n}/${LESSONS.length}</b><span>lessons</span></div><div><b>${BADGES.filter(b=>b[2]()).length}</b><span>badges</span></div><div><b>${st.ic}</b><span>${st.name}</span></div></div></div>`;
+ if(!nm)h+=`<div class="card"><h3>👋 What should we call you?</h3><div class="row" style="margin-top:8px"><input class="field" id="hName" placeholder="Your first name" maxlength="20" style="margin:0"><button class="btn sm y" id="hNameOk">Save</button></div></div>`;
+ if(nl>=0){const l=LESSONS[nl],T=TRACKS.find(t=>t.id===l.tr);h+=`<div class="card" style="background:${tgrad(l.tr)};border:0"><div class="mut" style="color:#fffc">CONTINUE · ${T.ic} ${T.n}</div><div class="row sp" style="margin-top:6px"><div><h2>${l.ic} ${l.t}</h2><div class="small" style="opacity:.9;margin-top:2px">Unlocks: ${l.unlock}</div></div></div><button class="btn" style="width:100%;margin-top:12px;background:#fff;color:#111" id="hCont">▶ Start lesson</button></div>`}
+ if(dq){const[l,[qq,opts,ans]]=dq;h+=`<div class="card daily"><div class="row sp"><h3>❓ Daily Boss Question</h3><span class="mut small">+15🎓 · keeps your 🔥</span></div>${dDone?`<p class="mut">${S.daily.ok?"✅ You got today's right!":"Today's done. Come back tomorrow!"} New question tomorrow.</p>`:`<p style="margin:8px 0;font-weight:700">${qq}</p>${opts.map((o,j)=>`<button class="opt" data-dq="${j}"><span class="L">${"ABC"[j]}</span>${o}</button>`).join("")}`}</div>`}
+ h+=`<div class="row sp" style="margin:18px 2px 8px"><h2>Courses</h2><span class="mut">${TRACKS.length} courses</span></div><div class="courses">${TRACKS.map((T,k)=>{const L=LESSONS.filter(l=>l.tr===T.id),d=L.filter(l=>learned(l.id)).length;return`<div class="course" data-tr="${T.id}" style="background:${tgrad(T.id)};animation-delay:${k*.06}s">${ring(d/L.length)}<div class="ci">${T.ic}</div><h3>${T.n}</h3><div class="mut">${L.length} lessons · ${T.d}</div></div>`}).join("")}</div>`;
+ h+=`<div class="card"><div class="row sp"><h3>🎖️ Badges</h3><span class="mut small">${BADGES.filter(b=>b[2]()).length}/${BADGES.length}</span></div><div class="badges" style="margin-top:10px">${BADGES.map(b=>`<div class="bdg ${b[2]()?"":"off"}"><div class="bi">${b[0]}</div><div>${b[1]}</div></div>`).join("")}</div></div>`;
+ h+=`<div class="card"><div class="row sp"><div><h3>${st.ic} Your business</h3><div class="mut small">Day ${S.day} · ${money(S.cash)} cash · ★ ${S.rep.toFixed(1)}</div></div><button class="btn sm y" id="hBiz">Open shop</button></div></div>`;
+ const allCore=CORE.every(l=>learned(l.id));
+ h+=`<div class="card ${allCore?"hi":""}"><div class="row sp"><div><h3>🎓 Graduation Exam</h3><div class="mut small">${S.grad&&S.grad.pass?`Passed with ${S.grad.score}/15!`:`Finish the ${CORE.length} lessons of courses 1–3, then pass 12 of 15.`}</div></div>${S.grad&&S.grad.pass?`<button class="btn sm y" id="hCert">Diploma</button>`:`<button class="btn sm ${allCore?"y":""}" id="hExam" ${allCore?"":"disabled"}>${allCore?"Start":"🔒"}</button>`}</div></div>`;
+ h+=`<div class="mentor"><div class="av">🦉</div><div class="bub"><b>Professor Hoot:</b> ${["Learn one lesson, then try it in your shop the same day. That's how it sticks.","Every great business started small. Yours too!","Profit is a fact; cash is reality. Keep a buffer!","Try changing just one thing at a time in your shop, like a scientist."][new Date().getDate()%4]}</div></div>`;
+ $("tHome").innerHTML=h;
+ if($("hNameOk"))$("hNameOk").onclick=()=>{S.name=$("hName").value.trim().slice(0,20);save();renderHome()};
+ if($("hCont"))$("hCont").onclick=()=>lesson(nl,0);$("hBiz").onclick=()=>go("tBiz");
+ if($("hExam"))$("hExam").onclick=()=>exam();if($("hCert"))$("hCert").onclick=()=>diploma();
+ $("tHome").querySelectorAll("[data-tr]").forEach(e=>e.onclick=()=>{S.trackSel=+e.dataset.tr;save();go("tLearn")});
+ $("tHome").querySelectorAll("[data-dq]").forEach(b=>b.onclick=()=>{const[,[,,ans]]=dq,ok=+b.dataset.dq===ans;b.classList.add(ok?"right":"wrong");if(!ok)$("tHome").querySelector(`[data-dq="${ans}"]`).classList.add("right");S.daily={date:today(),ok};S.dailyN=(S.dailyN||0)+1;if(ok){S.xp+=15;confetti(40)}streakBump();save();setTimeout(()=>{renderHome();hdr()},1100)})}
+
 /* ---------- learn ---------- */
-function lessonOpen(i){return i===0||learned(LESSONS[i-1].id)}
-function renderLearn(){const n=LESSONS.filter(l=>learned(l.id)).length,allDone=n===LESSONS.length;
- let h=`<div class="card hi"><h2>📚 Business School</h2><p class="mut">Three tracks, ${LESSONS.length} lessons. Each lesson unlocks something in your business, so you use it right away.</p><div class="pbar"><i style="width:${n/LESSONS.length*100}%"></i></div><div class="mut small" style="margin-top:4px">${n}/${LESSONS.length} done · 🎓 ${S.xp} XP</div></div>`;
- h+=`<div class="card ${allDone?"hi":""}"><div class="row sp"><div><h3>🎓 Graduation Exam</h3><div class="mut small">${S.grad&&S.grad.pass?`Passed with ${S.grad.score}/15!`:"15 questions from all tracks. Get 12 right to graduate."}</div></div>${S.grad&&S.grad.pass?`<button class="btn sm y" id="bCert">Diploma</button>`:`<button class="btn sm ${allDone?"y":""}" id="bExam" ${allDone?"":"disabled"}>${allDone?"Start":"🔒 "+(LESSONS.length-n)+" to go"}</button>`}</div></div>`;
- for(const T of TRACKS){const L=LESSONS.map((l,i)=>[l,i]).filter(([l])=>l.tr===T.id),d=L.filter(([l])=>learned(l.id)).length;
-  h+=`<div class="trk"><span style="font-size:24px">${T.ic}</span><div><h3>Track ${T.id}: ${T.n}</h3><div class="mut small">${T.d} · ${d}/${L.length}</div></div></div>`;
-  for(const [l,i] of L){const lock=!lessonOpen(i),dn=learned(l.id);h+=`<div class="card les ${dn?"done":""} ${lock?"lock":""}" data-les="${i}"><div class="ic">${dn?"✅":lock?"🔒":l.ic}</div><div style="flex:1"><b>${i+1}. ${l.t}</b><div class="mut small">Unlocks: ${l.unlock}</div></div><span>›</span></div>`}}
- h+=`<div class="trk"><span style="font-size:24px">🧩</span><div><h3>Case studies</h3><div class="mut small">Real-life problems. What would YOU do? ${Object.keys(S.cases).length}/${CASES.length} done</div></div></div>`;
- for(const c of CASES){const ok=learned(c.need),dn=S.cases[c.id];h+=`<div class="card les ${dn!=null?"done":""} ${ok?"":"lock"}" data-case="${c.id}"><div class="ic">${dn!=null?(dn===2?"🌟":"✅"):ok?c.ic:"🔒"}</div><div style="flex:1"><b>${c.t}</b><div class="mut small">${ok?(dn!=null?`Your answer scored ${dn}/2`:"New"):"Unlocks with the lesson "+LESSONS.find(l=>l.id===c.need).t}</div></div><span>›</span></div>`}
- h+=`<div class="card"><h3>📖 Word bank</h3>${[["Revenue","All money from sales"],["Profit","Revenue minus all costs"],["Margin","What you keep from each sale"],["Fixed cost","Same every day: rent, wages"],["Variable cost","Grows with each sale"],["Break-even","Sales needed to cover fixed costs"],["Gross profit","Revenue − cost of goods"],["Operating profit","Gross profit − running costs"],["Net profit","What's left after everything, tax too"],["Inventory","Stock ready to sell"],["CAC","Marketing cost per new customer"],["LTV","Profit from one customer over time"],["Cash flow","Money in vs out over time"],["Interest","The price of borrowing"],["ROI","Extra profit ÷ what you invested"],["Assets","What you own"],["Liabilities","What you owe"],["Equity","Ownership, or assets − liabilities"],["Valuation","What the whole company is worth"],["Dilution","Owning a smaller % after selling shares"],["Market share","Your sales ÷ all sales"],["MVP","Simplest test version of a product"],["Conversion rate","Buyers ÷ visitors"]].map(w=>`<div class="row sp" style="padding:4px 0;border-bottom:1px solid #ffffff10"><b>${w[0]}</b><span class="mut small" style="text-align:right">${w[1]}</span></div>`).join("")}</div>`;
+function lessonOpen(i){const l=LESSONS[i],T=LESSONS.filter(x=>x.tr===l.tr);if(T[0]===l)return l.tr===1||l.tr===4||learned(LESSONS[i-1].id);return learned(LESSONS[i-1].id)}
+let glq="";
+function renderLearn(){const sel=S.trackSel||1,T=TRACKS.find(t=>t.id===sel),L=LESSONS.map((l,i)=>[l,i]).filter(([l])=>l.tr===sel),d=L.filter(([l])=>learned(l.id)).length,cur=L.find(([l,i])=>!learned(l.id)&&lessonOpen(i));
+ let h=`<h1 style="margin:6px 2px 10px">📚 Academy</h1><div class="seg">${TRACKS.map(t=>`<button data-ts="${t.id}" class="${t.id===sel?"on":""}">${t.ic}<span class="small" style="display:block">${t.n.split(" ")[0]}</span></button>`).join("")}</div>
+ <div class="hero" style="background:${tgrad(sel)}"><div class="row sp"><div><div class="small" style="opacity:.85;font-weight:800">COURSE ${sel}</div><h2 style="font-size:24px">${T.ic} ${T.n}</h2><div class="small" style="opacity:.9;margin-top:3px">${T.d}</div></div>${ring(d/L.length)}</div><div class="pbar" style="margin-top:14px;background:#0003"><i style="width:${d/L.length*100}%;background:#fff"></i></div><div class="small" style="margin-top:6px;opacity:.9">${d} of ${L.length} lessons done${sel===4?" · open any time":""}</div></div>
+ <div class="path">${L.map(([l,i],k)=>{const lock=!lessonOpen(i),dn=learned(l.id);return`<div class="node ${lock?"lock":""} ${cur&&cur[1]===i?"cur":""}" data-les="${i}" style="animation-delay:${k*.04}s"><div class="nb" style="background:${tgrad(sel)}">${lock?"🔒":l.ic}${dn?`<span class="chk">✓</span>`:""}</div><div class="nt"><b>${l.t}</b><div class="mut small">${dn?"✅ Done · ":""}${l.unlock}</div></div></div>`}).join("")}</div>`;
+ h+=`<div class="trk"><span style="font-size:26px">🧩</span><div><h3>Case studies</h3><div class="mut small">Real problems. What would YOU do? ${Object.keys(S.cases).length}/${CASES.length}</div></div></div>`;
+ for(const c of CASES){const ok=learned(c.need),dn=S.cases[c.id];h+=`<div class="card les ${dn!=null?"done":""} ${ok?"":"lock"}" data-case="${c.id}" style="margin:8px 0;padding:12px"><div class="ic">${dn!=null?(dn===2?"🌟":"✅"):ok?c.ic:"🔒"}</div><div style="flex:1"><b>${c.t}</b><div class="mut small">${ok?(dn!=null?`Your answer scored ${dn}/2`:"New"):"Unlocks with: "+LESSONS.find(l=>l.id===c.need).t}</div></div><span>›</span></div>`}
+ h+=`<div class="card"><h3>📖 Glossary</h3><input class="field" id="glq" placeholder="🔎 Search ${GLOSSARY.length} words" value="${esc(glq)}" style="margin-top:10px"><div id="glOut"></div></div>`;
  $("tLearn").innerHTML=h;
- $("tLearn").querySelectorAll("[data-les]").forEach(e=>e.onclick=()=>{const i=+e.dataset.les;if(!lessonOpen(i)){toast("Finish the lesson before it first");return}lesson(i,0)});
- $("tLearn").querySelectorAll("[data-case]").forEach(e=>e.onclick=()=>{const c=CASES.find(x=>x.id===e.dataset.case);if(!learned(c.need)){toast("Unlocks with a lesson first");return}caseStudy(c)});
- if($("bExam"))$("bExam").onclick=()=>exam();if($("bCert"))$("bCert").onclick=()=>diploma();}
+ const gl=()=>{const q=glq.toLowerCase();$("glOut").innerHTML=GLOSSARY.filter(w=>!q||(w[0]+w[1]).toLowerCase().includes(q)).map(w=>`<div class="gl"><b>${w[0]}</b><span class="mut" style="text-align:right">${w[1]}</span></div>`).join("")||`<p class="mut">No match.</p>`};gl();
+ $("glq").oninput=()=>{glq=$("glq").value;gl()};
+ $("tLearn").querySelectorAll("[data-ts]").forEach(b=>b.onclick=()=>{S.trackSel=+b.dataset.ts;save();renderLearn()});
+ $("tLearn").querySelectorAll("[data-les]").forEach(e=>e.onclick=()=>{const i=+e.dataset.les;if(!lessonOpen(i)){toast("🔒 Finish the lesson before it first");return}lesson(i,0)});
+ $("tLearn").querySelectorAll("[data-case]").forEach(e=>e.onclick=()=>{const c=CASES.find(x=>x.id===e.dataset.case);if(!learned(c.need)){toast("🔒 Unlocks with a lesson first");return}caseStudy(c)})}
+function lhead(l,i,sub,segs){const T=TRACKS.find(t=>t.id===l.tr);return`<div class="lhead" style="background:${tgrad(l.tr)}"><button class="x" onclick="closeSheet()">✕</button><div class="lic">${l.ic}</div><div class="small" style="opacity:.85;font-weight:800;margin-top:4px">${T.ic} ${T.n.toUpperCase()} · ${sub}</div><h2 style="font-size:23px">${l.t}</h2>${segs}</div>`}
 function lesson(i,k){const l=LESSONS[i];
- if(k<l.cards.length){sheet(`<div class="row sp"><h2>${l.ic} ${l.t}</h2><button class="btn sm" onclick="closeSheet()">✕</button></div><div class="dots">${l.cards.map((_,j)=>`<i class="${j===k?"on":""}"></i>`).join("")}<i></i></div><div class="lcard">${l.cards[k]}</div><button class="btn go" id="lNext">${k===l.cards.length-1?"Quiz time →":"Next →"}</button>`);$("lNext").onclick=()=>lesson(i,k+1);return}
+ if(k<l.cards.length){const M=MENTORS[(i+k)%MENTORS.length];sheet(`${lhead(l,i,`CARD ${k+1} OF ${l.cards.length}`,`<div class="dots">${l.cards.map((_,j)=>`<i class="${j<=k?"on":""}"></i>`).join("")}<i></i></div>`)}<div class="lcard">${l.cards[k]}</div>
+  ${k===l.cards.length-1?`<div class="mentor"><div class="av">${M[0]}</div><div class="bub"><b>${M[1]}:</b> Ready? Get 2 of 3 right to pass and unlock <b>${l.unlock}</b>.</div></div>`:""}
+  <div class="row" style="margin-top:16px">${k?`<button class="btn" id="lBack" style="flex:none">←</button>`:""}<button class="btn go" id="lNext">${k===l.cards.length-1?"Quiz time →":"Next →"}</button></div>`);$("lNext").onclick=()=>lesson(i,k+1);if($("lBack"))$("lBack").onclick=()=>lesson(i,k-1);return}
  quiz(i,0,0)}
-function quiz(i,q,score){const l=LESSONS[i];if(q>=l.q.length){const pass=score>=2;if(pass&&!learned(l.id)){S.done[l.id]=1;S.xp+=50;save()}
-  sheet(`<div style="text-align:center"><div style="font-size:60px">${pass?"🎉":"📖"}</div><h2>${score}/${l.q.length} correct</h2><p>${pass?`Lesson done! <b>+50 🎓</b><br>Unlocked: <b>${l.unlock}</b>`:"You need 2 right to pass. Have another look and try again!"}</p><button class="btn go" id="qEnd">${pass?(l.tr===3&&l.id!=="money"?"Next lesson →":"Try it in my business →"):"Read again"}</button></div>`);
-  $("qEnd").onclick=()=>{if(!pass){lesson(i,0);return}closeSheet();if(l.tr===3&&l.id!=="money"){if(l.id==="plan"||l.id==="idea")go("tPlan");else go("tLearn")}else go("tBiz")};renderAll();return}
- const [qq,opts,ans]=l.q[q];sheet(`<div class="row sp"><h3>Question ${q+1}/${l.q.length}</h3><span class="mut">${l.t}</span></div><p class="lcard"><b>${qq}</b></p>${opts.map((o,j)=>`<button class="opt" data-o="${j}">${o}</button>`).join("")}<div id="qn"></div>`);
+function quiz(i,q,score){const l=LESSONS[i];if(q>=l.q.length){const pass=score>=2,first=pass&&!learned(l.id);if(first){S.done[l.id]=1;S.xp+=50;streakBump();save()}
+  if(pass)confetti(score===3?140:80);
+  const nxt=LESSONS[i+1]&&LESSONS[i+1].tr===l.tr&&!learned(LESSONS[i+1].id)?i+1:-1,inBiz=l.tr<=2||l.id==="money";
+  sheet(`<div style="text-align:center;padding:8px 0"><div style="font-size:72px">${pass?(score===3?"🏆":"🎉"):"📖"}</div><h1>${score}/${l.q.length} correct</h1><p class="mut">${pass?`${score===3?"Perfect score! ":""}Lesson complete${first?" · <b style='color:var(--y)'>+50 🎓</b>":""}`:"You need 2 right to pass. Have another look and try again!"}</p>
+  ${pass?`<div class="coach" style="text-align:left">🔓 Unlocked: <b>${l.unlock}</b></div>`:""}
+  <button class="btn go" id="qEnd">${pass?(inBiz?"Try it in my business →":nxt>=0?"Next lesson →":"Back to the course"):"Read again"}</button>${pass&&inBiz&&nxt>=0?`<button class="btn" style="width:100%;margin-top:8px" id="qNext">Next lesson</button>`:""}</div>`);
+  $("qEnd").onclick=()=>{if(!pass){lesson(i,0);return}if(!inBiz&&nxt>=0){lesson(nxt,0);return}closeSheet();if(inBiz)go("tBiz");else if(l.id==="plan"||l.id==="idea")go("tPlan");else go("tLearn")};
+  if($("qNext"))$("qNext").onclick=()=>lesson(nxt,0);renderAll();return}
+ const [qq,opts,ans]=l.q[q];sheet(`${lhead(l,i,`QUESTION ${q+1} OF ${l.q.length}`,`<div class="dots">${l.q.map((_,j)=>`<i class="${j<=q?"on":""}"></i>`).join("")}</div>`)}<p class="lcard"><b style="color:#fff">${qq}</b></p>${opts.map((o,j)=>`<button class="opt" data-o="${j}"><span class="L">${"ABCD"[j]}</span>${o}</button>`).join("")}<div id="qn"></div>`);
  let done=false;$("sIn").querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{if(done)return;done=true;const j=+b.dataset.o,ok=j===ans;b.classList.add(ok?"right":"wrong");if(!ok)$("sIn").querySelector(`[data-o="${ans}"]`).classList.add("right");
   $("qn").innerHTML=`<button class="btn go" style="margin-top:10px">${ok?"✅ Correct! Next":"Next"} →</button>`;$("qn").firstChild.onclick=()=>quiz(i,q+1,score+(ok?1:0))})}
+/* confetti */
+function confetti(n=100){let c=$("fx");if(!c){c=document.createElement("canvas");c.id="fx";document.body.appendChild(c)}const W=c.width=innerWidth,H=c.height=innerHeight,g=c.getContext("2d"),C=["#fcd34d","#34d399","#60a5fa","#a78bfa","#fb7185","#fb923c"];
+ const P=Array.from({length:n},()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,r:Math.random()*6+4,c:C[Math.floor(Math.random()*C.length)],a:Math.random()*6,s:(Math.random()-.5)*.3}));let t=0;
+ (function f(){g.clearRect(0,0,W,H);for(const p of P){p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.s;g.save();g.translate(p.x,p.y);g.rotate(p.a);g.fillStyle=p.c;g.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);g.restore()}if(++t<160)requestAnimationFrame(f);else g.clearRect(0,0,W,H)})()}
 function caseStudy(c){const order=[0,1,2].sort(()=>Math.random()-.5);
  sheet(`<div class="row sp"><h2>${c.ic} ${c.t}</h2><button class="btn sm" onclick="closeSheet()">✕</button></div><p class="lcard">${c.s}</p><p><b>What would you do?</b></p>${order.map(j=>`<button class="opt" data-k="${j}">${c.ch[j][0]}</button>`).join("")}<div id="cOut"></div>`);
  let done=false;$("sIn").querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{if(done)return;done=true;const j=+b.dataset.k,[,out,pts]=c.ch[j];b.classList.add(pts===2?"right":pts===0?"wrong":"opt");
@@ -369,15 +468,15 @@ function caseStudy(c){const order=[0,1,2].sort(()=>Math.random()-.5);
   $("cOut").innerHTML=`<div class="coach" style="border-color:${pts===2?"var(--g)":pts===1?"var(--y)":"var(--r)"}"><b>${pts===2?"🌟 Best choice!":pts===1?"🤔 OK, but there's a better way.":"😬 Ouch."}</b><br>${out}${pts<2?`<br><br><b>Best move:</b> ${c.ch[best][0]}. ${c.ch[best][1]}`:""}</div>${first?`<div class="mut small">+${10+pts*10} 🎓</div>`:""}<button class="btn go" onclick="closeSheet();renderLearn()">Done</button>`})}
 /* graduation exam: 15 random questions from every lesson */
 function exam(){const pool=[];LESSONS.forEach(l=>l.q.forEach(q=>pool.push([l,q])));for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}const Q=pool.slice(0,15);let k=0,score=0;
- const ask=()=>{if(k>=Q.length){const pass=score>=12;if(pass){const first=!(S.grad&&S.grad.pass);S.grad={pass:true,score:Math.max(score,S.grad&&S.grad.score||0),name:S.grad&&S.grad.name||"",date:new Date().toLocaleDateString()};if(first)S.xp+=200;checkMissions();save()}
-   sheet(`<div style="text-align:center"><div style="font-size:64px">${pass?"🎓":"📚"}</div><h2>${score}/15</h2><p>${pass?"You graduated from Boss Mode Business School! +200🎓":"You need 12 to pass. Review the lessons and try again."}</p><button class="btn go" id="eEnd">${pass?"Get my diploma":"OK"}</button></div>`);$("eEnd").onclick=()=>{if(pass)diploma();else closeSheet()};renderAll();return}
+ const ask=()=>{if(k>=Q.length){const pass=score>=12;if(pass){const first=!(S.grad&&S.grad.pass);S.grad={pass:true,score:Math.max(score,S.grad&&S.grad.score||0),name:S.grad&&S.grad.name||"",date:new Date().toLocaleDateString()};if(first)S.xp+=200;checkMissions();save();confetti(200)}
+   sheet(`<div style="text-align:center"><div style="font-size:64px">${pass?"🎓":"📚"}</div><h2>${score}/15</h2><p>${pass?"You graduated from Boss Mode Academy! +200🎓":"You need 12 to pass. Review the lessons and try again."}</p><button class="btn go" id="eEnd">${pass?"Get my diploma":"OK"}</button></div>`);$("eEnd").onclick=()=>{if(pass)diploma();else closeSheet()};renderAll();return}
   const [l,[qq,opts,ans]]=Q[k];sheet(`<div class="row sp"><h3>Exam ${k+1}/15</h3><span class="mut">${score} right</span></div><div class="pbar"><i style="width:${k/15*100}%"></i></div><p class="lcard"><b>${qq}</b></p>${opts.map((o,j)=>`<button class="opt" data-o="${j}">${o}</button>`).join("")}<div id="qn"></div>`);
   let done=false;$("sIn").querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{if(done)return;done=true;const ok=+b.dataset.o===ans;if(ok)score++;b.classList.add(ok?"right":"wrong");if(!ok)$("sIn").querySelector(`[data-o="${ans}"]`).classList.add("right");$("qn").innerHTML=`<button class="btn go" style="margin-top:10px">Next →</button>`;$("qn").firstChild.onclick=()=>{k++;ask()}})};ask()}
-function diploma(){const g=S.grad;sheet(`<div class="cert" id="cert"><div style="font-size:13px;letter-spacing:.3em">BOSS MODE BUSINESS SCHOOL</div><div style="font-size:46px;margin:6px 0">🎓</div><div style="font-size:14px">This certifies that</div><input class="field" id="gName" placeholder="Your name" value="${esc(g.name)}" style="text-align:center;font-size:22px;font-weight:900;background:#f3ecd2;color:#222"><div style="font-size:14px">has completed all ${LESSONS.length} lessons and passed the Graduation Exam with <b>${g.score}/15</b>.</div><div style="font-size:12px;margin-top:10px;color:#666">${g.date}</div></div><button class="btn go" style="margin-top:12px" id="dSave">⬇️ Save as picture</button><button class="btn" style="width:100%;margin-top:8px" onclick="closeSheet()">Close</button>`);
+function diploma(){const g=S.grad;sheet(`<div class="cert" id="cert"><div style="font-size:13px;letter-spacing:.3em">BOSS MODE ACADEMY</div><div style="font-size:46px;margin:6px 0">🎓</div><div style="font-size:14px">This certifies that</div><input class="field" id="gName" placeholder="Your name" value="${esc(g.name||S.name||"")}" style="text-align:center;font-size:22px;font-weight:900;background:#f3ecd2;color:#222"><div style="font-size:14px">has completed all ${CORE.length} core lessons and passed the Graduation Exam with <b>${g.score}/15</b>.</div><div style="font-size:12px;margin-top:10px;color:#666">${g.date}</div></div><button class="btn go" style="margin-top:12px" id="dSave">⬇️ Save as picture</button><button class="btn" style="width:100%;margin-top:8px" onclick="closeSheet()">Close</button>`);
  $("gName").oninput=()=>{S.grad.name=$("gName").value.slice(0,40);save()};
  $("dSave").onclick=()=>{const c=document.createElement("canvas");c.width=1200;c.height=850;const x=c.getContext("2d");x.fillStyle="#fffdf5";x.fillRect(0,0,1200,850);x.strokeStyle="#c9a227";x.lineWidth=14;x.strokeRect(30,30,1140,790);x.lineWidth=3;x.strokeRect(56,56,1088,738);x.fillStyle="#222";x.textAlign="center";
-  x.font="700 30px system-ui";x.fillText("BOSS MODE BUSINESS SCHOOL",600,150);x.font="110px system-ui";x.fillText("🎓",600,290);x.font="28px system-ui";x.fillText("This certifies that",600,370);x.font="900 64px Georgia,serif";x.fillText(S.grad.name||"A Future Boss",600,460);
-  x.font="28px system-ui";x.fillText(`has completed all ${LESSONS.length} lessons in 3 tracks`,600,540);x.fillText(`and passed the Graduation Exam with ${g.score}/15`,600,585);x.font="22px system-ui";x.fillStyle="#666";x.fillText(g.date,600,700);
+  x.font="700 30px system-ui";x.fillText("BOSS MODE ACADEMY",600,150);x.font="110px system-ui";x.fillText("🎓",600,290);x.font="28px system-ui";x.fillText("This certifies that",600,370);x.font="900 64px Georgia,serif";x.fillText(S.grad.name||S.name||"A Future Boss",600,460);
+  x.font="28px system-ui";x.fillText(`has completed all ${CORE.length} core lessons in 3 courses`,600,540);x.fillText(`and passed the Graduation Exam with ${g.score}/15`,600,585);x.font="22px system-ui";x.fillStyle="#666";x.fillText(g.date,600,700);
   c.toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="boss-mode-diploma.png";a.click()})}}
 
 /* ---------- my business plan ---------- */
@@ -405,11 +504,12 @@ function planText(){const P=S.plan,c=planCalc();let t=`BUSINESS PLAN: ${P.name||
  t+=`THE NUMBERS\nPrice: ${money(P.price)}  |  Cost per item: ${money(P.cost)}  |  Keep per sale: ${money(c.m)} (${pct(c.mp)})\nFixed costs/month: ${money(P.fixed)}\nExpected sales/month: ${P.sales}\nRevenue/month: ${money(c.rev)}\nProfit/month: ${money(c.prof)}\nBreak-even: ${isFinite(c.be)?c.be+" sales a month":"never (price below cost)"}\nStartup costs: ${money(P.startup)}  |  Own money: ${money(P.funding)}  |  Gap: ${c.gap>0?money(c.gap):"none"}\nPayback: ${isFinite(c.pay)?c.pay+" months":"-"}\n\nMade with Boss Mode`;return t}
 
 /* ---------- stats ---------- */
+const repSeg=w=>`<h1 style="margin:6px 2px 10px">📊 Reports</h1><div class="seg"><button class="${w===0?"on":""}" onclick="go('tStats')">📈 Stats</button><button class="${w===1?"on":""}" onclick="go('tTools')">🧮 Tools</button></div>`;
 function renderStats(){const H=S.hist;
- if(!H.length){$("tStats").innerHTML=`<div class="card"><h2>📈 Stats</h2><p class="mut">Run your business for a few days and your charts show up here.</p></div>`;return}
+ if(!H.length){$("tStats").innerHTML=repSeg(0)+`<div class="card"><h2>📈 Stats</h2><p class="mut">Run your business for a few days and your charts show up here.</p></div>`;return}
  const last=H.slice(-7),sum=k=>last.reduce((a,x)=>a+x[k],0),best=H.reduce((a,x)=>x.prof>a.prof?x:a,H[0]);
  const W=S.weeks.slice(-8).reverse();
- $("tStats").innerHTML=`<div class="card"><h2>📈 Last 7 days</h2><div class="kpi" style="margin-top:8px"><div><span class="mut small">Revenue</span><b>${money(sum("rev"))}</b></div><div><span class="mut small">Profit</span><b class="${sum("prof")>=0?"good":"bad"}">${money(sum("prof"))}</b></div><div><span class="mut small">Sold / wanted</span><b>${sum("sold")} / ${sum("want")}</b></div><div><span class="mut small">Wasted</span><b>${sum("waste")}</b></div></div></div>
+ $("tStats").innerHTML=repSeg(0)+`<div class="card"><h2>📈 Last 7 days</h2><div class="kpi" style="margin-top:8px"><div><span class="mut small">Revenue</span><b>${money(sum("rev"))}</b></div><div><span class="mut small">Profit</span><b class="${sum("prof")>=0?"good":"bad"}">${money(sum("prof"))}</b></div><div><span class="mut small">Sold / wanted</span><b>${sum("sold")} / ${sum("want")}</b></div><div><span class="mut small">Wasted</span><b>${sum("waste")}</b></div></div></div>
  <div class="card"><h3>Daily profit</h3><canvas class="ch" id="c1"></canvas></div>
  <div class="card"><h3>Cash in the bank</h3><canvas class="ch" id="c2"></canvas></div>
  <div class="card"><h3>Price vs profit</h3><p class="mut small">Each dot is a day at your current business. Find where your best prices are!</p><canvas class="ch" id="c3"></canvas></div>
@@ -429,7 +529,7 @@ function scatter(cv,pts){const[g,w,h]=setup(cv);if(!pts.length)return;const xs=p
 /* ---------- tools ---------- */
 function inp(id,label,val){return`<label class="mut small">${label}</label><input class="field" id="${id}" inputmode="decimal" value="${val}">`}
 function renderTools(){const lock=!learned("margin");
- let h=`<div class="card hi"><h2>🧮 Boss Tools</h2><p class="mut">Real calculators business owners use.</p></div>`;
+ let h=repSeg(1)+`<div class="card hi"><h2>🧮 Boss Tools</h2><p class="mut">Real calculators business owners use.</p></div>`;
  if(lock)h+=`<div class="card"><div class="hint">🔒 Finish the lesson <b>Margins & Break-Even</b> to unlock the calculators.</div></div>`;
  else{h+=`<div class="card"><h3>Break-even</h3>${inp("kF","Fixed costs per day ($)",r2(fixedCost()+interestDay()))}${inp("kP","Price ($)",S.price)}${inp("kC","Cost per item ($)",r2(buyPrice(S.buy)))}<div class="coach" id="kOut"></div></div>
  <div class="card"><h3>Payback & ROI</h3>${inp("pC","Cost of the investment ($)",900)}${inp("pE","Extra profit per day ($)",45)}<div class="coach" id="pOut"></div></div>
@@ -456,12 +556,12 @@ function sheet(h){$("sIn").innerHTML=h;$("sheet").classList.add("on");$("sIn").s
 function closeSheet(){$("sheet").classList.remove("on")}
 $("sheet").onclick=e=>{if(e.target.id==="sheet"&&!$("sIn").querySelector("#lNext,.opt,#bNextDay,#qEnd,#eEnd"))closeSheet()};
 let tt=0;function toast(t){const e=$("toast");e.innerHTML=t;e.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("on"),2600)}
-function go(t){document.querySelectorAll(".tab").forEach(e=>e.classList.toggle("on",e.id===t));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));renderAll();scrollTo(0,0)}
+function go(t){document.querySelectorAll(".tab").forEach(e=>e.classList.toggle("on",e.id===t));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===(t==="tTools"?"tStats":t)));renderAll();scrollTo(0,0)}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.t));
-function renderAll(){hdr();const t=document.querySelector(".tab.on").id;if(t==="tBiz")renderBiz();else if(t==="tLearn")renderLearn();else if(t==="tPlan")renderPlan();else if(t==="tStats")renderStats();else renderTools()}
+function renderAll(){hdr();const t=document.querySelector(".tab.on").id;if(t==="tHome")renderHome();else if(t==="tBiz")renderBiz();else if(t==="tLearn")renderLearn();else if(t==="tPlan")renderPlan();else if(t==="tStats")renderStats();else renderTools()}
 function showNews(){sheet(`<h2>🆕 What's new</h2>${NEWS.slice().reverse().map(n=>`<div class="card"><b>Version ${n.v}</b><ul style="padding-left:18px;margin:6px 0">${n.items.map(i=>`<li style="margin:4px 0">${i}</li>`).join("")}</ul></div>`).join("")}<button class="btn go" onclick="closeSheet()">Got it</button>`);S.seenNews=VERSION;save()}
 renderAll();
-if(!localStorage.getItem("boss_seen")){localStorage.setItem("boss_seen","1");S.seenNews=VERSION;save();sheet(`<div style="text-align:center"><div style="font-size:64px">🍋</div><h2>Welcome to Boss Mode</h2><p>You have <b>$50</b> and a lemonade stand. Learn real business ideas, use them in your shop, and grow into a taco truck and then a café.</p><p class="mut">${LESSONS.length} lessons, case studies, your own business plan, and a graduation exam.</p><button class="btn go" onclick="closeSheet();go('tLearn')">Start lesson 1</button></div>`)}
+if(!localStorage.getItem("boss_seen")){localStorage.setItem("boss_seen","1");S.seenNews=VERSION;save();sheet(`<div style="text-align:center"><div style="font-size:72px">🏛️</div><h1>Welcome to Boss Mode Academy</h1><p>Learn how real businesses work, then use it right away in your own shop. Start with <b>$50</b> and a lemonade stand and grow into a café.</p><p class="mut">${TRACKS.length} courses · ${LESSONS.length} lessons · case studies · ranks from Intern to 👑 CEO · a diploma</p><button class="btn go" onclick="closeSheet();lesson(0,0)">Start lesson 1</button><button class="btn" style="width:100%;margin-top:8px" onclick="closeSheet()">Look around first</button></div>`)}
 else if((S.seenNews||0)<VERSION)showNews();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script></body></html>
