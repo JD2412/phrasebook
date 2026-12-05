@@ -1,0 +1,65 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Gravity Brothers</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#120f24">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#120f24;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;touch-action:none}
+button,input{font-family:inherit}button{touch-action:manipulation;cursor:pointer}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hide{display:none!important}
+#hud{position:fixed;inset:0;pointer-events:none;padding:max(env(safe-area-inset-top),8px) max(env(safe-area-inset-right),12px) max(env(safe-area-inset-bottom),10px) max(env(safe-area-inset-left),12px)}
+#top{display:flex;gap:10px;align-items:center;justify-content:center;font-weight:900;text-shadow:0 2px 0 #0008}
+#top span{background:#0009;border-radius:10px;padding:4px 10px;font-size:14px}#starN{color:#ffd23f}
+.btn{pointer-events:auto;position:absolute;border:3px solid #fff8;border-radius:50%;color:#fff;font-weight:900;background:#0007;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;text-shadow:0 2px 0 #0008}
+.btn.dn{transform:scale(.9);background:#fff4}
+#bJump{width:96px;height:96px;right:calc(max(env(safe-area-inset-right),12px) + 18px);bottom:calc(max(env(safe-area-inset-bottom),10px) + 22px);font-size:16px}
+#bAbil{width:74px;height:74px;right:calc(max(env(safe-area-inset-right),12px) + 128px);bottom:calc(max(env(safe-area-inset-bottom),10px) + 30px);font-size:28px;background:#a24cffaa}
+#bSwap{width:auto;height:40px;border-radius:12px;padding:0 12px;right:calc(max(env(safe-area-inset-right),12px) + 18px);bottom:calc(max(env(safe-area-inset-bottom),10px) + 130px);font-size:14px}
+#bPause{width:44px;height:44px;border-radius:12px;right:max(env(safe-area-inset-right),12px);top:max(env(safe-area-inset-top),8px);font-size:18px}
+#joy{position:fixed;width:120px;height:120px;border-radius:50%;border:3px solid #fff6;background:#0003;transform:translate(-50%,-50%);opacity:0;pointer-events:none;transition:opacity .15s}#joy.on{opacity:1}
+#knob{position:absolute;left:50%;top:50%;width:52px;height:52px;border-radius:50%;background:#fffc;transform:translate(-50%,-50%)}
+#hintL{position:absolute;left:calc(max(env(safe-area-inset-left),12px) + 20px);bottom:calc(max(env(safe-area-inset-bottom),10px) + 20px);opacity:.55;font-size:12px;font-weight:700}
+#split{position:fixed;left:50%;top:0;bottom:0;width:4px;margin-left:-2px;background:#000;pointer-events:none}
+#toast{position:fixed;left:50%;top:58px;transform:translate(-50%,-10px);background:#000b;padding:8px 16px;border-radius:14px;font-weight:800;opacity:0;transition:.25s;pointer-events:none;max-width:80vw;text-align:center;font-size:15px}#toast.on{opacity:1;transform:translate(-50%,0)}
+#card{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#000a;opacity:0;transition:opacity .5s;pointer-events:none}#card.on{opacity:1}
+#card small{font-size:18px;letter-spacing:.3em;text-transform:uppercase;opacity:.8}#card b{font-size:clamp(34px,7vw,64px);font-weight:900;text-shadow:0 4px 0 #a24cff}
+#dlg{position:fixed;left:50%;bottom:max(env(safe-area-inset-bottom),14px);transform:translateX(-50%);width:min(760px,86vw);background:#0b0a1ae8;border:3px solid #fff3;border-radius:18px;padding:12px 16px 12px 86px;min-height:92px;cursor:pointer}
+#dFace{position:absolute;left:14px;top:14px;width:58px;height:58px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900}
+#dName{font-weight:900;font-size:15px;margin-bottom:2px}#dText{font-size:17px;line-height:1.35;font-weight:600}
+#dlg:after{content:"tap ▸";position:absolute;right:14px;bottom:6px;font-size:11px;opacity:.5}
+#dlg.narr #dText{font-style:italic}
+#menu,#pause{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:radial-gradient(ellipse at 50% 30%,#3a2a7acc,#120f24f2);padding:max(env(safe-area-inset-top),14px) 20px;overflow:auto;text-align:center}
+h1{margin:0;font-size:clamp(34px,7vw,60px);line-height:.95;letter-spacing:.04em;color:#ff6a5a;text-shadow:0 4px 0 #7a1a10}h1 span{color:#5ab0ff;text-shadow:0 -4px 0 #10307a;display:inline-block;transform:scaleY(-1)}
+h2{margin:0}.sub{opacity:.85;margin:4px 0 6px}
+.col{display:flex;flex-direction:column;gap:8px;align-items:center}.row{display:flex;gap:8px}
+.mb{border:0;border-radius:14px;padding:12px 20px;font-size:17px;font-weight:900;color:#fff;background:#ffffff26;min-width:240px}.mb.big{background:linear-gradient(90deg,#e8423a,#2f86e8);font-size:19px}.mb.sm{font-size:14px;min-width:0;padding:8px 16px}
+input#codeIn{width:110px;border-radius:14px;border:3px solid #fff5;background:#0006;color:#fff;font-size:22px;font-weight:900;text-align:center;letter-spacing:.15em;text-transform:uppercase}
+.msg{min-height:1.2em;max-width:520px}.code{font-size:34px;letter-spacing:.2em;color:#ffd23f}
+.chs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px}.ch{border:2px solid #fff3;background:#0005;color:#fff;border-radius:12px;padding:8px 12px;font-size:12px;min-width:120px}.ch.sel{border-color:#ffd23f;background:#ffd23f22}.ch.lock{opacity:.45}.ch b{font-size:14px}
+.how{max-width:620px;text-align:left;font-size:15px;line-height:1.4}.how p{margin:6px 0}
+#rot{position:fixed;inset:0;background:#120f24;display:none;align-items:center;justify-content:center;font-size:20px;font-weight:800;text-align:center;padding:30px}
+@media (orientation:portrait) and (max-width:700px){#rot{display:flex}}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="split" class="hide"></div>
+<div id="hud" class="hide">
+ <div id="top"><span id="lvlName"></span><span id="starN"></span></div>
+ <div id="hintL">drag left to move · drag right to look</div>
+ <button class="btn" id="bPause">II</button>
+ <button class="btn" id="bJump">JUMP</button>
+ <button class="btn" id="bAbil">⚡</button>
+ <button class="btn hide" id="bSwap">⇄</button>
+</div>
+<div id="joy"><div id="knob"></div></div>
+<div id="toast"></div>
+<div id="card" class="hide"></div>
+<div id="dlg" class="hide"><div id="dFace"></div><div id="dName"></div><div id="dText"></div></div>
+<div id="pause" class="hide"><h2>Paused</h2><button class="mb" id="pResume">▶ Resume</button><button class="mb" id="pRestart">↻ Restart level</button><button class="mb" id="pQuit">⌂ Main menu</button></div>
+<div id="menu"></div>
+<div id="rot">🔄 Turn your phone sideways to play</div>
+<script type="module" src="app.js"></script>
+<script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+</body></html>
