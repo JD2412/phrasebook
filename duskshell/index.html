@@ -27,6 +27,7 @@ h1{font-size:clamp(38px,9vw,72px);letter-spacing:8px;margin:0;font-weight:900;co
  <div class="seg" id="modeSeg"><button data-m="1">1 Player</button><button data-m="2" class="on">2 Players</button></div>
  <button class="b go" id="bCont">▶ Continue</button>
  <button class="b" id="bNew">✦ New Journey</button>
+ <button class="b" id="bNet">🌐 Online Room</button>
  <button class="b" id="bHelp">🎮 Controls</button>
  <button class="b" id="bNews">✨ What's new</button>
  <div style="color:#6f7fa6;font-size:12px;margin-top:14px">Keyboard · Gamepads · Touch. Best in landscape.</div>
@@ -40,9 +41,19 @@ h1{font-size:clamp(38px,9vw,72px);letter-spacing:8px;margin:0;font-weight:900;co
  <b>Tips</b>: Hold UP + attack to slash up, DOWN + attack in the air to bounce (pogo) off enemies and spikes. Press UP at a bench to rest and save, or at the merchant to shop. Hold DOWN + jump to drop through thin ledges. If a friend falls, hold FOCUS by their lantern to revive them.</div>
  <button class="b go" data-close>Back</button></div></div>
 <div id="news" class="ov hide"><div class="panel"><h2>What's new</h2>
+ <div class="box"><b>v3 — Online Rooms</b><br>• 🌐 Play with a friend on a different device! One creates a room, the other types the 4-letter code<br>• The host is Wick, the friend is Ember. Story, saves and shop live on the host's device</div>
  <div class="box"><b>v2 — The Story of the Hearthbloom</b><br>• A full storyline: an opening tale, 7 characters to meet (Elder Thistle, Pip, Old Moss, the mysterious Sable…), boss conversations and a two-part ending<br>• Dialogue that changes as you progress — talk to everyone again!<br>• 8 Memory Stones hidden across the shell. Find them all for the true ending<br>• P1 is Wick, P2 is Ember. Playing solo, Ember rides along as a little spark</div>
  <div class="box"><b>v1 — The first journey</b><br>• Two-player co-op on one screen (keyboard, two gamepads or shared touch)<br>• 9 areas: Ashfall Crossing, Lanternhollow, Mossway, Twin Gate, Brood Chamber, Windward Spires, Old Well, Crystal Deep, Throne of Dusk<br>• 2 bosses, 2 abilities (Moth Wings double jump, Gust Cloak dash), 2 mask shards, a merchant<br>• Revive your partner, Twin Gate plates, benches that save</div>
  <button class="b go" data-close>Back</button></div></div>
+<div id="net" class="ov hide"><div class="panel"><h2>🌐 Online Room</h2>
+ <div class="box">Play together on two different devices: phone + phone, tablet, laptop, anything with a browser. One of you creates a room, the other types its code.</div>
+ <button class="b go" id="nHost">Create a room</button>
+ <div style="margin:16px 0 6px;color:#9fb0d6">or join a friend's room</div>
+ <input id="nCode" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="CODE" style="font:900 26px system-ui;letter-spacing:8px;text-align:center;width:180px;padding:10px;border-radius:12px;border:1px solid #ffffff33;background:#ffffff10;color:#fff;text-transform:uppercase">
+ <button class="b" id="nJoin">Join room</button>
+ <div id="nStat" class="box hide" style="text-align:center"></div>
+ <div id="nStart" class="hide"><button class="b go" id="nCont">▶ Continue your save</button><button class="b" id="nNew">✦ New Journey</button></div>
+ <button class="b" id="nBack">Back</button></div></div>
 <div id="pause" class="ov hide"><div class="panel"><h2>Paused</h2><div class="sub" id="pInfo"></div>
  <button class="b go" id="pRes">Resume</button><button class="b" id="pMus">🎵 Music: on</button><button class="b" id="pHelp">🎮 Controls</button><button class="b" id="pQuit">Quit to title</button></div></div>
 <div id="shop" class="ov hide"><div class="panel"><h2>🍄 Old Moss's Stall</h2><div class="sub" id="shopGeo"></div><div id="shopList"></div>
@@ -57,6 +68,7 @@ const VW=416,VH=234,TS=16,G_=1500,JV=410,DJV=370,RUN=118,MAXF=430;
 const cv=document.getElementById("c"),ctx=cv.getContext("2d");
 let SC=1,OX=0,OY=0,DPR=1,W=0,H=0;
 const $=id=>document.getElementById(id);
+const NET={role:null,peer:null,conn:null,rin:null,fx:[],sfx:[],lastG:"",dlgSent:-1,acc:0,gpg:null,counts:{},lastSend:0,lastIn:""};
 const rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const ov=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
@@ -116,7 +128,7 @@ const SHOP=[{id:"mask1",name:"Mask Shard",desc:"+1 mask for both of you",cost:15
 const SKEY="duskshell-save-v1";let S=null;
 function newSave(mode){return{mode,bench:null,has:{double:false,dash:false},maxHp:5,dmg:1,soulx:1,geo:0,twin:false,boss:{},shards:[],deps:[],crys:false,buys:{},deaths:0,time:0,story:{},stones:[]}}
 function loadSave(){try{return JSON.parse(localStorage.getItem(SKEY))}catch(e){return null}}
-function save(){try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}}
+function save(){if(NET.role=="guest")return;try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}}
 
 // ---------- audio ----------
 let AC=null,MG=null,musicOn=localStorage.getItem("duskshell-music")!=="0",musT=0,drone=null;
@@ -128,6 +140,7 @@ const SFX={jump:()=>tone(330,.09,"triangle",.07,260),dj:()=>{tone(500,.12,"trian
  hurt:()=>{tone(220,.25,"sawtooth",.12,-150);noise(.2,.2,500)},geo:()=>tone(1300+rnd(400),.07,"triangle",.05),dash:()=>noise(.18,.18,1600,.5),heal:()=>{tone(440,.2,"sine",.1,440);tone(660,.3,"sine",.07,330,.08)},
  relic:()=>[523,659,784,1046].forEach((f,i)=>tone(f,.35,"triangle",.09,0,i*.1)),roar:()=>{tone(90,.7,"sawtooth",.18,-40);noise(.6,.2,300)},land:()=>noise(.05,.05,600),
  crack:()=>{noise(.35,.3,2500,.4);tone(900,.2,"square",.05,-600)},die:()=>{tone(300,.5,"sine",.12,-250)},open:()=>{tone(120,.6,"square",.08,60);noise(.5,.12,400)},buy:()=>[880,1320].forEach((f,i)=>tone(f,.15,"triangle",.08,0,i*.08)),plate:()=>tone(700,.1,"sine",.08)};
+for(const k of Object.keys(SFX)){const f=SFX[k];SFX[k]=()=>{f();if(NET.role=="host"&&G&&G.net)NET.sfx.push(k)}}
 const SCALE=[0,3,5,7,10,12,15];
 function music(dt){if(!AC||!musicOn)return;musT-=dt;if(!drone){drone=AC.createOscillator();const g=AC.createGain();drone.type="sine";drone.frequency.value=55;g.gain.value=.03;drone.connect(g);g.connect(MG);drone.start();drone._g=g}
  if(musT<=0){musT=rnd(1.2,2.6);const base=G&&G.room&&ROOMS[G.room].boss&&G.boss&&!G.boss.dead?110:220;const f=base*Math.pow(2,SCALE[(Math.random()*SCALE.length)|0]/12);tone(f,2.4,"sine",.035);if(Math.random()<.4)tone(f*1.5,2,"sine",.02,0,.3)}}
@@ -135,7 +148,7 @@ function setMusic(on){musicOn=on;localStorage.setItem("duskshell-music",on?"1":"
 
 // ---------- input ----------
 const keys=new Set(),tap=new Set();let usedTouch=false;
-addEventListener("keydown",e=>{if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code))e.preventDefault();keys.add(e.code);tap.add(e.code);au();if(PG&&!e.repeat){nextPg();return}
+addEventListener("keydown",e=>{if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code))e.preventDefault();keys.add(e.code);tap.add(e.code);au();if(document.activeElement&&document.activeElement.tagName=="INPUT")return;if(NET.role=="guest"&&!$("story").classList.contains("hide")&&!e.repeat){NET.conn&&NET.conn.open&&NET.conn.send({k:"adv"});return}if(PG&&!e.repeat){nextPg();return}
  if((e.code=="Escape"||e.code=="KeyP"||e.code=="Enter")&&G&&G.on)togglePause()});
 addEventListener("keyup",e=>keys.delete(e.code));
 addEventListener("blur",()=>keys.clear());
@@ -143,13 +156,13 @@ const KM={A:{l:["KeyA"],r:["KeyD"],u:["KeyW"],d:["KeyS"],jump:["KeyG","Space"],a
  B:{l:["ArrowLeft"],r:["ArrowRight"],u:["ArrowUp"],d:["ArrowDown"],jump:["KeyK","Numpad1","KeyZ"],atk:["KeyJ","Numpad2","KeyX"],dash:["KeyL","Numpad3","KeyC","ShiftRight"],focus:["KeyI","Numpad0","KeyV"]}};
 const BTN=["l","r","u","d","jump","atk","dash","focus"];
 const touch={1:{},2:{}};const ptr=new Map();
-function ctrlLayout(){const two=G&&G.mode==2,L=[];
+function ctrlLayout(){const two=G&&G.mode==2&&!G.net,L=[];
  if(!two){L.push({p:1,stick:1,zone:[0,0,W*.45,H]});const bx=W-66,by=H-62;
   L.push({p:1,b:"jump",x:bx,y:by,r:34,ic:"⤒"},{p:1,b:"atk",x:bx-82,y:by+6,r:30,ic:"⚔"},{p:1,b:"dash",x:bx+2,y:by-82,r:25,ic:"➶"},{p:1,b:"focus",x:bx-80,y:by-72,r:25,ic:"✚"})}
  else{for(const p of[1,2]){const s=p==1?1:-1,ox=p==1?0:W;L.push({p,stick:1,zone:p==1?[0,0,W*.2,H]:[W*.8,0,W*.2,H]});
   const cx=ox+s*W*.3,by=H-52;L.push({p,b:"jump",x:cx+s*30,y:by,r:29,ic:"⤒"},{p,b:"atk",x:cx-s*36,y:by+4,r:26,ic:"⚔"},{p,b:"dash",x:cx+s*30,y:by-68,r:22,ic:"➶"},{p,b:"focus",x:cx-s*34,y:by-62,r:22,ic:"✚"})}}
  L.push({pause:1,x:W/2,y:24,r:18,ic:"Ⅱ"});return L}
-function pdown(e){if(e.pointerType=="touch")usedTouch=true;au();if(!G||!G.on||G.paused)return;e.preventDefault();if(G.dlg){advDlg();return}const x=e.clientX,y=e.clientY;const L=ctrlLayout();
+function pdown(e){if(e.pointerType=="touch")usedTouch=true;au();if(!G||!G.on||G.paused)return;e.preventDefault();if(G.dlg&&G.net!="guest"){advDlg();return}if(G.dlg&&G.net=="guest"){NET.counts.jump=(NET.counts.jump||0)+1;return}const x=e.clientX,y=e.clientY;const L=ctrlLayout();
  for(const c of L)if(c.r&&Math.hypot(x-c.x,y-c.y)<c.r*1.35){if(c.pause){togglePause();return}ptr.set(e.pointerId,{c});return}
  for(const c of L)if(c.stick){const[zx,zy,zw,zh]=c.zone;if(x>=zx&&x<=zx+zw&&y>=zy&&y<=zy+zh){ptr.set(e.pointerId,{c,ox:x,oy:y,x,y});return}}}
 function pmove(e){const p=ptr.get(e.pointerId);if(p&&p.c.stick){p.x=e.clientX;p.y=e.clientY;const dx=p.x-p.ox,dy=p.y-p.oy,d=Math.hypot(dx,dy);if(d>50){p.ox=p.x-dx/d*50;p.oy=p.y-dy/d*50}}}
@@ -157,7 +170,7 @@ function pup(e){ptr.delete(e.pointerId)}
 cv.addEventListener("pointerdown",pdown,{passive:false});addEventListener("pointermove",pmove);addEventListener("pointerup",pup);addEventListener("pointercancel",pup);
 function readTouch(p){const o={};for(const k of BTN)o[k]=false;for(const[,v]of ptr){if(v.c.p!==p)continue;if(v.c.b)o[v.c.b]=true;else if(v.c.stick){const dx=v.x-v.ox,dy=v.y-v.oy;if(dx<-14)o.l=true;if(dx>14)o.r=true;if(dy<-22)o.u=true;if(dy>22)o.d=true}}return o}
 const prevIn={1:{},2:{}};
-function readInput(p,mode){const cur={};for(const k of BTN)cur[k]=false;
+function readInput(p,mode){if(G&&G.net=="host"){if(p==2)return remoteIn();mode=1}const cur={};for(const k of BTN)cur[k]=false;
  const sets=mode==1?["A","B"]:[p==1?"A":"B"];for(const s of sets)for(const k of BTN)if(KM[s][k].some(c=>keys.has(c)||tap.has(c)))cur[k]=true;
  const pads=navigator.getGamepads?navigator.getGamepads():[];const pad=[...pads].filter(Boolean)[p-1];
  if(pad){const b=i=>pad.buttons[i]&&pad.buttons[i].pressed,ax=pad.axes[0]||0,ay=pad.axes[1]||0;
@@ -173,7 +186,7 @@ function mkPlayer(n){return{n,x:0,y:0,w:10,h:14,vx:0,vy:0,face:1,onG:false,coy:0
  hp:5,soul:0,inv:0,focT:0,revT:0,dead:false,lock:0,dropT:0,safe:null,safeT:0,sit:false,anim:0,offT:0,col:n==1?"#6f93ff":"#ff8a3d",glow:n==1?"#9fc0ff":"#ffb070"}}
 function startGame(mode,cont){au();if(AC&&AC.state=="suspended")AC.resume();
  if(!cont||!S){S=newSave(mode)}S.mode=mode;save();
- G={on:true,mode,paused:false,players:[mkPlayer(1)],cam:{x:0,y:0},parts:[],geo:[],proj:[],en:[],ents:[],shake:0,stop:0,banner:null,toasts:[],trans:null,boss:null,enterT:0,lock:false,shopOpen:false,t:0,catchT:0};
+ G={on:true,net:NET.role=="host"&&NET.conn?"host":null,mode,paused:false,players:[mkPlayer(1)],cam:{x:0,y:0},parts:[],geo:[],proj:[],en:[],ents:[],shake:0,stop:0,banner:null,toasts:[],trans:null,boss:null,enterT:0,lock:false,shopOpen:false,t:0,catchT:0};
  if(mode==2)G.players.push(mkPlayer(2));
  for(const p of G.players)p.hp=S.maxHp;
  for(const id of["title","help","news","end"])$(id).classList.add("hide");
@@ -223,7 +236,7 @@ function touchingSpike(b){const x0=Math.floor((b.x+1)/TS),x1=Math.floor((b.x+b.w
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(tile(x,y)=="^")return true;return false}
 
 // ---------- fx ----------
-function burst(x,y,n,c,sp=90,life=.5,s=2,g=200){for(let i=0;i<n;i++){const a=rnd(Math.PI*2),v=rnd(sp*.3,sp);G.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-sp*.2,life:rnd(life*.5,life),max:life,c,s:rnd(s*.6,s*1.3),g})}}
+function burst(x,y,n,c,sp=90,life=.5,s=2,g=200){if(NET.role=="host"&&G.net&&NET.fx.length<40)NET.fx.push([x,y,n,c,sp,life,s,g]);for(let i=0;i<n;i++){const a=rnd(Math.PI*2),v=rnd(sp*.3,sp);G.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-sp*.2,life:rnd(life*.5,life),max:life,c,s:rnd(s*.6,s*1.3),g})}}
 function toast(t,d=3){G.toasts.push({t,time:d})}
 function dropGeo(x,y,n){for(let i=0;i<n;){const v=n-i>=5&&Math.random()<.4?5:1;G.geo.push({x,y,w:5,h:5,vx:rnd(-70,70),vy:rnd(-220,-120),v,t:0,bound:true});i+=v}}
 
@@ -331,6 +344,7 @@ function updPlayer(p,inp,dt){const other=G.players.find(q=>q!==p);
  // interact
  if(inp.uP&&p.onG)for(const t of G.ents){if(Math.abs(t.x+8-(p.x+5))>18||Math.abs(t.y+8-(p.y+7))>20)continue;
   if(t.type=="bench"){for(const q of G.players){q.hp=S.maxHp;if(q.dead){q.dead=false;q.x=t.x;q.y=t.y}q.inv=1}p.sit=true;p.x=t.x+3;S.bench={room:G.room,x:t.x,y:t.y};save();SFX.heal();toast("Rested. Masks restored · game saved",2.2);break}
+  if(t.type=="merchant"&&G.net=="host"&&p.n==2){toast("Wick (the host) can open Old Moss's shop",2.5);break}
   if(t.type=="merchant"){if(!S.story.moss)say("moss",STORY.moss,openShop);else openShop();break}
   if(t.type=="npc"){say(null,npcLines(t));break}
   if(t.type=="stone"){readStone(t);break}}}
@@ -479,7 +493,7 @@ function END(){const all=S.stones.length>=8;return["The twins raised their lante
  "In Lanternhollow, Elder Thistle lit every lamp in town. Pip opened a stall right next to Old Moss. Sable laid her broken sword at the foot of the new Bloom.",
  "And Wick and Ember? Their heads still glow, just a little. Just enough to share.",
  all?"<b>Many seasons later</b>, a small moth tended the young Bloom each spring, and gave its seeds away to every bug who passed by. She was the first new Keeper. She was never afraid of the dark again.":"<span style='color:#9fb0d6'>(You found "+S.stones.length+" of 8 Memory Stones. Find them all to see the true ending.)</span>"]}
-function say(id,lines,onEnd){if(id){S.story[id]=true;save()}G.dlg={lines,i:0,t:0,onEnd}}
+let dlgN=0;function say(id,lines,onEnd){if(id){S.story[id]=true;save()}G.dlg={lines,i:0,t:0,onEnd,id:++dlgN}}
 function once(id,lines,onEnd){if(S.story[id])return false;say(id,lines,onEnd);return true}
 function advDlg(){const d=G.dlg;if(!d)return;if(d.t*55<d.lines[d.i].text.length){d.t=999;return}d.i++;d.t=0;if(d.i>=d.lines.length){G.dlg=null;d.onEnd&&d.onEnd()}}
 function cond(c){if(!c)return true;const neg=c[0]=="!",k=neg?c.slice(1):c;const v=k=="warden"?!!S.boss.warden:k=="dash"?!!S.has.dash:false;return neg?!v:v}
@@ -490,10 +504,10 @@ function readStone(t){say(null,[{who:"Memory Stone",text:STONES[t.id]}]);if(!S.s
 function storyEnter(r){if(r=="town")return once("thistle",STORY.thistle);if(r=="spires")return once("sable1",STORY.sable1);
  if(r=="well")return S.has.dash?once("sable2",STORY.sable2):once("sealed",STORY.sealed);if(r=="deep")return once("sable3",STORY.sable3)}
 let PG=null;
-function pages(list,done){PG={list,i:0,done};$("story").classList.remove("hide");showPg()}
+function pages(list,done){if(NET.role=="host"&&NET.conn&&NET.conn.open)NET.conn.send({k:"pages",list});PG={list,i:0,done};$("story").classList.remove("hide");showPg()}
 function showPg(){const t=$("stTxt");t.style.opacity=0;clearTimeout(showPg.to);showPg.to=setTimeout(()=>{if(PG){t.innerHTML=PG.list[PG.i];t.style.opacity=1}},260)}
 function nextPg(){if(!PG)return;PG.i++;if(PG.i>=PG.list.length){const d=PG.done;PG=null;$("story").classList.add("hide");d&&d()}else showPg()}
-$("story").addEventListener("click",e=>{if(!PG)return;if(e.target.id=="stSkip")PG.i=PG.list.length;nextPg()});
+$("story").addEventListener("click",e=>{if(NET.role=="guest"){NET.conn&&NET.conn.open&&NET.conn.send({k:"adv"});return}if(!PG)return;if(e.target.id=="stSkip")PG.i=PG.list.length;nextPg()});
 let padPrev=false;function pollPadPages(){const pads=navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[];const any=pads.some(p=>p.buttons.some(b=>b.pressed));if(PG&&any&&!padPrev)nextPg();padPrev=any}
 function drawDlg(){const d=G.dlg;if(!d)return;const l=d.lines[d.i],n=Math.floor(d.t*55),txt=l.text.slice(0,n);
  const bx=16,bw=VW-32,bh=62,by=usedTouch?38:VH-bh-10;ctx.fillStyle="#070a14ee";ctx.strokeStyle=(SPK[l.who]||"#fff")+"88";ctx.lineWidth=1;ctx.beginPath();ctx.roundRect?ctx.roundRect(bx,by,bw,bh,6):ctx.rect(bx,by,bw,bh);ctx.fill();ctx.stroke();
@@ -702,6 +716,7 @@ function drawHUD(){const ps=G.players;ps.forEach((p,i)=>{const right=i==1,x0=rig
  if(G.banner){const a=Math.min(1,G.banner.time,2.6-G.banner.time+.2);ctx.globalAlpha=clamp(a,0,1);ctx.fillStyle="#fff";ctx.font="300 18px Georgia,serif";ctx.textAlign="center";ctx.fillText(ROOMS[G.banner.t].name.toUpperCase().split("").join(" "),VW/2,VH*.3);ctx.fillRect(VW/2-50,VH*.3+14,100,1);ctx.globalAlpha=1}
  if(G.bossTitle){const a=clamp(Math.min(G.bossTitle.time,2.6-G.bossTitle.time)*2,0,1);ctx.globalAlpha=a;ctx.fillStyle="#ffd0e6";ctx.font="900 22px Georgia,serif";ctx.textAlign="center";ctx.fillText(G.bossTitle.t,VW/2,VH*.42);ctx.globalAlpha=1}
  drawDlg();
+ if(G.hostPaused&&G.net=="guest"){ctx.fillStyle="#000a";ctx.fillRect(0,0,VW,VH);ctx.fillStyle="#fff";ctx.font="800 14px system-ui";ctx.textAlign="center";ctx.fillText("The host is busy (paused or shopping)…",VW/2,VH/2)}
  G.toasts.slice(-2).forEach((t,i)=>{ctx.globalAlpha=clamp(t.time*2,0,1);ctx.font="700 9px system-ui";const w=ctx.measureText(t.t).width+16;const y=VH-(usedTouch?110:34)-i*16;ctx.fillStyle="#0b0f1cd8";ctx.fillRect(VW/2-w/2,y-7,w,14);ctx.fillStyle="#fff";ctx.textAlign="center";ctx.fillText(t.t,VW/2,y);ctx.globalAlpha=1})}
 function drawTouch(){if(!usedTouch||!G.on)return;const L=ctrlLayout();ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);
  const held=new Set();for(const[,v]of ptr)held.add(v.c);
@@ -732,16 +747,74 @@ function render(){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle="#04060c";ctx.fill
  if(G.ending&&G.ending<2.5){ctx.fillStyle=`rgba(255,240,250,${clamp(1-G.ending/2.5,0,1)})`;ctx.fillRect(0,0,VW,VH)}
  ctx.restore();drawTouch()}
 
+// ---------- online rooms ----------
+const PKEYS=["x","y","vx","vy","face","onG","hp","soul","inv","dead","atkT","atkDir","dashT","sit","focT","revT","anim","w","h"];
+function loadPeer(){return new Promise((res,rej)=>{if(window.Peer)return res();const s=document.createElement("script");s.src="peerjs.min.js";s.onload=()=>res();s.onerror=()=>rej(new Error("Couldn't load the online library. Check your internet."));document.head.appendChild(s)})}
+function nStat(t,show=true){const e=$("nStat");e.innerHTML=t;e.classList.toggle("hide",!show)}
+function netReset(){try{NET.conn&&NET.conn.close()}catch(e){}try{NET.peer&&NET.peer.destroy()}catch(e){}Object.assign(NET,{role:null,peer:null,conn:null,rin:null,rprevC:null,fx:[],sfx:[],lastG:"",dlgSent:-1,acc:0,gpg:null,counts:{},lastSend:0,lastIn:""})}
+function peerOpts(){const q=new URLSearchParams(location.search);return q.get("peerhost")?{host:q.get("peerhost"),port:+q.get("peerport")||9000,path:"/",secure:false}:{}}
+function newCode(){const A="ABCDEFGHJKMNPQRSTUVWXYZ23456789";let c="";for(let i=0;i<4;i++)c+=A[(Math.random()*A.length)|0];return c}
+async function hostRoom(){netReset();nStat("Opening a room…");$("nStart").classList.add("hide");
+ try{await loadPeer()}catch(e){nStat("⚠️ "+e.message);return}
+ NET.role="host";const code=newCode();const peer=new Peer("duskshell-"+code.toLowerCase(),peerOpts());NET.peer=peer;
+ peer.on("open",()=>nStat(`Your room code:<div style="font:900 44px system-ui;letter-spacing:10px;color:#ffd36b;margin:6px 0">${code}</div>Tell your friend to open Duskshell, tap <b>🌐 Online Room</b> and type this code.<br><span style="color:#8fa0c8">You'll be Wick (blue). Your friend will be Ember (orange).</span>`));
+ peer.on("connection",c=>{if(NET.conn&&NET.conn.open){c.on("open",()=>{c.send({k:"full"});setTimeout(()=>c.close(),500)});return}NET.conn=c;
+  c.on("open",()=>{nStat("🎉 Your friend joined! Pick how to start:");$("nStart").classList.remove("hide");$("nCont").classList.toggle("hide",!loadSave());SFX.relic()});
+  c.on("data",onHostData);c.on("close",()=>{NET.conn=null;if(G&&G.on&&G.net=="host"){G.net=null;toast("Your friend left the room. P2 is back on this keyboard.",4)}else nStat("Your friend left. Waiting for someone to join…")})});
+ peer.on("error",e=>{if(e.type=="unavailable-id")return hostRoom();nStat("⚠️ Connection problem ("+e.type+"). Try again.")})}
+async function joinRoom(){const code=$("nCode").value.trim().toUpperCase();if(code.length!=4){nStat("Type the 4-letter code from your friend's screen.");return}
+ netReset();nStat("Connecting to room "+code+"…");try{await loadPeer()}catch(e){nStat("⚠️ "+e.message);return}
+ NET.role="guest";const peer=new Peer(peerOpts());NET.peer=peer;
+ peer.on("open",()=>{const c=peer.connect("duskshell-"+code.toLowerCase(),{reliable:true});NET.conn=c;
+  c.on("open",()=>nStat("✅ Connected! Waiting for the host to start the journey…<br><span style='color:#8fa0c8'>You are Ember (orange).</span>"));
+  c.on("data",onGuestData);c.on("close",()=>{if(G&&G.net=="guest"){G.on=false;G=null;$("story").classList.add("hide");$("end").classList.add("hide");showTitle();openNet();nStat("The host closed the room.")}else nStat("Disconnected.")})});
+ peer.on("error",e=>nStat(e.type=="peer-unavailable"?"⚠️ No room with code "+code+". Check the code and try again.":"⚠️ Connection problem ("+e.type+"). Try again."))}
+function onHostData(m){if(m.k=="i")NET.rin=m;else if(m.k=="adv"){if(PG)nextPg()}}
+function remoteIn(){const r=NET.rin||{h:{},c:{}},pc=NET.rprevC||{},cur={};for(const k of BTN){cur[k]=!!r.h[k];cur[k+"P"]=(r.c[k]||0)>(pc[k]||0)}NET.rprevC=Object.assign({},r.c);prevIn[2]=cur;return cur}
+function sendSnap(){const c=NET.conn;if(!c||!c.open)return;
+ const pick=o=>{const r={};for(const k of PKEYS)r[k]=o[k];return r};
+ const gs=G.R.g.map(r=>r.join("")).join("|"),m={k:"s",room:G.room,t:G.t,cam:G.cam,shake:G.shake,ps:G.players.map(pick),
+  en:G.en.map(e=>({type:e.type,x:e.x,y:e.y,w:e.w,h:e.h,dir:e.dir,st:e.st,fl:e.fl,t:e.t,hp:e.hp,max:e.max,awake:e.awake,dead:e.dead,mouth:e.mouth,marks:e.marks})),bossI:G.en.indexOf(G.boss),
+  proj:G.proj.map(p=>({kind:p.kind,x:p.x,y:p.y,w:p.w,h:p.h})),geo:G.geo.map(g=>({x:g.x,y:g.y,v:g.v})),ents:G.ents,toasts:G.toasts,banner:G.banner,bossTitle:G.bossTitle,
+  trans:G.trans&&{t:G.trans.t},wipe:G.wipe,ending:G.ending,paused:G.paused||G.shopOpen,fx:NET.fx,sfx:NET.sfx,pgI:PG?PG.i:-1,
+  S:{geo:S.geo,maxHp:S.maxHp,stones:S.stones,has:S.has}};
+ if(gs!==NET.lastG){m.g=gs;m.w=G.R.w;m.h=G.R.h;NET.lastG=gs}
+ if(G.dlg){m.dlg={id:G.dlg.id,i:G.dlg.i,t:G.dlg.t};if(NET.dlgSent!==G.dlg.id){m.dlg.lines=G.dlg.lines;NET.dlgSent=G.dlg.id}}
+ try{c.send(m)}catch(e){}NET.fx=[];NET.sfx=[]}
+let guestDlgLines=null;
+function onGuestData(m){if(m.k=="full"){nStat("⚠️ That room is already full.");return}
+ if(m.k=="pages"){NET.gpg=m.list;return}
+ if(m.k=="end"){$("endTxt").innerHTML=m.html;$("end").classList.remove("hide");$("story").classList.add("hide");return}
+ if(m.k!="s")return;
+ if(!G||G.net!="guest"){au();for(const id of["title","help","news","end","net"])$(id).classList.add("hide");
+  S={geo:0,maxHp:5,stones:[],has:{},story:{},boss:{}};G={on:true,mode:2,net:"guest",paused:false,players:[mkPlayer(1),mkPlayer(2)],cam:{x:0,y:0},parts:[],geo:[],proj:[],en:[],ents:[],shake:0,stop:0,banner:null,toasts:[],t:0,R:null,room:null};resize()}
+ if(m.g){G.R={w:m.w,h:m.h,g:m.g.split("|").map(r=>r.split(""))};roomCache=null}
+ if(m.room!==G.room){G.room=m.room;roomCache=null;bgLayers=null}
+ G.t=m.t;G.cam=m.cam;G.shake=m.shake;m.ps.forEach((p,i)=>Object.assign(G.players[i],p));G.en=m.en;G.boss=m.bossI>=0?G.en[m.bossI]:null;G.proj=m.proj;G.geo=m.geo;G.ents=m.ents;G.toasts=m.toasts;G.banner=m.banner;G.bossTitle=m.bossTitle;G.trans=m.trans;G.wipe=m.wipe;G.ending=m.ending;G.hostPaused=m.paused;Object.assign(S,m.S);
+ for(const f of m.fx)burst(...f);for(const s of m.sfx)SFX[s]&&SFX[s]();
+ if(m.dlg){if(m.dlg.lines)guestDlgLines=m.dlg.lines;G.dlg=guestDlgLines?{lines:guestDlgLines,i:Math.min(m.dlg.i,guestDlgLines.length-1),t:m.dlg.t}:null}else G.dlg=null;
+ const st=$("story");if(m.pgI>=0&&NET.gpg){st.classList.remove("hide");$("stTxt").style.opacity=1;$("stTxt").innerHTML=NET.gpg[Math.min(m.pgI,NET.gpg.length-1)]}else st.classList.add("hide")}
+function guestTick(dt){G.t+=dt;for(const q of G.parts){q.life-=dt;q.vy+=q.g*dt;q.x+=q.vx*dt;q.y+=q.vy*dt}G.parts=G.parts.filter(q=>q.life>0);
+ const cur=readInput(1,1);tap.clear();for(const k of BTN)if(cur[k+"P"])NET.counts[k]=(NET.counts[k]||0)+1;
+ const h={};for(const k of BTN)h[k]=cur[k];const sig=JSON.stringify([h,NET.counts]),now=performance.now();
+ if(NET.conn&&NET.conn.open&&(sig!==NET.lastIn||now-NET.lastSend>120)){try{NET.conn.send({k:"i",h,c:NET.counts})}catch(e){}NET.lastIn=sig;NET.lastSend=now}}
+function openNet(){$("net").classList.remove("hide")}
+$("bNet").onclick=()=>{openNet();if(!NET.role)nStat("",false)};
+$("nHost").onclick=hostRoom;$("nJoin").onclick=joinRoom;$("nCode").addEventListener("keydown",e=>{e.stopPropagation();if(e.key=="Enter")joinRoom()});
+$("nCont").onclick=()=>{S=loadSave();S.story=S.story||{};S.stones=S.stones||[];$("net").classList.add("hide");startGame(2,true);resize()};
+$("nNew").onclick=()=>{if(loadSave()&&!confirm("Start a new journey? Your old save will be replaced."))return;S=null;$("net").classList.add("hide");startGame(2,false);resize()};
+$("nBack").onclick=()=>{$("net").classList.add("hide");if(!(G&&G.on))netReset()};
+
 // ---------- loop / ui ----------
 function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;SC=Math.min(W/VW,H/VH);OX=(W-VW*SC)/2;OY=(H-VH*SC)/2;roomCache=null;
  $("rot").classList.toggle("hide",!(usedTouch&&H>W&&G&&G.on))}
 addEventListener("resize",resize);resize();
 let last=performance.now();
-function loop(now){const dt=Math.min(.033,(now-last)/1000);last=now;pollPadPages();if(G&&G.on&&!G.paused&&!PG)update(dt);music(dt);render();requestAnimationFrame(loop)}
+function loop(now){const dt=Math.min(.033,(now-last)/1000);last=now;pollPadPages();if(G&&G.on&&G.net=="guest")guestTick(dt);else if(G&&G.on&&!G.paused&&!PG)update(dt);if(NET.role=="host"&&G&&G.on&&G.net){NET.acc+=dt;if(NET.acc>=1/30){NET.acc=0;sendSnap()}}music(dt);render();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 function togglePause(){if(!G||!G.on||G.shopOpen||PG)return;G.paused=!G.paused;$("pInfo").textContent=`${ROOMS[G.room].name} · Memory Stones ${S.stones.length}/8 · Masks ${S.maxHp}`;$("pause").classList.toggle("hide",!G.paused);keys.clear()}
 $("pRes").onclick=togglePause;$("pMus").onclick=()=>setMusic(!musicOn);$("pHelp").onclick=()=>$("help").classList.remove("hide");
-$("pQuit").onclick=()=>{G.on=false;G.paused=false;$("pause").classList.add("hide");showTitle()};
+$("pQuit").onclick=()=>{if(NET.role)netReset();G.on=false;G.paused=false;$("pause").classList.add("hide");showTitle()};
 let selMode=+(localStorage.getItem("duskshell-mode")||2);
 function showTitle(){const sv=loadSave();$("bCont").classList.toggle("hide",!sv);$("bNew").classList.toggle("go",!sv);$("title").classList.remove("hide");segUpd();$("rot").classList.add("hide")}
 function segUpd(){document.querySelectorAll("#modeSeg button").forEach(b=>b.classList.toggle("on",+b.dataset.m==selMode))}
@@ -750,7 +823,7 @@ $("bCont").onclick=()=>{S=loadSave();S.story=S.story||{};S.stones=S.stones||[];s
 $("bNew").onclick=()=>{if(loadSave()&&!confirm("Start a new journey? Your old save will be replaced."))return;S=null;startGame(selMode,false);resize()};
 $("bHelp").onclick=()=>$("help").classList.remove("hide");$("bNews").onclick=()=>$("news").classList.remove("hide");
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest(".ov").classList.add("hide"));
-function showEnd(){const m=Math.floor(S.time/60),s=Math.floor(S.time%60);$("endTxt").innerHTML=`The Hollow Crown is broken and dawn creeps into the Deep.<br><br>Time ${m}:${String(s).padStart(2,"0")} · Geo ${S.geo} · Falls ${S.deaths} · Masks ${S.maxHp} · Memory Stones ${S.stones.length}/8`;$("end").classList.remove("hide")}
+function showEnd(){setTimeout(()=>{if(NET.role=="host"&&NET.conn&&NET.conn.open)NET.conn.send({k:"end",html:$("endTxt").innerHTML})},50);const m=Math.floor(S.time/60),s=Math.floor(S.time%60);$("endTxt").innerHTML=`The Hollow Crown is broken and dawn creeps into the Deep.<br><br>Time ${m}:${String(s).padStart(2,"0")} · Geo ${S.geo} · Falls ${S.deaths} · Masks ${S.maxHp} · Memory Stones ${S.stones.length}/8`;$("end").classList.remove("hide")}
 $("endT").onclick=()=>{$("end").classList.add("hide");showTitle()};
 setMusic(musicOn);showTitle();
 addEventListener("touchstart",()=>{usedTouch=true},{passive:true});
