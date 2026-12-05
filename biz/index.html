@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Boss Mode">
+<meta name="theme-color" content="#0f1b2d"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
+<title>Boss Mode</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0f1b2d;--card:#18273d;--card2:#203350;--txt:#eef3fb;--mut:#9fb0c8;--g:#3ddc84;--r:#ff5a5f;--y:#ffd23f;--b:#4aa8ff;--p:#a77bff}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+body{padding:calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 84px)}
+button{font-family:inherit;touch-action:manipulation;cursor:pointer}
+h1,h2,h3{margin:0}h2{font-size:20px}h3{font-size:16px}
+.top{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.chip{background:var(--card);border-radius:12px;padding:6px 10px;font-weight:800;font-size:14px;white-space:nowrap}
+.cash{font-size:20px;color:var(--g)}.cash.neg{color:var(--r)}
+.card{background:var(--card);border-radius:18px;padding:14px;margin:10px 0}
+.card.hi{background:linear-gradient(135deg,#21406b,#2a2050)}
+.mut{color:var(--mut);font-size:13px}.small{font-size:12px}
+.row{display:flex;gap:8px;align-items:center}.sp{justify-content:space-between}.wrap{flex-wrap:wrap}
+.btn{border:0;border-radius:14px;padding:12px 16px;font-weight:800;font-size:16px;background:var(--card2);color:var(--txt)}
+.btn.go{background:linear-gradient(90deg,#2fbf71,#21a3c7);width:100%;font-size:19px;padding:16px}
+.btn.sm{padding:7px 12px;font-size:14px;border-radius:11px}.btn.y{background:var(--y);color:#222}.btn:disabled{opacity:.4}
+.step{display:flex;align-items:center;gap:6px}.step b{min-width:56px;text-align:center;font-size:18px}
+.step button{width:40px;height:40px;border-radius:12px;border:0;background:var(--card2);color:#fff;font-size:20px;font-weight:900}
+input[type=range]{width:100%;accent-color:var(--y);height:30px}
+.dec{margin:12px 0 4px}.dec .lab{display:flex;justify-content:space-between;align-items:baseline;font-weight:800}
+.dec .lab b{font-size:20px;color:var(--y)}
+.hint{background:#ffd23f1a;border-left:4px solid var(--y);border-radius:10px;padding:8px 10px;font-size:13px;margin-top:6px}
+.good{color:var(--g)}.bad{color:var(--r)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#0b1422ee;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:6px 6px calc(env(safe-area-inset-bottom) + 6px);border-top:1px solid #ffffff14;z-index:5}
+nav button{flex:1;border:0;background:none;color:var(--mut);font-size:11px;font-weight:700;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button i{font-style:normal;font-size:22px}nav button.on{color:#fff}
+.tab{display:none}.tab.on{display:block}
+.les{display:flex;gap:12px;align-items:center;cursor:pointer}.les .ic{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;background:var(--card2);flex:none}
+.les.done .ic{background:#3ddc8433}.les.lock{opacity:.45}
+.pbar{height:8px;background:#ffffff14;border-radius:8px;overflow:hidden}.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--g),var(--b));border-radius:8px}
+#sheet{position:fixed;inset:0;background:#000a;z-index:10;display:none;align-items:flex-end;justify-content:center}#sheet.on{display:flex}
+#sheet .in{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom) + 18px)}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;background:var(--card);border:2px solid transparent;color:var(--txt);border-radius:14px;padding:12px;font-size:15px;font-weight:600}
+.opt.right{border-color:var(--g);background:#3ddc8422}.opt.wrong{border-color:var(--r);background:#ff5a5f22}
+table{width:100%;border-collapse:collapse;font-size:14px}td{padding:5px 2px;border-bottom:1px solid #ffffff10}td:last-child{text-align:right;font-weight:800}
+.big{font-size:30px;font-weight:900}
+.street{position:relative;height:120px;background:linear-gradient(#7cc6ff,#bfe6ff 60%,#8a8f98 60%,#6f747c);border-radius:16px;overflow:hidden;margin:8px 0}
+.street .shop{position:absolute;right:14px;bottom:30px;font-size:46px}.street .cust{position:absolute;bottom:22px;font-size:26px;transition:left linear}
+.street .wx{position:absolute;left:10px;top:6px;font-size:28px}
+.up{display:flex;gap:10px;align-items:center}.up .ic{font-size:28px;width:44px;text-align:center}.up .tx{flex:1}
+.owned{opacity:.55}
+canvas.ch{width:100%;height:170px;display:block}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kpi div{background:var(--card2);border-radius:12px;padding:8px 10px}.kpi b{display:block;font-size:18px}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);transform:translate(-50%,-80px);background:#000d;padding:10px 16px;border-radius:14px;font-weight:800;z-index:20;transition:.3s;max-width:90vw;text-align:center}.toast.on{transform:translate(-50%,0)}
+.evt{background:linear-gradient(90deg,#a77bff33,#4aa8ff22);border-radius:12px;padding:8px 10px;font-size:14px;margin-top:8px}
+.coach{background:#4aa8ff1c;border-left:4px solid var(--b);border-radius:10px;padding:10px;margin:6px 0;font-size:14px;line-height:1.4}
+.lcard{font-size:16px;line-height:1.5}.lcard .ex{background:var(--card);border-radius:12px;padding:10px;margin:10px 0;font-size:15px}
+.dots{display:flex;gap:5px;justify-content:center;margin:10px 0}.dots i{width:8px;height:8px;border-radius:50%;background:#ffffff30}.dots i.on{background:var(--y)}
+</style></head><body>
+
+<div class="top"><span class="chip cash" id="hCash">$0</span><span class="chip" id="hDay">Day 1</span><span class="chip" id="hRep">★ 3.0</span><span class="chip" id="hStage">🍋</span><span class="chip" id="hXP">🎓 0</span></div>
+
+<!-- ========== BUSINESS ========== -->
+<section class="tab on" id="tBiz"></section>
+<!-- ========== LEARN ========== -->
+<section class="tab" id="tLearn"></section>
+<!-- ========== STATS ========== -->
+<section class="tab" id="tStats"></section>
+<!-- ========== TOOLS ========== -->
+<section class="tab" id="tTools"></section>
+
+<nav><button class="on" data-t="tBiz"><i>🏪</i>Business</button><button data-t="tLearn"><i>📚</i>Learn</button><button data-t="tStats"><i>📈</i>Stats</button><button data-t="tTools"><i>🧮</i>Tools</button></nav>
+<div id="sheet"><div class="in" id="sIn"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const VERSION=1;
+const $=id=>document.getElementById(id),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),r2=v=>Math.round(v*100)/100;
+const money=v=>(v<0?"−$":"$")+Math.abs(v).toLocaleString("en-US",{minimumFractionDigits:Math.abs(v)<100&&v%1?2:0,maximumFractionDigits:2});
+const pct=v=>Math.round(v*100)+"%";
+
+/* ---------- the businesses you can grow into ---------- */
+const STAGES=[
+ {id:"stand",name:"Lemonade Stand",ic:"🍋",item:"cup of lemonade",items:"cups",unit:.4,fair:2,traffic:110,fixed:0,cap:70,wage:0,spoil:.5,buy:0,goal:300,next:"Food Truck"},
+ {id:"truck",name:"Taco Truck",ic:"🌮",item:"taco plate",items:"plates",unit:1.9,fair:7,traffic:190,fixed:45,cap:60,wage:70,spoil:.6,buy:1500,goal:2500,next:"Café"},
+ {id:"cafe",name:"Corner Café",ic:"☕",item:"coffee + snack",items:"orders",unit:1.6,fair:6,traffic:330,fixed:160,cap:65,wage:85,spoil:.4,buy:7000,goal:12000,next:null},
+];
+const WEATHER=[{k:"sun",ic:"☀️",n:"Sunny",m:1.1},{k:"hot",ic:"🔥",n:"Heatwave",m:1.35},{k:"cloud",ic:"⛅",n:"Cloudy",m:.9},{k:"rain",ic:"🌧️",n:"Rainy",m:.55},{k:"cold",ic:"🥶",n:"Cold",m:.75}];
+const EVENTS=[
+ {k:"fest",n:"🎪 Street festival nearby! More people walking past.",tr:1.6,w:1},
+ {k:"comp",n:"🏪 A competitor opened across the street. Some customers will go there, especially if you're expensive.",tr:.8,compet:1,w:1},
+ {k:"supp",n:"📦 Your supplier raised prices 25% today.",cost:1.25,w:1},
+ {k:"viral",n:"📱 Someone posted your shop online and it went viral!",tr:1.4,rep:.15,w:.6},
+ {k:"insp",n:"🧾 Surprise health inspection. Pay $40 for the certificate.",fee:40,w:.6},
+ {k:"school",n:"🏫 School's out early. A wave of hungry kids!",tr:1.25,w:1},
+];
+const UPS=[
+ {id:"sign",ic:"🪧",n:"Big sign",d:"More people notice you: +12% people walking in.",c:60,st:0},
+ {id:"recipe",ic:"🧪",n:"Better recipe",d:"Quality +1. People will pay more and leave better reviews.",c:120,st:0,cost:.1},
+ {id:"cards",ic:"💳",n:"Card reader",d:"Some people don't carry cash: +8% buyers. Costs 3% of each sale.",c:90,st:0},
+ {id:"loyal",ic:"🎟️",n:"Loyalty cards",d:"Regulars come back: reputation grows faster.",c:150,st:0},
+ {id:"menu",ic:"🍪",n:"Add-on item",d:"Sell a cookie or drink with each order: +20% money per customer.",c:250,st:1},
+ {id:"recipe2",ic:"👨‍🍳",n:"Pro recipe",d:"Quality +1 more. Higher fair price.",c:600,st:1,cost:.15,req:"recipe"},
+ {id:"spot",ic:"📍",n:"Better spot",d:"Busier street: +30% people, but rent +$60/day.",c:900,st:1,fixed:60},
+ {id:"app",ic:"📲",n:"Ordering app",d:"Serve 25% more customers per worker.",c:1800,st:2},
+ {id:"ads",ic:"📺",n:"Local TV ad deal",d:"Your marketing works 40% better.",c:2500,st:2},
+];
+/* ---------- lessons: each one unlocks a tool in the business ---------- */
+const LESSONS=[
+ {id:"rev",ic:"💵",t:"Revenue vs Profit",unlock:"Your stand",
+  cards:["<b>Revenue</b> is ALL the money customers pay you.<div class='ex'>You sell 50 lemonades at $2 → revenue = <b>$100</b></div>","But making things costs money. Lemons, sugar, cups… these are your <b>costs</b>.<div class='ex'>50 cups × $0.40 = <b>$20</b> of costs</div>","<b>Profit = Revenue − Costs.</b> Profit is the money you actually keep.<div class='ex'>$100 − $20 = <b>$80 profit</b></div>","Big revenue doesn't mean you're winning. A shop can sell $10,000 and still LOSE money if costs are $11,000. Bosses watch <b>profit</b>."],
+  q:[["You sold $300 of tacos and spent $340 on ingredients and rent. What's your profit?",["$300","−$40 (a loss)","$640"],1],["Which one is the money you actually keep?",["Revenue","Profit","Sales"],1],["Revenue is…",["All the money customers pay you","Money left after costs","Money you borrow"],0]]},
+ {id:"cost",ic:"🧾",t:"Fixed vs Variable Costs",unlock:"Staff & upgrades",
+  cards:["<b>Variable costs</b> go up when you sell more. Every cup needs lemons and a cup.<div class='ex'>100 cups = 100 × $0.40</div>","<b>Fixed costs</b> stay the same no matter how much you sell: rent, permits, a worker's daily pay.<div class='ex'>Rent is $45/day even if nobody buys anything</div>","Fixed costs are scary on slow days, because you pay them anyway. But on busy days they get 'spread' over more sales, so each sale gets more profitable.","Hiring a worker is a fixed cost. Only hire when you have MORE customers than you can serve."],
+  q:[["Which is a FIXED cost?",["Cups","Rent","Lemons"],1],["You sell zero cups today. Which costs do you still pay?",["Variable costs","Fixed costs","No costs"],1],["When should you hire a worker?",["Whenever you can","When customers are leaving because the line is too long","When it rains"],1]]},
+ {id:"price",ic:"🏷️",t:"Pricing & Demand",unlock:"Price control",
+  cards:["Raise your price and each sale makes more money… but <b>fewer people buy</b>. Lower it and more people buy, but each sale makes less.","This is called <b>demand</b>. Every product has a 'fair price' that most people think is OK.","The best price is NOT the highest or the lowest. It's the one where <b>(price − cost) × number of buyers</b> is biggest.<div class='ex'>$2 × 60 buyers = $96 profit<br>$3 × 45 buyers = $117 profit ✓<br>$5 × 8 buyers = $37 profit</div>","Better quality raises the fair price. That's why people pay more for a better product."],
+  q:[["You raise your price a lot. What usually happens?",["More people buy","Fewer people buy","Nothing changes"],1],["The best price is the one that…",["Is the cheapest","Is the highest","Makes the most total profit"],2],["How can you charge more without losing customers?",["Make the product better","Hide the price","Open later"],0]]},
+ {id:"margin",ic:"📐",t:"Margins & Break-Even",unlock:"Break-even calculator",
+  cards:["<b>Margin</b> is how much of each sale you keep after the cost of making it.<div class='ex'>Price $3, cost $0.40 → you keep $2.60 per cup (87% margin)</div>","The <b>break-even point</b> is how many you need to sell to pay ALL your fixed costs.","<b>Break-even = Fixed costs ÷ (Price − Cost per item)</b><div class='ex'>Truck: $115/day fixed ÷ ($7 − $1.90) = <b>23 tacos</b> a day just to not lose money</div>","Every sale after break-even is profit. Check the 🧮 Tools tab to calculate yours."],
+  q:[["Price $5, cost $2. How much do you keep per sale?",["$5","$3","$7"],1],["Fixed costs $100, you keep $4 per sale. Break-even?",["25 sales","4 sales","400 sales"],0],["Sales after break-even are…",["Profit","Losses","Taxes"],0]]},
+ {id:"inv",ic:"📦",t:"Inventory & Waste",unlock:"Bulk buying",
+  cards:["<b>Inventory</b> is the stuff you have ready to sell.","Buy too little and you <b>run out</b>: customers leave and you lose sales you could have made.","Buy too much and the extra <b>goes bad</b> (waste). That's money in the trash.","Smart bosses look at past sales and the weather forecast, then buy a little more than they expect to sell. Buying in bulk (200+) is cheaper per item."],
+  q:[["You run out of lemonade at noon. What's the problem?",["Waste","Lost sales","Too much rent"],1],["Leftover food that spoils is called…",["Profit","Waste","Margin"],1],["Rain is forecast. You should probably buy…",["More than usual","Less than usual","Exactly the same"],1]]},
+ {id:"mkt",ic:"📣",t:"Marketing & Customers",unlock:"Marketing",
+  cards:["<b>Marketing</b> (ads, flyers, posts) brings more people to your shop.","But it has <b>diminishing returns</b>: the first $20 helps a lot, the next $20 helps less, and $500 helps barely more than $200.","<b>Customer acquisition cost (CAC)</b> = marketing spend ÷ new customers.<div class='ex'>$30 of flyers → 15 extra customers → CAC = $2 each</div>","Only worth it if each customer brings you MORE profit than the CAC. Marketing also builds <b>awareness</b> that lasts a few days."],
+  q:[["You spend $40 and get 20 extra customers. CAC?",["$2","$20","$800"],0],["Doubling the ad budget usually…",["Doubles the customers","Adds fewer customers than the first half did","Loses customers"],1],["Marketing is worth it when…",["Profit per customer is more than CAC","It looks cool","It's expensive"],0]]},
+ {id:"cash",ic:"🏦",t:"Cash Flow & Loans",unlock:"Loans",
+  cards:["<b>Cash flow</b> is money coming in and going out, day by day. A business dies when it runs out of cash, even if it's profitable on paper.","A <b>loan</b> gives you cash now, but you pay it back with <b>interest</b>.<div class='ex'>Borrow $1,000 at 0.4% a day → about $4 interest every day</div>","Good loans pay for things that make MORE money than the interest (a better location, a truck). Bad loans pay for things that don't earn anything.","Keep a <b>cash buffer</b> for bad days: rain, inspections, surprises."],
+  q:[["A business can fail even when it's profitable because…",["It runs out of cash","It has too many customers","Its prices are fair"],0],["A good reason to take a loan:",["Buying something that earns more than the interest","Paying for a party","Covering a loss every single day"],0],["Interest is…",["Free money","The extra you pay to borrow","Your profit"],1]]},
+ {id:"comp",ic:"⚔️",t:"Competition & Reputation",unlock:"Reviews",
+  cards:["When a <b>competitor</b> opens nearby, customers compare. If you're more expensive with nothing special, they leave.","Two ways to win: be <b>cheaper</b> (hard, and kills your margin) or be <b>better/different</b> (quality, speed, a special item).","<b>Reputation</b> (your ★ rating) comes from quality, fair prices, short lines and never running out.","Good reputation = more people walk in every day, for free. It's the best marketing there is."],
+  q:[["A competitor opens. The smartest long-term move is…",["Cut prices forever","Be better or different","Close the shop"],1],["Which hurts your reputation?",["Long lines and running out","Good quality","Fair prices"],0],["High reputation means…",["More people come for free","Higher rent","Less profit"],0]]},
+ {id:"grow",ic:"🚀",t:"Growing & Investing",unlock:"New businesses",
+  cards:["<b>Investing</b> = spending money now to make more later (a truck, a café, better equipment).","<b>Return on investment (ROI)</b> = extra profit ÷ cost.<div class='ex'>A $900 upgrade that adds $60 profit a day pays itself back in 15 days</div>","<b>Payback period</b> = cost ÷ extra daily profit. Shorter is better.","Bigger businesses earn more but have bigger fixed costs. One bad week hurts more. Grow when you have steady profit and a cash buffer."],
+  q:[["A $600 upgrade adds $30 profit a day. Payback period?",["20 days","30 days","600 days"],0],["Before growing you should have…",["Steady profit and a cash buffer","A big loan and no customers","Nothing"],0],["Bigger businesses usually have…",["Smaller fixed costs","Bigger fixed costs","No costs"],1]]},
+];
+
+/* ---------- save ---------- */
+const NEW=()=>({v:VERSION,day:1,cash:50,stage:0,rep:3,aware:0,price:2,buy:80,mkt:0,staff:1,inv:0,ups:{},loan:0,xp:0,done:{},hist:[],wx:null,ev:null,best:{},bankrupt:0,lifetime:0,stageProfit:0,missions:{}});
+let S;try{S=JSON.parse(localStorage.getItem("boss_save"))}catch(e){}if(!S||!S.v)S=NEW();
+const save=()=>{try{localStorage.setItem("boss_save",JSON.stringify(S))}catch(e){}};
+const ST=()=>STAGES[S.stage],has=id=>!!S.ups[id],learned=id=>!!S.done[id];
+
+/* ---------- the model ---------- */
+function quality(){return 1+(has("recipe")?1:0)+(has("recipe2")?1:0)}
+function fairPrice(){const st=ST();return st.fair*(1+.18*(quality()-1))}
+function unitCost(){const st=ST();let c=st.unit*(1+(has("recipe")?UPS[1].cost:0)+(has("recipe2")?UPS[5].cost:0));if(S.ev&&S.ev.cost)c*=S.ev.cost;return c}
+function buyPrice(n){return unitCost()*(n>=200&&learned("inv")?.88:1)}
+function fixedCost(){const st=ST();return st.fixed+(S.staff-1)*st.wage+(has("spot")?60:0)}
+function capacity(){return Math.round(S.staff*ST().cap*(has("app")?1.25:1))}
+function interestDay(){return S.loan*.004}
+function forecast(){if(!S.wx){const r=Math.random();S.wx=r<.32?0:r<.42?1:r<.66?2:r<.84?3:4;const tot=EVENTS.reduce((a,e)=>a+e.w,0);let x=Math.random()*tot*2.6;S.ev=null;for(const e of EVENTS){x-=e.w;if(x<0){S.ev=e;break}}if(S.day<3)S.ev=null;save()}return{wx:WEATHER[S.wx],ev:S.ev}}
+/* buyers: people walking past × weather × marketing × reputation, then a price check against the fair price */
+function simulate(dry){
+ const st=ST(),{wx,ev}=forecast();
+ const mktPow=(has("ads")?1.4:1)*(learned("mkt")?1:0);
+ const mktBoost=.7*(1-Math.exp(-S.mkt*mktPow/(st.traffic*.22)));
+ const aware=dry?S.aware:S.aware;
+ const repM=.55+.15*S.rep;
+ let walk=st.traffic*wx.m*(ev&&ev.tr||1)*(has("sign")?1.12:1)*(has("spot")?1.3:1)*repM*(1+mktBoost+aware);
+ const noise=dry?1:(.88+Math.random()*.24);walk=Math.round(walk*noise);
+ const fp=fairPrice()*(wx.k==="hot"&&st.id==="stand"?1.15:1)*(wx.k==="cold"&&st.id==="cafe"?1.1:1);
+ const ratio=S.price/fp;let p=1/(1+Math.exp(4.2*(ratio-1.12)));if(ev&&ev.compet)p*=ratio>1?.55:.85;if(has("cards"))p=Math.min(.97,p*1.08);
+ const want=Math.round(walk*p),cap=capacity(),stock=S.inv+S.buy;
+ const sold=Math.min(want,cap,stock),lostCap=Math.max(0,Math.min(want,stock)-cap),lostStock=Math.max(0,Math.min(want,cap)-stock);
+ const addOn=has("menu")?1.2:1;const revenue=sold*S.price*addOn;
+ const bulk=S.buy>=200&&learned("inv");const stockCost=S.buy*buyPrice(S.buy);
+ const cardFee=has("cards")?revenue*.03*.5:0;
+ const fixed=fixedCost(),mkt=learned("mkt")?S.mkt:0,interest=interestDay(),fee=ev&&ev.fee||0;
+ const left=stock-sold,spoiled=Math.round(left*st.spoil);
+ const costs=stockCost+fixed+mkt+interest+fee+cardFee;
+ const profit=revenue-costs;
+ const cogs=sold*buyPrice(S.buy);
+ const opProfit=revenue-cogs-fixed-mkt-interest-fee-cardFee;
+ return{walk,want,sold,cap,stock,lostCap,lostStock,revenue,stockCost,fixed,mkt,interest,fee,cardFee,costs,profit,opProfit,left,spoiled,ratio,p,fp,mktBoost,bulk,wx,ev,cogs,addOn}
+}
+function runDay(){
+ const st=ST(),R=simulate(false);
+ S.cash=r2(S.cash+R.revenue-R.costs);S.inv=R.left-R.spoiled;
+ // reputation drifts toward a target made of quality, fair price, short lines and never running out
+ const tgt=cl(2.4+.55*quality()+(R.ratio<1?.4:R.ratio<1.25?0:-1.2*(R.ratio-1.25)*2)-(R.lostCap/(R.want+1))*2.2-(R.lostStock/(R.want+1))*1.6+(R.ev&&R.ev.rep?R.ev.rep*5:0),1,5);
+ S.rep=r2(cl(S.rep+(tgt-S.rep)*(has("loyal")?.32:.2),1,5));
+ S.aware=r2(cl(S.aware*.6+R.mktBoost*.25,0,.6));
+ S.hist.push({d:S.day,st:S.stage,rev:r2(R.revenue),cost:r2(R.costs),prof:r2(R.profit),cash:S.cash,sold:R.sold,want:R.want,walk:R.walk,price:S.price,rep:S.rep,waste:R.spoiled,lost:R.lostCap+R.lostStock,wx:R.wx.k});if(S.hist.length>120)S.hist.shift();
+ S.lifetime+=R.profit;S.stageProfit+=R.profit;S.day++;S.wx=null;S.ev=null;
+ checkMissions(R);
+ if(S.cash<0){S.bankrupt++}
+ save();return R}
+
+/* ---------- missions: try what the lessons teach ---------- */
+const MISSIONS=[
+ {id:"m1",t:"Make your first profit",f:(R)=>R.profit>0},
+ {id:"m2",t:"Sell out with zero waste",f:(R)=>R.left===0&&R.lostStock<=3,need:"inv"},
+ {id:"m3",t:"Beat break-even on a rainy day",f:(R)=>R.wx.k==="rain"&&R.profit>0,need:"margin"},
+ {id:"m4",t:"Get to ★ 4.0",f:()=>S.rep>=4,need:"comp"},
+ {id:"m5",t:"Earn $100 profit in one day",f:(R)=>R.profit>=100},
+ {id:"m6",t:"Use marketing with a CAC under $2",f:(R)=>R.mkt>0&&R.mkt/Math.max(1,R.walk-R.walk/(1+R.mktBoost))<2,need:"mkt"},
+ {id:"m7",t:"Upgrade to the Taco Truck",f:()=>S.stage>=1},
+ {id:"m8",t:"Pay off a loan",f:()=>S.paidLoan},
+ {id:"m9",t:"Open the Corner Café",f:()=>S.stage>=2},
+ {id:"m10",t:"Earn $1,000 profit in one day",f:(R)=>R.profit>=1000},
+];
+function checkMissions(R){for(const m of MISSIONS)if(!S.missions[m.id]&&(!m.need||learned(m.need))&&m.f(R)){S.missions[m.id]=1;S.xp+=25;setTimeout(()=>toast("🏅 Mission done: "+m.t+" (+25🎓)"),900)}}
+
+/* ---------- UI: business ---------- */
+let busy=false;
+function hdr(){$("hCash").textContent=money(S.cash);$("hCash").classList.toggle("neg",S.cash<0);$("hDay").textContent="Day "+S.day;$("hRep").textContent="★ "+S.rep.toFixed(1);$("hStage").textContent=ST().ic+" "+ST().name;$("hXP").textContent="🎓 "+S.xp}
+function renderBiz(){
+ hdr();const st=ST(),{wx,ev}=forecast(),R=simulate(true);
+ const lp=learned("price"),lm=learned("mkt"),lc=learned("cost"),li=learned("inv");
+ const exp=Math.round(Math.min(R.want,R.cap));
+ let h=`<div class="card hi"><div class="row sp"><div><h2>${st.ic} ${st.name}</h2><div class="mut">Tomorrow: ${wx.ic} ${wx.n}${S.inv?` · ${S.inv} ${st.items} left over`:""}</div></div><div style="text-align:right"><div class="mut small">goal for next level</div><b>${st.next?money(Math.max(0,S.stageProfit))+" / "+money(st.goal):"🏆 top level"}</b></div></div>
+ ${st.next?`<div class="pbar" style="margin-top:8px"><i style="width:${cl(S.stageProfit/st.goal*100,0,100)}%"></i></div>`:""}
+ ${ev?`<div class="evt">${ev.n}</div>`:""}
+ <div class="street"><span class="wx">${wx.ic}</span><span class="shop">${st.ic}</span><div id="crowd"></div></div></div>`;
+ h+=`<div class="card"><h3>Today's decisions</h3>
+ <div class="dec"><div class="lab"><span>🏷️ Price per ${st.item}</span><b>${money(S.price)}</b></div>
+ ${lp?`<input type="range" id="iPrice" min="${r2(st.unit*1.0)}" max="${r2(st.fair*3)}" step="${st.fair<3?.05:.25}" value="${S.price}">`:`<div class="hint">🔒 Finish the lesson <b>Pricing & Demand</b> to change your price.</div>`}
+ <div class="mut small">You keep ${money(S.price*(R.addOn)-buyPrice(S.buy))} per sale · fair price about ${money(R.fp)} · ${pct(R.p)} of visitors will buy</div></div>
+ <div class="dec"><div class="lab"><span>📦 Buy ${st.items} (${money(buyPrice(S.buy))} each${R.bulk?" bulk deal!":""})</span><b>${S.buy}</b></div>
+ <div class="row"><div class="step"><button data-b="-50">−</button><button data-b="-10" style="width:34px;font-size:14px">-10</button><b>${S.buy}</b><button data-b="10" style="width:34px;font-size:14px">+10</button><button data-b="50">+</button></div><span class="mut small">cost ${money(S.buy*buyPrice(S.buy))}</span></div>
+ <div class="mut small">${S.inv?`+ ${S.inv} left from yesterday · `:""}expect about ${exp} buyers${li?` · bulk price at 200+`:""}</div></div>
+ <div class="dec"><div class="lab"><span>📣 Marketing</span><b>${money(lm?S.mkt:0)}</b></div>${lm?`<input type="range" id="iMkt" min="0" max="${st.traffic*1.5}" step="5" value="${S.mkt}"><div class="mut small">+${pct(R.mktBoost)} more visitors today${S.aware>.01?` · awareness from past ads +${pct(S.aware)}`:""}</div>`:`<div class="hint">🔒 Finish <b>Marketing & Customers</b> to run ads.</div>`}</div>
+ <div class="dec"><div class="lab"><span>🧑‍🍳 Workers (each serves ~${Math.round(st.cap*(has("app")?1.25:1))}/day)</span><b>${S.staff}</b></div>${lc?`<div class="row"><div class="step"><button data-s="-1">−</button><b>${S.staff}</b><button data-s="1">+</button></div><span class="mut small">${S.staff>1?money((S.staff-1)*st.wage)+"/day in wages":"just you (free)"}</span></div>`:`<div class="hint">🔒 Finish <b>Fixed vs Variable Costs</b> to hire.</div>`}</div>
+ <div class="mut small" style="margin-top:8px">Fixed costs today: ${money(fixedCost()+interestDay())}${S.loan?` (incl. ${money(interestDay())} loan interest)`:""}</div>
+ </div>`;
+ const cost0=S.buy*buyPrice(S.buy)+(lm?S.mkt:0);
+ if(S.cash<unitCost()*15&&S.inv<15)h+=`<div class="card" style="background:#ff5a5f22"><b>💸 You're almost out of cash!</b><div class="mut small">You can't buy enough stock to sell. Grandma offers an emergency loan (0.4% interest a day, repay any time in Upgrades).</div><button class="btn sm y" style="margin-top:8px" id="bRescue">Borrow ${money(S.stage?500:40)} from Grandma</button></div>`;
+ h+=`<button class="btn go" id="bOpen" ${busy?"disabled":""}>${cost0>S.cash+1e-9&&S.cash>=0?"Not enough cash for that much stock":"🔔 Open for the day"}</button>`;
+ if(!learned("rev"))h+=`<div class="hint" style="margin-top:10px">👋 New here? Start with lesson 1 in <b>📚 Learn</b>. Each lesson unlocks a new tool for your business.</div>`;
+ h+=`<div class="card"><div class="row sp"><h3>🛒 Upgrades & growth</h3><span class="mut small">${learned("cost")?"":"🔒 after lesson 2"}</span></div>${learned("cost")?upgradesHTML():""}</div>`;
+ h+=`<div class="card"><h3>🏅 Missions</h3>${MISSIONS.map(m=>`<div class="row sp" style="padding:4px 0"><span>${S.missions[m.id]?"✅":m.need&&!learned(m.need)?"🔒":"⬜"} ${m.t}</span></div>`).join("")}</div>`;
+ h+=`<div class="row" style="justify-content:center;margin-top:10px"><button class="btn sm" id="bReset">Start over</button></div>`;
+ $("tBiz").innerHTML=h;crowd(R);
+ const ip=$("iPrice");if(ip)ip.oninput=()=>{S.price=r2(+ip.value);save();rerenderSoon()};
+ const im=$("iMkt");if(im)im.oninput=()=>{S.mkt=+im.value;save();rerenderSoon()};
+ $("tBiz").querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{S.buy=cl(S.buy+ +b.dataset.b,0,2000);save();renderBiz()});
+ $("tBiz").querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{S.staff=cl(S.staff+ +b.dataset.s,1,8);save();renderBiz()});
+ $("bOpen").onclick=openDay;if($("bRescue"))$("bRescue").onclick=()=>{const a=S.stage?500:40;S.loan+=a;S.cash=r2(S.cash+a);save();toast("👵 Grandma lent you "+money(a));renderBiz()};$("bReset").onclick=()=>{if(confirm("Start a brand new business? Your lessons stay.")){const d=S.done,xp=S.xp;S=NEW();S.done=d;S.xp=xp;save();renderAll()}};
+ $("tBiz").querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>buyUp(b.dataset.u));
+ $("tBiz").querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>loan(+b.dataset.l));
+ $("tBiz").querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>grow());
+}
+let rrT=0;function rerenderSoon(){clearTimeout(rrT);rrT=setTimeout(()=>{const y=scrollY;renderBiz();scrollTo(0,y)},120)}
+function crowd(R){const c=$("crowd");if(!c)return;const n=cl(Math.round(R.want/8),1,14);const P=["🧍","🧍‍♀️","🧑","👩","👦","👧","🧓","🧑‍🦱"];c.innerHTML=Array.from({length:n},(_,i)=>`<span class="cust" style="left:${8+i*(62/n)}%">${P[i%P.length]}</span>`).join("")}
+function upgradesHTML(){const st=ST();let h="";
+ for(const u of UPS){if(u.st>S.stage)continue;if(u.req&&!has(u.req))continue;const own=has(u.id);h+=`<div class="up ${own?"owned":""}" style="padding:8px 0;border-bottom:1px solid #ffffff10"><span class="ic">${u.ic}</span><div class="tx"><b>${u.n}</b><div class="mut small">${u.d}</div></div>${own?"✅":`<button class="btn sm ${S.cash>=u.c?"y":""}" data-u="${u.id}" ${S.cash>=u.c?"":"disabled"}>${money(u.c)}</button>`}</div>`}
+ if(learned("cash"))h+=`<div class="up" style="padding:8px 0;border-bottom:1px solid #ffffff10"><span class="ic">🏦</span><div class="tx"><b>Bank loan</b><div class="mut small">Owe ${money(S.loan)} · interest 0.4%/day (${money(interestDay())}/day)</div></div><div class="row"><button class="btn sm" data-l="${S.stage?1000:200}">+${money(S.stage?1000:200)}</button>${S.loan?`<button class="btn sm" data-l="-${Math.min(S.loan,S.stage?1000:200)}">Repay</button>`:""}</div></div>`;
+ else h+=`<div class="mut small" style="padding:6px 0">🔒 Loans unlock with the lesson <b>Cash Flow & Loans</b>.</div>`;
+ if(st.next){const nx=STAGES[S.stage+1],buf=Math.round(nx.unit*nx.traffic*.6/10)*10,ok=learned("grow")&&S.stageProfit>=st.goal&&S.cash>=nx.buy+buf;h+=`<div class="up" style="padding:10px 0"><span class="ic">${nx.ic}</span><div class="tx"><b>Grow: open a ${nx.name}</b><div class="mut small">Costs ${money(nx.buy)}, plus keep ${money(buf)} for your first stock (a cash buffer!). Needs ${money(st.goal)} profit as a ${st.name}${learned("grow")?"":" and the lesson Growing & Investing"}. Bigger crowds, bigger costs: rent ${money(nx.fixed)}/day, workers ${money(nx.wage)}/day.</div></div><button class="btn sm ${ok?"y":""}" data-g="1" ${ok?"":"disabled"}>Open</button></div>`}
+ return h}
+function buyUp(id){const u=UPS.find(x=>x.id===id);if(!u||has(id)||S.cash<u.c)return;S.cash=r2(S.cash-u.c);S.ups[id]=1;save();toast(u.ic+" "+u.n+" bought!");renderBiz()}
+function loan(a){if(a>0){S.loan+=a;S.cash=r2(S.cash+a);toast("🏦 Borrowed "+money(a)+". Interest: "+money(a*.004)+"/day")}else{const pay=Math.min(-a,S.loan,S.cash);if(pay<=0){toast("Not enough cash to repay");return}S.loan=r2(S.loan-pay);S.cash=r2(S.cash-pay);if(!S.loan){S.paidLoan=1;checkMissions(simulate(true))}toast("Repaid "+money(pay))}save();renderBiz()}
+function grow(){const st=ST(),nx=STAGES[S.stage+1];if(!nx||S.cash<nx.buy+Math.round(nx.unit*nx.traffic*.6/10)*10)return;S.cash=r2(S.cash-nx.buy);S.stage++;S.stageProfit=0;S.price=nx.fair;S.buy=Math.round(nx.traffic*.6);S.mkt=0;S.staff=2;S.inv=0;save();checkMissions(simulate(true));
+ sheet(`<div style="text-align:center"><div style="font-size:70px">${nx.ic}</div><h2>You opened a ${nx.name}!</h2><p class="mut">More people walk past, and each sale is worth more. But rent and wages are higher, so slow days hurt. Watch your break-even!</p><button class="btn go" onclick="closeSheet()">Let's go</button></div>`);renderBiz()}
+
+/* ---------- the day plays out, then the report and the coach ---------- */
+function openDay(){if(busy)return;const cost0=S.buy*buyPrice(S.buy)+(learned("mkt")?S.mkt:0);if(cost0>S.cash+1e-9&&S.cash>=0){toast("You can't afford that much. Buy less, or get a loan.");return}
+ busy=true;const before=S.cash,R=runDay(),c=$("crowd");
+ if(c){const n=cl(Math.round(R.sold/6),2,16);let i=0;c.innerHTML="";const P=["🧍","🧍‍♀️","🧑","👩","👦","👧","🧓","🧑‍🦱"];const iv=setInterval(()=>{if(i>=n){clearInterval(iv);return}const s=document.createElement("span");s.className="cust";s.textContent=P[i%P.length];s.style.left="-10%";s.style.transitionDuration="1.1s";c.appendChild(s);requestAnimationFrame(()=>requestAnimationFrame(()=>{s.style.left="78%"}));setTimeout(()=>s.remove(),1200);i++},110)}
+ setTimeout(()=>{busy=false;report(R,before);hdr()},1800)}
+function coach(R){const st=ST(),t=[];
+ if(R.lostStock>3)t.push(`📦 You <b>ran out</b>: ${R.lostStock} people wanted to buy but you had nothing left. That's ${money(R.lostStock*(S.price*R.addOn-buyPrice(S.buy)))} of profit you missed. Buy more tomorrow.`);
+ if(R.spoiled>5)t.push(`🗑️ ${R.spoiled} ${st.items} went bad. That's ${money(R.spoiled*buyPrice(S.buy))} in the trash. Buy closer to what you sell.`);
+ if(R.lostCap>3)t.push(`⏳ The line was too long: ${R.lostCap} people gave up waiting. ${learned("cost")?"A worker could serve them. Would their sales pay the wage?":"(Lesson 2 unlocks hiring.)"}`);
+ if(R.ratio>1.35)t.push(`🏷️ Your price is way above the fair price (${money(R.fp)}). Only ${pct(R.p)} of visitors bought. Try lowering it a bit and compare the profit.`);
+ else if(R.ratio<.75&&R.lostCap+R.lostStock<3)t.push(`🏷️ Your price is very low. People love it, but you keep only ${money(S.price*R.addOn-buyPrice(S.buy))} per sale. Try a bit higher.`);
+ if(R.mkt>0){const extra=Math.max(1,Math.round(R.walk-R.walk/(1+R.mktBoost))),cac=R.mkt/extra;t.push(`📣 Marketing brought about ${extra} extra visitors. CAC ≈ ${money(cac)} per visitor. ${cac*R.p>S.price*R.addOn-buyPrice(S.buy)?"That's more than you earn per sale: too much!":"Worth it."}`)}
+ if(R.interest>0)t.push(`🏦 Loan interest cost you ${money(R.interest)} today.`);
+ if(R.profit<0&&R.fixed>0&&!t.length)t.push(`📉 A loss. Your fixed costs (${money(R.fixed)}) need about ${Math.ceil(R.fixed/Math.max(.01,S.price*R.addOn-buyPrice(S.buy)))} sales a day to break even.`);
+ if(!t.length)t.push(R.profit>0?"✅ Solid day. Try changing ONE thing tomorrow (price, stock or ads) and see if profit goes up. That's how real businesses test.":"🤔 Not great. Check the weather, the price, and how much you bought.");
+ return t}
+function report(R,before){const st=ST();
+ const rows=[["👀 People walked past",R.walk],["🛒 Wanted to buy",R.want],["✅ Sold",R.sold+" "+st.items],["💵 Revenue",money(R.revenue)],["📦 Stock bought",money(-R.stockCost)],["🏠 Fixed costs (rent, wages)",money(-R.fixed)]];
+ if(R.mkt)rows.push(["📣 Marketing",money(-R.mkt)]);if(R.interest)rows.push(["🏦 Interest",money(-R.interest)]);if(R.fee)rows.push(["🧾 Inspection",money(-R.fee)]);if(R.cardFee)rows.push(["💳 Card fees",money(-R.cardFee)]);
+ sheet(`<div class="row sp"><h2>Day ${S.day-1} report ${R.wx.ic}</h2><span class="chip">★ ${S.rep.toFixed(1)}</span></div>
+ <div style="text-align:center;margin:12px 0"><div class="mut">Profit today</div><div class="big ${R.profit>=0?"good":"bad"}">${money(r2(R.profit))}</div><div class="mut small">Cash ${money(before)} → <b>${money(S.cash)}</b></div></div>
+ <table>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")}</table>
+ ${R.left?`<div class="mut small" style="margin-top:6px">${R.left} left over · ${R.spoiled} spoiled · ${R.left-R.spoiled} kept for tomorrow</div>`:""}
+ <h3 style="margin-top:14px">🧑‍🏫 Coach says</h3>${coach(R).map(x=>`<div class="coach">${x}</div>`).join("")}
+ ${S.cash<0?`<div class="coach" style="border-color:var(--r);background:#ff5a5f22">🚨 Your cash is below zero! In real life you couldn't pay your bills. Sell more, cut costs${learned("cash")?", or take a loan":""}.</div>`:""}
+ <button class="btn go" style="margin-top:12px" onclick="closeSheet();renderBiz()">Next day →</button>`)}
+
+/* ---------- learn ---------- */
+function renderLearn(){const n=LESSONS.filter(l=>learned(l.id)).length;
+ let h=`<div class="card hi"><h2>📚 Business School</h2><p class="mut">Short lessons with real business ideas. Each one unlocks a new tool in your shop, so you use what you learn right away.</p><div class="pbar"><i style="width:${n/LESSONS.length*100}%"></i></div><div class="mut small" style="margin-top:4px">${n}/${LESSONS.length} done · 🎓 ${S.xp} XP</div></div>`;
+ LESSONS.forEach((l,i)=>{const lock=i>0&&!learned(LESSONS[i-1].id),dn=learned(l.id);h+=`<div class="card les ${dn?"done":""} ${lock?"lock":""}" data-les="${i}"><div class="ic">${dn?"✅":lock?"🔒":l.ic}</div><div style="flex:1"><b>${i+1}. ${l.t}</b><div class="mut small">Unlocks: ${l.unlock}</div></div><span>›</span></div>`});
+ h+=`<div class="card"><h3>📖 Word bank</h3>${[["Revenue","All money from sales"],["Profit","Revenue minus all costs"],["Margin","What you keep from each sale"],["Fixed cost","Same every day: rent, wages"],["Variable cost","Grows with each sale: ingredients"],["Break-even","Sales needed to cover fixed costs"],["Inventory","Stock ready to sell"],["CAC","Marketing cost per new customer"],["Cash flow","Money in vs money out over time"],["Interest","The price of borrowing money"],["ROI","Extra profit ÷ what you invested"],["Payback period","Days until an investment pays for itself"]].map(w=>`<div class="row sp" style="padding:4px 0;border-bottom:1px solid #ffffff10"><b>${w[0]}</b><span class="mut small" style="text-align:right">${w[1]}</span></div>`).join("")}</div>`;
+ $("tLearn").innerHTML=h;$("tLearn").querySelectorAll("[data-les]").forEach(e=>e.onclick=()=>{const i=+e.dataset.les;if(i>0&&!learned(LESSONS[i-1].id)){toast("Finish the lesson before it first");return}lesson(i,0)})}
+function lesson(i,k){const l=LESSONS[i];
+ if(k<l.cards.length){sheet(`<div class="row sp"><h2>${l.ic} ${l.t}</h2><button class="btn sm" onclick="closeSheet()">✕</button></div><div class="dots">${l.cards.map((_,j)=>`<i class="${j===k?"on":""}"></i>`).join("")}<i></i></div><div class="lcard">${l.cards[k]}</div><button class="btn go" id="lNext">${k===l.cards.length-1?"Quiz time →":"Next →"}</button>`);$("lNext").onclick=()=>lesson(i,k+1);return}
+ quiz(i,0,0)}
+function quiz(i,q,score){const l=LESSONS[i];if(q>=l.q.length){const pass=score>=2;if(pass&&!learned(l.id)){S.done[l.id]=1;S.xp+=50;save()}
+  sheet(`<div style="text-align:center"><div style="font-size:60px">${pass?"🎉":"📖"}</div><h2>${score}/${l.q.length} correct</h2><p>${pass?`Lesson done! <b>+50 🎓</b><br>Unlocked in your business: <b>${l.unlock}</b>`:"You need 2 right to pass. Have another look and try again!"}</p><button class="btn go" onclick="closeSheet();${pass?"go('tBiz')":"lesson("+i+",0)"}">${pass?"Try it in my business →":"Read again"}</button></div>`);renderAll();return}
+ const [qq,opts,ans]=l.q[q];sheet(`<div class="row sp"><h3>Question ${q+1}/${l.q.length}</h3><span class="mut">${l.t}</span></div><p class="lcard"><b>${qq}</b></p>${opts.map((o,j)=>`<button class="opt" data-o="${j}">${o}</button>`).join("")}<div id="qn"></div>`);
+ let done=false;$("sIn").querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{if(done)return;done=true;const j=+b.dataset.o,ok=j===ans;b.classList.add(ok?"right":"wrong");if(!ok)$("sIn").querySelector(`[data-o="${ans}"]`).classList.add("right");
+  $("qn").innerHTML=`<button class="btn go" style="margin-top:10px">${ok?"✅ Correct! Next":"Next"} →</button>`;$("qn").firstChild.onclick=()=>quiz(i,q+1,score+(ok?1:0))})}
+
+/* ---------- stats ---------- */
+function renderStats(){const H=S.hist;
+ if(!H.length){$("tStats").innerHTML=`<div class="card"><h2>📈 Stats</h2><p class="mut">Run your business for a few days and your charts show up here.</p></div>`;return}
+ const last=H.slice(-7),sum=k=>last.reduce((a,x)=>a+x[k],0);
+ const best=H.reduce((a,x)=>x.prof>a.prof?x:a,H[0]);
+ $("tStats").innerHTML=`<div class="card"><h2>📈 Last 7 days</h2><div class="kpi" style="margin-top:8px"><div><span class="mut small">Revenue</span><b>${money(r2(sum("rev")))}</b></div><div><span class="mut small">Profit</span><b class="${sum("prof")>=0?"good":"bad"}">${money(r2(sum("prof")))}</b></div><div><span class="mut small">Sold / wanted</span><b>${sum("sold")} / ${sum("want")}</b></div><div><span class="mut small">Wasted</span><b>${sum("waste")}</b></div></div></div>
+ <div class="card"><h3>Daily profit</h3><canvas class="ch" id="c1"></canvas></div>
+ <div class="card"><h3>Cash in the bank</h3><canvas class="ch" id="c2"></canvas></div>
+ <div class="card"><h3>Price vs profit</h3><p class="mut small">Each dot is a day. Find where your best prices are!</p><canvas class="ch" id="c3"></canvas></div>
+ <div class="card"><h3>🏆 Records</h3><div class="mut">Best day: Day ${best.d}, ${money(best.prof)} profit at ${money(best.price)}<br>Lifetime profit: ${money(r2(S.lifetime))}</div></div>`;
+ line($("c1"),H.slice(-30).map(x=>x.prof),true);line($("c2"),H.slice(-30).map(x=>x.cash));
+ scatter($("c3"),H.filter(x=>x.st===S.stage).slice(-40).map(x=>[x.price,x.prof]))}
+function setup(cv){const d=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;cv.width=w*d;cv.height=h*d;const g=cv.getContext("2d");g.scale(d,d);return[g,w,h]}
+function line(cv,v,bars){const[g,w,h]=setup(cv),pad=8,mn=Math.min(0,...v),mx=Math.max(1,...v),y=x=>h-pad-(x-mn)/(mx-mn)*(h-2*pad);
+ g.strokeStyle="#ffffff22";g.beginPath();g.moveTo(0,y(0));g.lineTo(w,y(0));g.stroke();g.fillStyle="#9fb0c8";g.font="11px system-ui";g.fillText(money(Math.round(mx)),4,12);
+ if(bars){const bw=w/v.length;v.forEach((x,i)=>{g.fillStyle=x>=0?"#3ddc84":"#ff5a5f";const a=y(0),b=y(x);g.fillRect(i*bw+1,Math.min(a,b),bw-2,Math.max(1,Math.abs(a-b)))})}
+ else{g.strokeStyle="#4aa8ff";g.lineWidth=2.5;g.beginPath();v.forEach((x,i)=>{const X=v.length<2?w/2:i/(v.length-1)*(w-10)+5;i?g.lineTo(X,y(x)):g.moveTo(X,y(x))});g.stroke()}}
+function scatter(cv,pts){const[g,w,h]=setup(cv);if(!pts.length)return;const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),x0=Math.min(...xs)*.9,x1=Math.max(...xs)*1.1+.01,y0=Math.min(0,...ys),y1=Math.max(1,...ys);
+ g.fillStyle="#9fb0c8";g.font="11px system-ui";g.fillText("profit ↑",4,12);g.fillText("price →",w-46,h-4);g.strokeStyle="#ffffff22";const yz=h-8-(0-y0)/(y1-y0)*(h-16);g.beginPath();g.moveTo(0,yz);g.lineTo(w,yz);g.stroke();
+ pts.forEach(p=>{g.fillStyle=p[1]>=0?"#ffd23f":"#ff5a5f";g.beginPath();g.arc(8+(p[0]-x0)/(x1-x0)*(w-16),h-8-(p[1]-y0)/(y1-y0)*(h-16),5,0,7);g.fill()})}
+
+/* ---------- tools ---------- */
+function renderTools(){const st=ST(),lock=!learned("margin");
+ $("tTools").innerHTML=`<div class="card hi"><h2>🧮 Boss Tools</h2><p class="mut">Real calculators business owners use.</p></div>
+ ${lock?`<div class="card"><div class="hint">🔒 Finish the lesson <b>Margins & Break-Even</b> to unlock the calculators.</div></div>`:`
+ <div class="card"><h3>Break-even</h3><p class="mut small">How many sales a day to cover fixed costs?</p>
+ <label class="mut small">Fixed costs per day ($)</label><input class="btn" style="width:100%;text-align:left" id="kF" inputmode="decimal" value="${r2(fixedCost()+interestDay())}">
+ <label class="mut small">Price ($)</label><input class="btn" style="width:100%;text-align:left" id="kP" inputmode="decimal" value="${S.price}">
+ <label class="mut small">Cost per item ($)</label><input class="btn" style="width:100%;text-align:left" id="kC" inputmode="decimal" value="${r2(buyPrice(S.buy))}">
+ <div class="coach" id="kOut"></div></div>
+ <div class="card"><h3>Payback period</h3><label class="mut small">Cost of the upgrade ($)</label><input class="btn" style="width:100%;text-align:left" id="pC" inputmode="decimal" value="900"><label class="mut small">Extra profit per day ($)</label><input class="btn" style="width:100%;text-align:left" id="pE" inputmode="decimal" value="45"><div class="coach" id="pOut"></div></div>
+ <div class="card"><h3>Price tester</h3><p class="mut small">Predicted profit for tomorrow at different prices (same stock, weather and ads).</p><div id="ptOut"></div></div>`}
+ <div class="card"><h3>About</h3><p class="mut small">Boss Mode v${VERSION}. The numbers are made up, but the ideas are how real businesses work.</p></div>`;
+ if(lock)return;
+ const k=()=>{const F=+$("kF").value||0,P=+$("kP").value||0,C=+$("kC").value||0,m=P-C;$("kOut").innerHTML=m<=0?"Your price is below your cost: every sale LOSES money!":`You keep <b>${money(r2(m))}</b> per sale (${pct(m/P)} margin).<br>Break-even: <b>${Math.ceil(F/m)} sales a day</b>.`};["kF","kP","kC"].forEach(i=>$(i).oninput=k);k();
+ const p=()=>{const C=+$("pC").value||0,E=+$("pE").value||0;$("pOut").innerHTML=E<=0?"No extra profit means it never pays back.":`Pays for itself in <b>${Math.ceil(C/E)} days</b>. ROI after 60 days: <b>${pct((E*60-C)/C)}</b>.`};["pC","pE"].forEach(i=>$(i).oninput=p);p();
+ if(learned("price")){const p0=S.price,rows=[];for(const f of [.6,.8,1,1.2,1.4,1.7]){S.price=r2(fairPrice()*f);const R=simulate(true);rows.push([S.price,R.sold,R.opProfit])}S.price=p0;const bestP=rows.reduce((a,x)=>x[2]>a[2]?x:a,rows[0]);
+  $("ptOut").innerHTML=`<table>${rows.map(r=>`<tr><td>${money(r[0])}${r===bestP?" ⭐":""}</td><td class="mut" style="text-align:center;font-weight:400">${r[1]} sold</td><td class="${r[2]>=0?"good":"bad"}">${money(r2(r[2]))}</td></tr>`).join("")}</table><p class="mut small">Profit here counts only what you sell (not leftover stock).</p>`}
+ else $("ptOut").innerHTML=`<div class="hint">🔒 Needs the Pricing lesson.</div>`}
+
+/* ---------- shell ---------- */
+function sheet(h){$("sIn").innerHTML=h;$("sheet").classList.add("on");$("sIn").scrollTop=0}
+function closeSheet(){$("sheet").classList.remove("on")}
+$("sheet").onclick=e=>{if(e.target.id==="sheet"&&!$("sIn").querySelector("#lNext,.opt"))closeSheet()};
+let tt=0;function toast(t){const e=$("toast");e.innerHTML=t;e.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("on"),2600)}
+function go(t){document.querySelectorAll(".tab").forEach(e=>e.classList.toggle("on",e.id===t));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));renderAll();scrollTo(0,0)}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.t));
+function renderAll(){hdr();const t=document.querySelector(".tab.on").id;if(t==="tBiz")renderBiz();else if(t==="tLearn")renderLearn();else if(t==="tStats")renderStats();else renderTools()}
+renderAll();
+if(!localStorage.getItem("boss_seen")){localStorage.setItem("boss_seen","1");sheet(`<div style="text-align:center"><div style="font-size:64px">🍋</div><h2>Welcome to Boss Mode</h2><p>You have <b>$50</b> and a lemonade stand. Learn real business ideas, use them in your shop, and grow into a taco truck and then a café.</p><p class="mut">Tip: do lesson 1 first. Each lesson unlocks a new tool.</p><button class="btn go" onclick="closeSheet();go('tLearn')">Start lesson 1</button></div>`)}
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script></body></html>
