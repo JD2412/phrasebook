@@ -535,7 +535,7 @@ $("shopX").onclick=closeShop;
 
 // ---------- update ----------
 function camTarget(mx,my,snap){const R=G.R,rw=R.w*TS,rh=R.h*TS;let tx=rw<=VW?(rw-VW)/2:clamp(mx-VW/2+5,0,rw-VW),ty=rh<=VH?(rh-VH)/2:clamp(my-VH/2+20,0,rh-VH);
- const al=G.players.filter(p=>!p.dead);if(al.length==2&&rw>VW){const lo=Math.max(al[0].x,al[1].x)+10-VW+8,hi=Math.min(al[0].x,al[1].x)-8;if(lo<=hi)tx=clamp(tx,lo,hi);tx=clamp(tx,0,rw-VW)}
+ const al=G.players.filter(p=>!p.dead);if(al.length==2&&rw>VW&&!G.net){const lo=Math.max(al[0].x,al[1].x)+10-VW+8,hi=Math.min(al[0].x,al[1].x)-8;if(lo<=hi)tx=clamp(tx,lo,hi);tx=clamp(tx,0,rw-VW)}
  if(snap){G.cam.x=tx;G.cam.y=ty}return[tx,ty]}
 function update(dt){G.t+=dt;S.time+=dt;
  if(G.trans){G.trans.t+=dt;if(G.trans.t>=.22&&!G.trans.done){G.trans.done=true;const[r,s]=G.trans.to;enterRoom(r,s)}if(G.trans.t>=.44)G.trans=null;else return}
@@ -574,10 +574,10 @@ function update(dt){G.t+=dt;S.time+=dt;
  // particles
  for(const q of G.parts){q.life-=dt;q.vy+=q.g*dt;q.x+=q.vx*dt;q.y+=q.vy*dt}G.parts=G.parts.filter(q=>q.life>0);if(G.parts.length>600)G.parts.splice(0,G.parts.length-600);
  // camera
- const al=G.players.filter(p=>!p.dead),ps=al.length?al:G.players;const mx=ps.reduce((a,p)=>a+p.x,0)/ps.length,my=ps.reduce((a,p)=>a+p.y,0)/ps.length;
+ const al=G.players.filter(p=>!p.dead),ps=G.net=="host"?[G.players[0]]:al.length?al:G.players;const mx=ps.reduce((a,p)=>a+p.x,0)/ps.length,my=ps.reduce((a,p)=>a+p.y,0)/ps.length;
  const[tx,ty]=camTarget(mx,my);G.cam.x+=(tx-G.cam.x)*Math.min(1,dt*7);G.cam.y+=(ty-G.cam.y)*Math.min(1,dt*6);
  const R=G.R,rw=R.w*TS;
- if(al.length==2){if(rw>VW)for(const p of al){p.x=clamp(p.x,G.cam.x+2,G.cam.x+VW-p.w-2)}
+ if(al.length==2&&!G.net){if(rw>VW)for(const p of al){p.x=clamp(p.x,G.cam.x+2,G.cam.x+VW-p.w-2)}
   const off=al.find(p=>p.y+p.h<G.cam.y-30||p.y>G.cam.y+VH+30);if(off){G.catchT+=dt;if(G.catchT>1.2){const o=al.find(q=>q!==off);burst(off.x+5,off.y+7,12,off.glow,90);off.x=o.x;off.y=o.y-2;off.vx=0;off.vy=0;burst(off.x+5,off.y+7,12,off.glow,90);G.catchT=0}}else G.catchT=0}
  // exits
  if(G.enterT<=0&&!G.trans)for(const p of al){const cx=p.x+p.w/2;let side=null;
@@ -755,7 +755,7 @@ function render(){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle="#04060c";ctx.fill
 const PKEYS=["x","y","vx","vy","face","onG","hp","soul","inv","dead","atkT","atkDir","dashT","sit","focT","revT","anim","w","h"];
 function loadPeer(){return new Promise((res,rej)=>{if(window.Peer)return res();const s=document.createElement("script");s.src="peerjs.min.js";s.onload=()=>res();s.onerror=()=>rej(new Error("Couldn't load the online library. Check your internet."));document.head.appendChild(s)})}
 function nStat(t,show=true){const e=$("nStat");e.innerHTML=t;e.classList.toggle("hide",!show)}
-function netReset(){try{NET.conn&&NET.conn.close()}catch(e){}try{NET.peer&&NET.peer.destroy()}catch(e){}Object.assign(NET,{role:null,peer:null,conn:null,rin:null,rprevC:null,fx:[],sfx:[],lastG:"",dlgSent:-1,acc:0,gpg:null,counts:{},lastSend:0,lastIn:""})}
+function netReset(){try{NET.conn&&NET.conn.close()}catch(e){}try{NET.peer&&NET.peer.destroy()}catch(e){}Object.assign(NET,{role:null,peer:null,conn:null,rin:null,rprevC:null,fx:[],sfx:[],lastG:"",dlgSent:-1,acc:0,gpg:null,counts:{},lastSend:0,lastIn:"",camRoom:null,rinT:0})}
 function peerOpts(){const q=new URLSearchParams(location.search);return q.get("peerhost")?{host:q.get("peerhost"),port:+q.get("peerport")||9000,path:"/",secure:false}:{}}
 function newCode(){const A="ABCDEFGHJKMNPQRSTUVWXYZ23456789";let c="";for(let i=0;i<4;i++)c+=A[(Math.random()*A.length)|0];return c}
 async function hostRoom(){netReset();nStat("Opening a room…");$("nStart").classList.add("hide");
@@ -794,11 +794,11 @@ function onGuestData(m){if(m.k=="full"){nStat("⚠️ That room is already full.
   S={geo:0,maxHp:5,stones:[],has:{},story:{},boss:{}};G={on:true,mode:2,net:"guest",paused:false,players:[mkPlayer(1),mkPlayer(2)],cam:{x:0,y:0},parts:[],geo:[],proj:[],en:[],ents:[],shake:0,stop:0,banner:null,toasts:[],t:0,R:null,room:null};resize()}
  if(m.g){G.R={w:m.w,h:m.h,g:m.g.split("|").map(r=>r.split(""))};roomCache=null}
  if(m.room!==G.room){G.room=m.room;roomCache=null;bgLayers=null}
- G.t=m.t;G.cam=m.cam;G.shake=m.shake;m.ps.forEach((p,i)=>Object.assign(G.players[i],p));G.en=m.en;G.boss=m.bossI>=0?G.en[m.bossI]:null;G.proj=m.proj;G.geo=m.geo;G.ents=m.ents;G.toasts=m.toasts;G.banner=m.banner;G.bossTitle=m.bossTitle;G.trans=m.trans;G.wipe=m.wipe;G.ending=m.ending;G.hostPaused=m.paused;Object.assign(S,m.S);
+ G.t=m.t;G.shake=m.shake;m.ps.forEach((p,i)=>Object.assign(G.players[i],p));G.en=m.en;G.boss=m.bossI>=0?G.en[m.bossI]:null;G.proj=m.proj;G.geo=m.geo;G.ents=m.ents;G.toasts=m.toasts;G.banner=m.banner;G.bossTitle=m.bossTitle;G.trans=m.trans;G.wipe=m.wipe;G.ending=m.ending;G.hostPaused=m.paused;Object.assign(S,m.S);
  for(const f of m.fx)burst(...f);for(const s of m.sfx)SFX[s]&&SFX[s]();
  if(m.dlg){if(m.dlg.lines)guestDlgLines=m.dlg.lines;G.dlg=guestDlgLines?{lines:guestDlgLines,i:Math.min(m.dlg.i,guestDlgLines.length-1),t:m.dlg.t}:null}else G.dlg=null;
  const st=$("story");if(m.pgI>=0&&NET.gpg){st.classList.remove("hide");$("stTxt").style.opacity=1;$("stTxt").innerHTML=NET.gpg[Math.min(m.pgI,NET.gpg.length-1)]}else st.classList.add("hide")}
-function guestTick(dt){G.t+=dt;for(const q of G.parts){q.life-=dt;q.vy+=q.g*dt;q.x+=q.vx*dt;q.y+=q.vy*dt}G.parts=G.parts.filter(q=>q.life>0);
+function guestTick(dt){G.t+=dt;if(G.R&&G.players[1]){const me=G.players[1],[tx,ty]=camTarget(me.x,me.y);if(NET.camRoom!==G.room){G.cam.x=tx;G.cam.y=ty;NET.camRoom=G.room}else{G.cam.x+=(tx-G.cam.x)*Math.min(1,dt*7);G.cam.y+=(ty-G.cam.y)*Math.min(1,dt*6)}}for(const q of G.parts){q.life-=dt;q.vy+=q.g*dt;q.x+=q.vx*dt;q.y+=q.vy*dt}G.parts=G.parts.filter(q=>q.life>0);
  const cur=readInput(1,1);tap.clear();for(const k of BTN)if(cur[k+"P"])NET.counts[k]=(NET.counts[k]||0)+1;
  const h={};for(const k of BTN)h[k]=cur[k];const sig=JSON.stringify([h,NET.counts]),now=performance.now();
  if(NET.conn&&NET.conn.open&&(sig!==NET.lastIn||now-NET.lastSend>120)){try{NET.conn.send({k:"i",h,c:NET.counts})}catch(e){}NET.lastIn=sig;NET.lastSend=now}}
