@@ -148,10 +148,11 @@ function setMusic(on){musicOn=on;localStorage.setItem("duskshell-music",on?"1":"
 
 // ---------- input ----------
 const keys=new Set(),tap=new Set();let usedTouch=false;
-addEventListener("keydown",e=>{if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code))e.preventDefault();keys.add(e.code);tap.add(e.code);au();if(document.activeElement&&document.activeElement.tagName=="INPUT")return;if(NET.role=="guest"&&!$("story").classList.contains("hide")&&!e.repeat){NET.conn&&NET.conn.open&&NET.conn.send({k:"adv"});return}if(PG&&!e.repeat){nextPg();return}
+addEventListener("keydown",e=>{if(e.metaKey||e.ctrlKey||e.altKey){keys.clear();return}if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code))e.preventDefault();keys.add(e.code);tap.add(e.code);au();if(document.activeElement&&document.activeElement.tagName=="INPUT")return;if(NET.role=="guest"&&!$("story").classList.contains("hide")&&!e.repeat){NET.conn&&NET.conn.open&&NET.conn.send({k:"adv"});return}if(PG&&!e.repeat){nextPg();return}
  if((e.code=="Escape"||e.code=="KeyP"||e.code=="Enter")&&G&&G.on)togglePause()});
-addEventListener("keyup",e=>keys.delete(e.code));
-addEventListener("blur",()=>keys.clear());
+addEventListener("keyup",e=>{keys.delete(e.code);if(e.key=="Meta"||e.key=="Control"||e.key=="Alt")keys.clear()});
+function releaseAll(){keys.clear();tap.clear();if(typeof ptr!="undefined")ptr.clear()}
+addEventListener("blur",releaseAll);document.addEventListener("visibilitychange",()=>{if(document.hidden)releaseAll()});
 const KM={A:{l:["KeyA"],r:["KeyD"],u:["KeyW"],d:["KeyS"],jump:["KeyG","Space"],atk:["KeyF"],dash:["KeyH","ShiftLeft"],focus:["KeyT","KeyR"]},
  B:{l:["ArrowLeft"],r:["ArrowRight"],u:["ArrowUp"],d:["ArrowDown"],jump:["KeyK","Numpad1","KeyZ"],atk:["KeyJ","Numpad2","KeyX"],dash:["KeyL","Numpad3","KeyC","ShiftRight"],focus:["KeyI","Numpad0","KeyV"]}};
 const BTN=["l","r","u","d","jump","atk","dash","focus"];
@@ -162,18 +163,21 @@ function ctrlLayout(){const two=G&&G.mode==2&&!G.net,L=[];
  else{for(const p of[1,2]){const s=p==1?1:-1,ox=p==1?0:W;L.push({p,stick:1,zone:p==1?[0,0,W*.2,H]:[W*.8,0,W*.2,H]});
   const cx=ox+s*W*.3,by=H-52;L.push({p,b:"jump",x:cx+s*30,y:by,r:29,ic:"⤒"},{p,b:"atk",x:cx-s*36,y:by+4,r:26,ic:"⚔"},{p,b:"dash",x:cx+s*30,y:by-68,r:22,ic:"➶"},{p,b:"focus",x:cx-s*34,y:by-62,r:22,ic:"✚"})}}
  L.push({pause:1,x:W/2,y:24,r:18,ic:"Ⅱ"});return L}
-function pdown(e){if(e.pointerType=="touch")usedTouch=true;au();if(!G||!G.on||G.paused)return;e.preventDefault();if(G.dlg&&G.net!="guest"){advDlg();return}if(G.dlg&&G.net=="guest"){NET.counts.jump=(NET.counts.jump||0)+1;return}const x=e.clientX,y=e.clientY;const L=ctrlLayout();
- for(const c of L)if(c.r&&Math.hypot(x-c.x,y-c.y)<c.r*1.35){if(c.pause){togglePause();return}ptr.set(e.pointerId,{c});return}
+function pdown(e){if(e.pointerType=="touch")usedTouch=true;au();if(!G||!G.on||G.paused)return;e.preventDefault();if(G.dlg&&G.net!="guest"){advDlg();return}if(G.dlg&&G.net=="guest"){NET.counts.jump=(NET.counts.jump||0)+1;return}const x=e.clientX,y=e.clientY;const L=ctrlLayout(),mouse=e.pointerType=="mouse";
+ for(const c of L)if(c.r&&Math.hypot(x-c.x,y-c.y)<c.r*1.35){if(c.pause){togglePause();return}if(mouse)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}ptr.set(e.pointerId,{c});return}
+ if(mouse)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}
  for(const c of L)if(c.stick){const[zx,zy,zw,zh]=c.zone;if(x>=zx&&x<=zx+zw&&y>=zy&&y<=zy+zh){ptr.set(e.pointerId,{c,ox:x,oy:y,x,y});return}}}
-function pmove(e){const p=ptr.get(e.pointerId);if(p&&p.c.stick){p.x=e.clientX;p.y=e.clientY;const dx=p.x-p.ox,dy=p.y-p.oy,d=Math.hypot(dx,dy);if(d>50){p.ox=p.x-dx/d*50;p.oy=p.y-dy/d*50}}}
+function pmove(e){const p=ptr.get(e.pointerId);if(p&&e.buttons===0&&e.pointerType!="touch"){ptr.delete(e.pointerId);return}if(p&&p.c.stick){p.x=e.clientX;p.y=e.clientY;const dx=p.x-p.ox,dy=p.y-p.oy,d=Math.hypot(dx,dy);if(d>50){p.ox=p.x-dx/d*50;p.oy=p.y-dy/d*50}}}
 function pup(e){ptr.delete(e.pointerId)}
-cv.addEventListener("pointerdown",pdown,{passive:false});addEventListener("pointermove",pmove);addEventListener("pointerup",pup);addEventListener("pointercancel",pup);
+cv.addEventListener("pointerdown",pdown,{passive:false});addEventListener("pointermove",pmove);addEventListener("pointerup",pup);addEventListener("pointercancel",pup);cv.addEventListener("lostpointercapture",pup);
 function readTouch(p){const o={};for(const k of BTN)o[k]=false;for(const[,v]of ptr){if(v.c.p!==p)continue;if(v.c.b)o[v.c.b]=true;else if(v.c.stick){const dx=v.x-v.ox,dy=v.y-v.oy;if(dx<-14)o.l=true;if(dx>14)o.r=true;if(dy<-22)o.u=true;if(dy>22)o.d=true}}return o}
 const prevIn={1:{},2:{}};
+const PADCAL={};function padCal(pad){let c=PADCAL[pad.index];if(!c||c.id!==pad.id){c=PADCAL[pad.index]={id:pad.id,ax:[0,0],btn:{}};for(let i=0;i<2;i++){const v=pad.axes[i]||0;if(Math.abs(v)>.3)c.ax[i]=v}pad.buttons.forEach((x,i)=>{if(x&&x.pressed)c.btn[i]=1})}
+ pad.buttons.forEach((x,i)=>{if(c.btn[i]&&!(x&&x.pressed))delete c.btn[i]});for(let i=0;i<2;i++)if(c.ax[i]&&Math.abs((pad.axes[i]||0))<.15)c.ax[i]=0;return c}
 function readInput(p,mode){if(G&&G.net=="host"){if(p==2)return remoteIn();mode=1}const cur={};for(const k of BTN)cur[k]=false;
  const sets=mode==1?["A","B"]:[p==1?"A":"B"];for(const s of sets)for(const k of BTN)if(KM[s][k].some(c=>keys.has(c)||tap.has(c)))cur[k]=true;
  const pads=navigator.getGamepads?navigator.getGamepads():[];const pad=[...pads].filter(Boolean)[p-1];
- if(pad){const b=i=>pad.buttons[i]&&pad.buttons[i].pressed,ax=pad.axes[0]||0,ay=pad.axes[1]||0;
+ if(pad){const cal=padCal(pad),b=i=>pad.buttons[i]&&pad.buttons[i].pressed&&!cal.btn[i],dev=i=>{const v=pad.axes[i]||0,z=cal.ax[i],d=v-z;return d/(d>0?1-z:1+z||1)},ax=dev(0),ay=dev(1);
   if(ax<-.4||b(14))cur.l=true;if(ax>.4||b(15))cur.r=true;if(ay<-.5||b(12))cur.u=true;if(ay>.5||b(13))cur.d=true;
   if(b(0))cur.jump=true;if(b(2))cur.atk=true;if(b(1)||b(7))cur.dash=true;if(b(3)||b(4)||b(6))cur.focus=true;if(b(9)&&!prevIn[p].start&&G.on)togglePause();cur.start=b(9)}
  const t=readTouch(p);for(const k of BTN)if(t[k])cur[k]=true;
@@ -769,8 +773,8 @@ async function joinRoom(){const code=$("nCode").value.trim().toUpperCase();if(co
   c.on("open",()=>nStat("✅ Connected! Waiting for the host to start the journey…<br><span style='color:#8fa0c8'>You are Ember (orange).</span>"));
   c.on("data",onGuestData);c.on("close",()=>{if(G&&G.net=="guest"){G.on=false;G=null;$("story").classList.add("hide");$("end").classList.add("hide");showTitle();openNet();nStat("The host closed the room.")}else nStat("Disconnected.")})});
  peer.on("error",e=>nStat(e.type=="peer-unavailable"?"⚠️ No room with code "+code+". Check the code and try again.":"⚠️ Connection problem ("+e.type+"). Try again."))}
-function onHostData(m){if(m.k=="i")NET.rin=m;else if(m.k=="adv"){if(PG)nextPg()}}
-function remoteIn(){const r=NET.rin||{h:{},c:{}},pc=NET.rprevC||{},cur={};for(const k of BTN){cur[k]=!!r.h[k];cur[k+"P"]=(r.c[k]||0)>(pc[k]||0)}NET.rprevC=Object.assign({},r.c);prevIn[2]=cur;return cur}
+function onHostData(m){if(m.k=="i"){NET.rin=m;NET.rinT=performance.now()}else if(m.k=="adv"){if(PG)nextPg()}}
+function remoteIn(){const fresh=NET.rin&&performance.now()-(NET.rinT||0)<600,r=fresh?NET.rin:{h:{},c:(NET.rin&&NET.rin.c)||{}},pc=NET.rprevC||{},cur={};for(const k of BTN){cur[k]=!!r.h[k];cur[k+"P"]=(r.c[k]||0)>(pc[k]||0)}NET.rprevC=Object.assign({},r.c);prevIn[2]=cur;return cur}
 function sendSnap(){const c=NET.conn;if(!c||!c.open)return;
  const pick=o=>{const r={};for(const k of PKEYS)r[k]=o[k];return r};
  const gs=G.R.g.map(r=>r.join("")).join("|"),m={k:"s",room:G.room,t:G.t,cam:G.cam,shake:G.shake,ps:G.players.map(pick),
