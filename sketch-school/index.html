@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sketch school</title>
+<meta name="claude:search" content="Sketch school is an installable drawing and animation academy with a 15-lesson course. Each lesson demonstrates a technique, lets you trace blue construction guides step by step, then scores your drawing from memory with stars and XP. It also has daily warm-up drills, a flipbook studio with onion skinning, frame holds and video export, and a gallery, styled like an animator's sketchbook on a kraft-paper desk.">
+<meta name="theme-color" content="#d9c49f" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#231d18" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sketch school">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning that feels like a real art school: warm, hands-on, encouraging
+   IDEA an animator's sketchbook and light table: white paper, non-photo blue construction lines, red/green onion skins
+   PICTURE the paper itself, large, with the lesson's blue guide drawing itself; lesson cards each carry their own drawing
+   COLOUR kraft desk ground (night: dark walnut), white paper, ink black, non-photo blue accent, gold stars, onion red and green
+   TYPE Caveat for titles (pencil lettering) + Nunito Sans for everything you read
+   LAYOUT laptop: header tabs, lesson column left, paper right; phone: app-style bottom tabs, step bar, paper, tools, then lesson text */
+:root{color-scheme:light dark;--bg:light-dark(#d9c49f,#231d18);--panel:light-dark(#f4ecdd,#2f2721);--panel2:light-dark(#ebdfc8,#3a3029);--ink:light-dark(#1f1a15,#f1e8da);--soft:light-dark(#66553f,#bba98f);--line:light-dark(#c2aa82,#4d4035);--blue:#2f7fe6;--blueInk:light-dark(#1b5bb3,#8cbcff);--red:#e5484d;--green:#2fa36b;--gold:#f0a400;--paper:#fff;--desk:light-dark(#b39b74,#16120f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+h1,h2,h3{font-family:Caveat,"Comic Sans MS",cursive;font-weight:700;line-height:1.05;letter-spacing:-.01em;margin:0}
+h1{font-size:44px}
+h2{font-size:38px;text-wrap:balance}
+h3{font-size:28px}
+p{margin:8px 0}
+[hidden]{display:none!important}
+.bar{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;padding:12px max(2.5vw,16px) 8px;padding-top:max(12px,env(safe-area-inset-top))}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}
+.logo svg{width:38px;height:38px;flex:none}
+.tabs{display:flex;gap:4px;margin-left:auto}
+.tab{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:999px;text-decoration:none;color:inherit;font-weight:700}
+.tab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tab:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.tab[aria-current=page]{background:var(--ink);color:var(--bg)}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-weight:700;font-size:14px;white-space:nowrap}
+.view{padding:8px max(2.5vw,16px) 28px;max-width:1500px;margin:0 auto}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.btn{color:inherit;min-height:44px;min-width:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:700;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--blue)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn.big{min-height:52px;padding:0 22px;font-size:17px}
+.btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.soft{color:var(--soft)}
+.small{font-size:14px}
+.stars{display:inline-flex;gap:2px;vertical-align:middle}
+.stars svg{width:18px;height:18px}
+.stars .on{fill:var(--gold);stroke:#b07800}
+.stars .off{fill:none;stroke:color-mix(in srgb,var(--soft) 60%,transparent)}
+.xpbar{height:12px;border-radius:99px;background:var(--panel2);overflow:hidden;border:1px solid var(--line)}
+.xpbar i{display:block;height:100%;background:var(--blue);border-radius:99px}
+/* home */
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;align-items:stretch}
+.hero .card{display:flex;flex-direction:column;gap:18px}
+.hero .card .row:last-child{margin-top:auto}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:var(--panel2);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--soft);font-weight:700}
+.showcase{position:relative;background:var(--desk);border-radius:16px;padding:clamp(10px,1.5vw,18px);display:flex;flex-direction:column;gap:10px}
+.showcase .sheet{position:relative;aspect-ratio:3/2;background:var(--paper);border-radius:4px;box-shadow:0 2px 0 rgba(0,0,0,.25),0 12px 26px -12px rgba(0,0,0,.5);overflow:hidden}
+.showcase canvas{position:absolute;inset:0;width:100%;height:100%}
+.showcase .cap{color:#fff;font-weight:700;display:flex;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;text-shadow:0 1px 2px rgba(0,0,0,.45)}
+.unit{margin-top:30px}
+.unit header{display:flex;align-items:baseline;justify-content:space-between;gap:6px 16px;flex-wrap:wrap;margin-bottom:12px}
+.unit header p{margin:2px 0 0;color:var(--soft)}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.lc{display:flex;flex-direction:column;text-align:left;border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden;text-decoration:none;color:inherit;transition:transform .15s}
+.lc:hover{transform:translateY(-2px);border-color:var(--blue)}
+.lc canvas{display:block;width:100%;aspect-ratio:3/2;background:#fff;border-bottom:1px solid var(--line)}
+.lc div{padding:10px 12px 12px;display:grid;gap:2px}
+.lc small{display:flex;justify-content:space-between;align-items:center;color:var(--soft);font-weight:700;font-size:13px}
+.lc.next{outline:3px solid var(--blue);outline-offset:-1px}
+.install{margin-top:30px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center}
+.install img{width:64px;height:64px;border-radius:14px}
+/* editor */
+.edit{display:grid;grid-template-columns:340px minmax(0,1fr);gap:20px;align-items:start}
+.side{display:flex;flex-direction:column;gap:12px}
+.side .kind{font-size:13px;font-weight:800;color:var(--blueInk)}
+.stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--panel2);padding:4px;border-radius:12px}
+.stages button{min-height:44px;border:0;border-radius:9px;background:none;font-weight:800;cursor:pointer}
+.stages button[aria-pressed=true]{background:var(--panel);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.key{background:color-mix(in srgb,var(--blue) 12%,var(--panel));border-radius:12px;padding:12px 14px}
+.key b{display:block;color:var(--blueInk);font-size:14px}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:4px;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;padding:8px;border-radius:10px;cursor:pointer}
+.steps li::before{content:counter(s);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:1.5px solid currentColor;font-size:13px;font-weight:800}
+.steps li.done{color:var(--soft)}
+.steps li.done::before{content:"";background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12l5 5 9-10' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") center/18px no-repeat;border-color:var(--green)}
+.steps li.cur{background:color-mix(in srgb,var(--blue) 14%,transparent);font-weight:700}
+.steps li.cur::before{background:var(--blue);color:#fff;border-color:var(--blue)}
+.steps.plain li{cursor:default}
+.score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:center}
+.score b{font:700 64px/1 Caveat,cursive;color:var(--blueInk)}
+.score .stars svg{width:28px;height:28px}
+.meter{display:grid;grid-template-columns:6.5em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:14px}
+.meter i{height:8px;border-radius:9px;background:var(--panel2);overflow:hidden}
+.meter i span{display:block;height:100%;background:var(--blue)}
+.meter em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.studio{display:flex;flex-direction:column;gap:10px}
+.tools{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.grp{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.sw{width:30px;height:30px;border-radius:50%;border:2px solid var(--panel);box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
+.sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+.pick{width:30px;height:30px;border-radius:50%;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);cursor:pointer;position:relative;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+.pick input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+input[type=range]{accent-color:var(--blue);width:100px;height:44px}
+.lab{font-size:14px;color:var(--soft);font-weight:700;white-space:nowrap}
+select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:0 8px;font-weight:700}
+.stepbar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 8px;min-height:58px}
+.stepbar .tx{font-weight:700;line-height:1.35}
+.stepbar .n{display:grid;place-items:center;min-width:44px;height:44px;padding:0 8px;border-radius:10px;background:var(--blue);color:#fff;font-weight:800;font-size:14px;white-space:nowrap}
+.desk{position:relative;padding:clamp(8px,1.3vw,16px);background:var(--desk);border-radius:16px}
+.paper{position:relative;aspect-ratio:3/2;width:min(100%,max(420px,calc((100svh - 330px)*1.5)));margin:0 auto;background:var(--paper);border-radius:4px;box-shadow:0 2px 0 rgba(0,0,0,.25),0 10px 24px -10px rgba(0,0,0,.45);overflow:hidden}
+.paper canvas{position:absolute;inset:0;width:100%;height:100%}
+#cvLive{touch-action:none;cursor:crosshair}
+.paper.demo #cvLive{cursor:default}
+.badge{position:absolute;right:10px;top:8px;font:800 14px "Nunito Sans",sans-serif;color:#7a8794;pointer-events:none}
+.flash{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);font:700 80px/1 Caveat,cursive;color:var(--blue);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;text-shadow:0 2px 0 #fff}
+.flash.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.strip{display:flex;gap:8px;align-items:center}
+.frames{display:flex;gap:8px;overflow-x:auto;padding:6px 2px;flex:1 1 auto;scroll-snap-type:x proximity}
+.thumb{flex:none;position:relative;border:2px solid transparent;border-radius:6px;padding:0;background:#fff;cursor:pointer;scroll-snap-align:center}
+.thumb canvas{display:block;width:78px;height:52px;border-radius:4px}
+.thumb span{position:absolute;left:4px;bottom:1px;font-size:13px;font-weight:800;color:#7a8794}
+.thumb em{position:absolute;right:4px;top:1px;font-size:13px;font-weight:800;font-style:normal;color:var(--blue)}
+.thumb[aria-current=true]{border-color:var(--blue)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--soft)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.tips{margin:0;padding-left:20px;display:grid;gap:6px;font-size:15px}
+.field{display:grid;gap:4px;font-weight:700;font-size:14px}
+.field input{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px;font-weight:600}
+.hist{display:flex;align-items:flex-end;gap:6px;height:100px;padding-top:6px}
+.hist div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;height:100%;font-size:13px;color:var(--soft);font-weight:700}
+.hist i{display:block;width:100%;max-width:28px;background:var(--blue);border-radius:5px 5px 2px 2px}
+.res{display:flex;flex-wrap:wrap;gap:6px}
+.res span{min-width:44px;text-align:center;padding:4px 8px;border-radius:8px;background:var(--panel2);font-weight:800;font-size:14px;font-variant-numeric:tabular-nums}
+/* gallery */
+.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:16px}
+.gc{border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden;display:flex;flex-direction:column}
+.gc canvas{display:block;width:100%;aspect-ratio:3/2;background:#fff;cursor:pointer}
+.gc>div{padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.gc b{overflow-wrap:anywhere}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:700;z-index:20;width:max-content;max-width:min(92vw,520px);box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.bnav{display:none}
+@media(max-width:1060px){.edit{grid-template-columns:minmax(0,1fr)}.edit .side{order:2}.paper{width:100%}.hero{grid-template-columns:minmax(0,1fr)}.hero .showcase{order:-1}}
+@media(max-width:720px){
+ .tabs{display:none}
+ .chip#lvlChip{margin-left:auto}
+ .bnav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--panel);border-top:1px solid var(--line);padding:4px 4px max(4px,env(safe-area-inset-bottom))}
+ .bnav a{display:flex;flex-direction:column;align-items:center;padding:6px 0;text-decoration:none;color:var(--soft);font-size:13px;font-weight:800;border-radius:10px;min-height:52px;justify-content:center}
+ .bnav a svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+ .bnav a[aria-current=page]{color:var(--blueInk)}
+ body{padding-bottom:84px}
+ .toast{bottom:calc(92px + env(safe-area-inset-bottom))}
+ h1{font-size:34px}h2{font-size:32px}
+ .hide-s{display:none}
+ .thumb canvas{width:64px;height:43px}
+ input[type=range]{width:84px}
+ .install{grid-template-columns:auto minmax(0,1fr)}.install .btn{grid-column:1/-1}
+}
+@media(prefers-reduced-motion:reduce){.lc{transition:none}.flash{transition:none}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="logo" href="#home" aria-label="Sketch school home">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="14" fill="#2f7fe6"/><rect x="10" y="14" width="44" height="36" rx="3" fill="#fff"/><path d="M16 42c6-14 12-20 18-20" stroke="#1f1a15" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="42" cy="28" r="6" fill="none" stroke="#2f7fe6" stroke-width="3"/><circle cx="42" cy="42" r="2.5" fill="#e5484d"/></svg>
+    <h1>Sketch school</h1>
+  </a>
+  <nav class="tabs" aria-label="Main">
+    <a class="tab" href="#home" data-tab="home"><svg viewBox="0 0 24 24"><path d="M4 19V6a2 2 0 012-2h13v13H6a2 2 0 00-2 2zm0 0a2 2 0 002 2h13"/></svg>Course</a>
+    <a class="tab" href="#warmup" data-tab="warmup"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>Warm-up</a>
+    <a class="tab" href="#studio" data-tab="studio"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 7l3 3"/></svg>Studio</a>
+    <a class="tab" href="#gallery" data-tab="gallery"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 5 5 3-3 5 5"/></svg>Gallery</a>
+  </nav>
+  <span class="chip" id="lvlChip">Level 1</span>
+</header>
+
+<main id="vHome" class="view" hidden>
+  <section class="hero">
+    <div class="card">
+      <div>
+        <h2 id="hGreet">Learn to draw, then make it move</h2>
+        <p class="soft">15 lessons from your first confident line to a full walk cycle. Watch the demo, trace the guide, then draw it on your own and get scored.</p>
+      </div>
+      <div>
+        <div class="row" style="justify-content:space-between"><b id="hLevel">Level 1: Doodler</b><span class="small soft" id="hXp">0 / 100 XP</span></div>
+        <div class="xpbar" aria-hidden="true"><i id="hXpBar" style="width:0%"></i></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="sStreak">0</b><span>day streak</span></div>
+        <div class="stat"><b id="sStars">0</b><span>of 45 stars</span></div>
+        <div class="stat"><b id="sDone">0</b><span>lessons passed</span></div>
+      </div>
+      <div class="row">
+        <a class="btn primary big" id="hGo" href="#lesson-lines">Start lesson 1</a>
+        <a class="btn big" href="#warmup">Daily warm-up</a>
+      </div>
+    </div>
+    <div class="showcase">
+      <div class="sheet"><canvas id="heroCv" aria-label="Lesson demo"></canvas></div>
+      <div class="cap"><span id="heroCap">Up next</span><span id="heroStep"></span></div>
+    </div>
+  </section>
+  <div id="units"></div>
+  <section class="card install" id="installCard">
+    <img src="icon-192.png" alt="">
+    <div><h3>Put Sketch school on your home screen</h3><p class="soft small" id="installTx">It opens full screen like an app and works offline.</p></div>
+    <button class="btn primary" id="installBtn" hidden>Install app</button>
+  </section>
+</main>
+
+<main id="vEdit" class="view edit" hidden>
+  <aside class="side card" id="side"></aside>
+  <section class="studio" aria-label="Drawing paper">
+    <div class="tools" id="toolRow">
+      <div class="grp" role="group" aria-label="Tool">
+        <button class="btn" data-tool="p" title="Pencil (B)" aria-label="Pencil"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 7l3 3"/></svg><span class="hide-s">Pencil</span></button>
+        <button class="btn" data-tool="i" title="Ink pen: thick when slow or pressed, thin when fast (I)" aria-label="Ink pen"><svg viewBox="0 0 24 24"><path d="M12 3l5 9-5 9-5-9z"/><path d="M12 12v9"/></svg><span class="hide-s">Ink</span></button>
+        <button class="btn" data-tool="m" title="Marker, see-through (M)" aria-label="Marker"><svg viewBox="0 0 24 24"><path d="M9 3h6v8l-2 3h-2l-2-3z"/><path d="M5 21h14"/></svg><span class="hide-s">Marker</span></button>
+        <button class="btn" data-tool="e" title="Eraser (E)" aria-label="Eraser"><svg viewBox="0 0 24 24"><path d="M8 20h12"/><path d="M4 15l9-9 6 6-8 8H8z"/></svg><span class="hide-s">Eraser</span></button>
+      </div>
+      <div class="grp" id="sw" role="group" aria-label="Colour"></div>
+      <label class="grp lab" for="size">Size <input type="range" id="size" min="1" max="40" value="5"><span id="sizeV" style="width:2ch">5</span></label>
+      <div class="grp">
+        <button class="btn" id="steady" aria-pressed="true" title="Smooths shaky lines">Steady</button>
+        <button class="btn" id="tGuide" aria-pressed="true">Guide</button>
+        <button class="btn" data-act="undo" title="Undo (Ctrl+Z)" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button>
+        <button class="btn" data-act="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></svg></button>
+        <button class="btn" data-act="clear" title="Clear this frame">Clear</button>
+      </div>
+    </div>
+    <div class="stepbar" id="stepbar">
+      <button class="btn" data-act="step-1" aria-label="Previous step"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <div class="tx" id="sbTx"></div>
+      <div class="row" style="flex-wrap:nowrap"><span class="n" id="sbN"></span><button class="btn" data-act="step+1" aria-label="Next step"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>
+    </div>
+    <div class="desk">
+      <div class="paper" id="paper">
+        <canvas id="cvGuide"></canvas><canvas id="cvOnion"></canvas><canvas id="cvInk"></canvas><canvas id="cvLive"></canvas>
+        <div class="badge" id="badge"></div>
+        <div class="flash" id="flash"></div>
+      </div>
+    </div>
+    <div class="strip" id="strip">
+      <button class="btn" data-act="prev" aria-label="Previous frame" title="Previous frame (,)"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button class="btn primary" data-act="play" title="Play (Space)"><svg viewBox="0 0 24 24" id="playIco"><path d="M7 5l12 7-12 7z" fill="currentColor"/></svg><span id="playTx" class="hide-s">Play</span></button>
+      <button class="btn" data-act="next" aria-label="Next frame" title="Next frame (.)"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+      <div class="frames" id="frames" aria-label="Frames"></div>
+    </div>
+    <div class="tools" id="animRow">
+      <div class="grp" id="frameOps">
+        <button class="btn" data-act="add" title="New blank frame after this one">+ Frame</button>
+        <button class="btn" data-act="dup" title="Copy this frame">Copy</button>
+        <button class="btn" data-act="del" title="Delete this frame">Delete</button>
+        <button class="btn" data-act="hold" id="holdBtn" title="How many frames this drawing stays on screen">Hold ×1</button>
+      </div>
+      <div class="grp">
+        <button class="btn" id="tOnion" aria-pressed="true">Onion skin</button>
+        <select id="onionN" aria-label="Onion skin depth"><option value="1">1 frame</option><option value="2">2 frames</option><option value="3">3 frames</option></select>
+        <button class="btn" id="tPP" aria-pressed="false" title="Play forward then backward">Ping-pong</button>
+      </div>
+      <label class="grp lab" for="fps">Speed <input type="range" id="fps" min="1" max="24" value="12"><span id="fpsV">12 fps</span></label>
+    </div>
+    <div class="legend" id="legend"><span><i style="background:var(--blue)"></i>Guide</span><span><i style="background:var(--red)"></i>Earlier frames</span><span><i style="background:var(--green)"></i>Later frames</span></div>
+  </section>
+</main>
+
+<main id="vGal" class="view" hidden>
+  <div class="row" style="justify-content:space-between">
+    <div><h2>Gallery</h2><p class="soft">Your studio animations, saved on this device.</p></div>
+    <button class="btn primary" data-act="proj-new">New animation</button>
+  </div>
+  <div class="ggrid" id="ggrid"></div>
+</main>
+
+<nav class="bnav" aria-label="Main">
+  <a href="#home" data-tab="home"><svg viewBox="0 0 24 24"><path d="M4 19V6a2 2 0 012-2h13v13H6a2 2 0 00-2 2zm0 0a2 2 0 002 2h13"/></svg>Course</a>
+  <a href="#warmup" data-tab="warmup"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>Warm-up</a>
+  <a href="#studio" data-tab="studio"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 7l3 3"/></svg>Studio</a>
+  <a href="#gallery" data-tab="gallery"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 5 5 3-3 5 5"/></svg>Gallery</a>
+</nav>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+{
+const W=960,H=640,TAU=Math.PI*2,$=id=>document.getElementById(id),rad=d=>d*Math.PI/180;
+const COLORS=['#1d1d1f','#6b7280','#e5484d','#f08c00','#f5c400','#2fa36b','#2f7fe6','#8e4ec6'];
+const K=Math.min(2,window.devicePixelRatio||1);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+
+/* ================= guide drawing kit ================= */
+let MASK=false,SOLID=false,GA=1,NOLAB=false;
+function pen(g,dash,a=.85){g.lineCap='round';g.lineJoin='round';if(MASK){g.setLineDash([]);g.lineWidth=4;g.strokeStyle=(!SOLID&&(dash||a<.5))?'rgba(0,0,0,0)':'#000';return}g.setLineDash(dash?[10,8]:[]);g.strokeStyle=`rgba(47,127,230,${(a*GA).toFixed(3)})`;g.lineWidth=2.5}
+function label(g,t,x,y,al){if(MASK||NOLAB||!t)return;g.setLineDash([]);g.font='700 20px "Nunito Sans",sans-serif';g.textAlign=al||'left';g.lineWidth=5;g.strokeStyle=`rgba(255,255,255,${GA})`;g.strokeText(t,x,y);g.fillStyle=`rgba(27,91,179,${.95*GA})`;g.fillText(t,x,y)}
+const line=(g,a,b,c,d)=>{g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke()};
+const ell=(g,x,y,rx,ry,r=0,a0=0,a1=TAU)=>{g.beginPath();g.ellipse(x,y,Math.max(rx,.1),Math.max(ry,.1),r,a0,a1);g.stroke()};
+const dot=(g,x,y,r=6,a=.9)=>{if(MASK)return;g.beginPath();g.arc(x,y,r,0,TAU);g.fillStyle=`rgba(47,127,230,${a*GA})`;g.fill()};
+const qc=(g,x0,y0,cx,cy,x1,y1)=>{g.beginPath();g.moveTo(x0,y0);g.quadraticCurveTo(cx,cy,x1,y1);g.stroke()};
+const poly=(g,p)=>{g.beginPath();p.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke()};
+function curve(g,p){g.beginPath();g.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length-1;i++)g.quadraticCurveTo(p[i][0],p[i][1],(p[i][0]+p[i+1][0])/2,(p[i][1]+p[i+1][1])/2);const l=p[p.length-1];g.lineTo(l[0],l[1]);g.stroke()}
+function meet(p1,p2,p3,p4){const d=(p1[0]-p2[0])*(p3[1]-p4[1])-(p1[1]-p2[1])*(p3[0]-p4[0]);const t=((p1[0]-p3[0])*(p3[1]-p4[1])-(p1[1]-p3[1])*(p3[0]-p4[0]))/d;return[p1[0]+t*(p2[0]-p1[0]),p1[1]+t*(p2[1]-p1[1])]}
+const toward=(p,v,t)=>[p[0]+(v[0]-p[0])*t,p[1]+(v[1]-p[1])*t];
+const thick=(g,w)=>{if(!MASK)g.lineWidth=w};
+
+/* ---------- motion maths for the animation lessons ---------- */
+function ball(i,N){const r=60,gy=560,k=i%N,t=k/N,lift=380*4*t*(1-t);let rx=r,ry=r;if(k===0){rx=r*1.3;ry=r*.72}else if(k===1||k===N-1){rx=r*.85;ry=r*1.2}return{x:480,y:gy-ry-lift,rx,ry}}
+function heavy(i){const t=(i%8)/8;return{x:270,y:560-55-110*4*t*(1-t),r:55}}
+function light(i){const k=i%16,t=k/16,r=60;let rx=r,ry=r;if(k===0){rx=r*1.25;ry=r*.78}else if(k===1||k===15){rx=r*.9;ry=r*1.12}return{x:690,y:560-ry-380*4*t*(1-t),rx,ry}}
+function pend(i,N){const a=rad(38)*Math.cos(TAU*(i%N)/N);return{a,x:480+400*Math.sin(a),y:70+400*Math.cos(a)}}
+const JUMP=[[110,160,0,'Idle'],[110,160,0,'Idle'],[122,136,0,'Anticipation'],[135,114,0,'Anticipation'],[142,104,0,'Anticipation'],[86,206,12,'Launch: stretch'],[95,186,110,'In the air'],[104,168,182,'In the air'],[108,162,208,'Peak'],[104,166,180,'In the air'],[92,190,92,'Falling: stretch'],[146,100,0,'Land: squash'],[102,174,0,'Settle'],[114,154,0,'Settle'],[110,160,0,'Idle'],[110,160,0,'Idle']];
+const headX=t=>480+210*Math.sin(TAU*t/16);
+function walk(i){const k=i%8,ph=TAU*k/8,hipY=[330,346,322,312][k%4],L=115;
+ const leg=(p,kn)=>{const a=rad(25*Math.cos(p)),b=a-rad(kn);const kx=480+L*Math.sin(a),ky=hipY+L*Math.cos(a);return[[480,hipY],[kx,ky],[kx+L*Math.sin(b),ky+L*Math.cos(b)]]};
+ const KN=[0,15,5,0,10,40,55,25];
+ const arm=(p,sy)=>{const a=rad(-22*Math.cos(p)),b=a+rad(25);const ex=488+88*Math.sin(a),ey=sy+88*Math.cos(a);return[[488,sy],[ex,ey],[ex+82*Math.sin(b),ey+82*Math.cos(b)]]};
+ const nY=hipY-140;return{hipY,nY,A:leg(ph,KN[k]),B:leg(ph+Math.PI,KN[(k+4)%8]),aA:arm(ph,nY+18),aB:arm(ph+Math.PI,nY+18),pose:['Contact','Down','Passing','Up'][k%4]}}
+function limb(g,p,a){pen(g,false,a);thick(g,6);poly(g,p)}
+
+/* ================= the course ================= */
+const UNITS=[
+ {id:'found',t:'Foundations',d:'Confident lines, ellipses and light: the moves every drawing is built from.'},
+ {id:'persp',t:'Perspective',d:'Put boxes and roads into believable space.'},
+ {id:'figure',t:'Figures and faces',d:'Gesture, proportion and expression.'},
+ {id:'anim',t:'Animation principles',d:'Timing, spacing, squash and stretch, weight and the walk.'}];
+const LESSONS=[
+{id:'lines',u:'found',title:'Confident lines',N:1,fps:8,
+ intro:['Every drawing, however detailed, is made of lines and ovals. Professionals do not draw slowly and carefully: they rehearse the motion in the air, then commit in one quick stroke.','Lock your wrist and draw from the elbow for medium lines and from the shoulder for long ones. A slightly wobbly fast line looks better than a slow, hairy one.'],
+ key:'Ghost the motion two or three times above the paper, then draw in one stroke.',
+ parts:[
+  {t:'Connect each pair of dots with one fast, straight stroke.',d(g){[[90,110,330,90],[420,80,620,200],[690,90,880,150],[100,200,300,310],[380,300,610,240],[690,320,880,210]].forEach(p=>{dot(g,p[0],p[1]);dot(g,p[2],p[3]);pen(g);line(g,...p)});label(g,'Lines',90,60)}},
+  {t:'Draw each oval in one motion, going round twice without lifting.',d(g){pen(g);[[130,480,80,40,0],[320,480,50,90,.4],[490,490,70,50,-.5]].forEach(e=>ell(g,...e));label(g,'Ovals',70,380)}},
+  {t:'Hatch: parallel strokes, evenly spaced, all at the same angle.',d(g){pen(g);for(let k=0;k<9;k++)line(g,640+k*30,590,690+k*30,400);label(g,'Hatching',640,380)}}]},
+{id:'ellipses',u:'found',title:'Ellipses in perspective',N:1,fps:8,
+ intro:['A circle seen at an angle becomes an ellipse. The closer it is to your eye level, the thinner it gets; at exactly eye level it flattens into a line.','Cups, wheels, cans and eyes all rely on this. Get the ellipses right and objects instantly look three-dimensional.'],
+ key:'Ellipses get rounder the further they are from eye level.',
+ parts:[
+  {t:'Draw a light vertical centre line and mark your eye level.',d(g){pen(g,true,.4);line(g,280,90,280,610);pen(g,false,.4);line(g,60,110,900,110);label(g,'Eye level',70,96)}},
+  {t:'Stack ellipses down the line: thin near eye level, rounder further away.',d(g){pen(g);[[170,8],[255,22],[345,36],[440,50],[540,64]].forEach(([y,r])=>ell(g,280,y,130,r))}},
+  {t:'Build a cylinder: top ellipse, two straight sides, then a rounder bottom ellipse.',d(g){pen(g);ell(g,700,210,120,30);line(g,580,210,580,500);line(g,820,210,820,500);ell(g,700,500,120,48,0,0,Math.PI);pen(g,true,.4);ell(g,700,500,120,48,0,Math.PI,TAU);label(g,'Hidden back edge',700,430,'center')}}]},
+{id:'sphere',u:'found',title:'Light and shadow',N:1,fps:8,
+ intro:['Light turns a flat circle into a ball. Choose one light direction and keep it: every shape on the page is lit from the same side.','A sphere has a highlight, halftones that get gradually darker, a terminator where light turns to shadow, a core shadow, a little reflected light near the edge, and a cast shadow on the ground.'],
+ key:'The terminator line curves around the form. A straight one makes the ball look flat.',
+ parts:[
+  {t:'Draw the circle in one light, loose stroke.',d(g){pen(g);ell(g,480,300,190,190)}},
+  {t:'Decide where the light comes from and mark the highlight facing it.',d(g){pen(g,false,.45);line(g,150,70,300,170);line(g,300,170,270,150);line(g,300,170,282,140);pen(g);ell(g,410,225,32,22,-.6);label(g,'Light',110,60);label(g,'Highlight',370,195,'right')}},
+  {t:'Follow the curved terminator where light turns to shadow, and shade beyond it.',d(g){pen(g);ell(g,520,340,190,78,-Math.PI/4,0,Math.PI);label(g,'Terminator',700,300)}},
+  {t:'Add the cast shadow on the ground, darkest right under the ball.',d(g){pen(g,false,.35);line(g,120,505,860,505);pen(g);ell(g,580,510,210,34);label(g,'Cast shadow',700,580)}}]},
+{id:'onept',u:'persp',title:'One-point perspective',N:1,fps:8,
+ intro:['When you look straight down a road or a hallway, every line running away from you meets at one vanishing point on the horizon.','Faces that look straight at you stay flat rectangles. Only the edges that recede bend toward the vanishing point.'],
+ key:'Front faces stay square; depth lines all aim at a single point.',
+ parts:[
+  {t:'Draw the horizon line and put a vanishing point in the middle.',d(g){pen(g,false,.4);line(g,20,250,940,250);dot(g,480,250,7);label(g,'Horizon',40,236);label(g,'Vanishing point',495,236)}},
+  {t:'Draw the road: two edges running straight to the vanishing point.',d(g){pen(g);line(g,330,640,480,250);line(g,630,640,480,250)}},
+  {t:'Draw the front face of each box as a flat rectangle.',d(g){pen(g);g.strokeRect(100,380,200,140);g.strokeRect(660,110,190,310)}},
+  {t:'Pull the corners back toward the point, then close the back edges parallel to the front.',d(g){const V=[480,250],A=[[100,380],[300,380],[300,520]].map(p=>toward(p,V,.3)),B=[[660,110],[660,420]].map(p=>toward(p,V,.3));
+   pen(g,true,.3);[[100,380],[300,380],[300,520],[100,520],[660,110],[660,420],[850,110],[850,420]].forEach(p=>line(g,...p,...V));
+   pen(g);line(g,100,380,...A[0]);line(g,300,380,...A[1]);line(g,300,520,...A[2]);line(g,...A[0],...A[1]);line(g,...A[1],...A[2]);line(g,660,110,...B[0]);line(g,660,420,...B[1]);line(g,...B[0],...B[1])}}]},
+{id:'twopt',u:'persp',title:'A box in two-point perspective',N:1,fps:8,
+ intro:['Turn a box so you look at a corner and you get two vanishing points, one for each set of side edges. Vertical edges stay vertical.','Below the horizon you see the top of an object; above it, the underside. This one idea lets you draw buildings, furniture and props from any height.'],
+ key:'Every edge either stays vertical or heads to one of the two vanishing points.',
+ parts:[
+  {t:'Draw the horizon and mark a vanishing point at each end.',d(g){pen(g,false,.4);line(g,20,230,940,230);dot(g,60,230);dot(g,900,230);label(g,'VP 1',60,265,'center');label(g,'VP 2',900,265,'center');label(g,'Horizon',480,215,'center')}},
+  {t:'Draw the front vertical edge of the box.',d(g){pen(g);line(g,430,360,430,540)}},
+  {t:'Run the top and bottom edges toward each point and place both side verticals.',d(g){const F=[[430,360],[430,540]],V1=[60,230],V2=[900,230],at=(p,v,x)=>[x,p[1]+(v[1]-p[1])*(x-p[0])/(v[0]-p[0])];const LT=at(F[0],V1,250),LB=at(F[1],V1,250),RT=at(F[0],V2,690),RB=at(F[1],V2,690);
+   pen(g,true,.3);F.forEach(p=>{line(g,...p,...V1);line(g,...p,...V2)});pen(g);line(g,...F[0],...LT);line(g,...F[1],...LB);line(g,...F[0],...RT);line(g,...F[1],...RB);line(g,...LT,...LB);line(g,...RT,...RB)}},
+  {t:'Find the far corner where the two back edges cross, then go over the box boldly.',d(g){const V1=[60,230],V2=[900,230],F=[430,360],LT=[250,F[1]+(230-F[1])*(250-430)/(60-430)],RT=[690,F[1]+(230-F[1])*(690-430)/(900-430)],BT=meet(LT,V2,RT,V1);
+   pen(g,true,.3);line(g,...LT,...V2);line(g,...RT,...V1);pen(g);line(g,...LT,...BT);line(g,...RT,...BT)}}]},
+{id:'gesture',u:'figure',title:'Line of action',N:1,fps:8,
+ intro:['Before any anatomy, find the single curve that runs through the whole pose: the line of action. It carries the energy of the figure.','C and S curves feel alive. If the line is straight and vertical the pose will look stiff, however well you draw the details.'],
+ key:'Start every figure with one sweeping curve, then hang the body on it.',
+ parts:[
+  {t:'Draw the line of action in one sweeping stroke.',d(g){pen(g);thick(g,5);g.beginPath();g.moveTo(380,90);g.bezierCurveTo(560,220,580,380,430,600);g.stroke();label(g,'Line of action',560,110)}},
+  {t:'Hang the head, ribcage and pelvis along the curve, tilted against each other.',d(g){pen(g);ell(g,400,130,38,46,-.3);ell(g,465,250,58,78,-.35);ell(g,500,395,58,40,.35)}},
+  {t:'Add arms and legs as simple lines, bent at the elbows and knees.',d(g){pen(g);poly(g,[[430,200],[330,300],[290,240]]);poly(g,[[505,210],[620,170],[700,110]]);poly(g,[[480,425],[430,600]]);poly(g,[[530,420],[640,500],[650,600]])}}]},
+{id:'proportion',u:'figure',title:'Body proportions',N:1,fps:8,
+ intro:['Artists measure the body in heads. An adult is about seven and a half to eight heads tall; heroic figures go to nine, cartoon children to three.','Landmarks fall on the head lines: chin, chest, navel, crotch (the halfway point), mid-thigh, knees, shins and feet.'],
+ key:'The crotch sits at the halfway point; elbows line up with the navel and wrists with the crotch.',
+ parts:[
+  {t:'Mark eight equal head heights down the page.',d(g){pen(g,true,.35);line(g,300,40,660,40);['Head','Chest','Navel','Crotch','Mid-thigh','Knees','Shins','Feet'].forEach((t,k)=>{const y=40+70*(k+1);line(g,300,y,660,y);label(g,`${k+1}  ${t}`,680,y+7)})}},
+  {t:'Draw the head, ribcage and pelvis on their lines.',d(g){pen(g);ell(g,480,75,27,35);line(g,480,110,480,125);line(g,410,135,550,135);ell(g,480,190,55,65);ell(g,480,300,50,35)}},
+  {t:'Arms: elbows level with the navel, wrists level with the crotch.',d(g){pen(g);poly(g,[[410,135],[395,250],[385,320]]);poly(g,[[550,135],[565,250],[575,320]]);ell(g,383,345,12,22);ell(g,577,345,12,22);label(g,'Elbows',290,256,'right');label(g,'Wrists',290,326,'right')}},
+  {t:'Legs: knees on line six, ankles just above the feet.',d(g){pen(g);poly(g,[[460,320],[452,460],[446,580],[420,598]]);poly(g,[[500,320],[508,460],[514,580],[540,598]])}}]},
+{id:'face',u:'figure',title:'Face proportions',N:1,fps:8,
+ intro:['A front-view head is a ball for the skull with a jaw hanging below. A few horizontal lines split the face into even thirds.','Most beginners put the eyes too high. They sit roughly halfway down the whole head, with one eye-width between them.'],
+ key:'Hairline to brow, brow to nose, nose to chin: three roughly equal thirds.',
+ parts:[
+  {t:'Draw the circle of the skull and the jaw down to the chin.',d(g){pen(g);ell(g,480,250,150,150);g.beginPath();g.moveTo(335,290);g.quadraticCurveTo(350,500,480,560);g.quadraticCurveTo(610,500,625,290);g.stroke()}},
+  {t:'Add the centre line and the proportion lines, lightly.',d(g){pen(g,true,.4);line(g,480,70,480,590);[[150,'Hairline'],[250,'Brow'],[290,'Eyes'],[400,'Nose'],[455,'Mouth'],[560,'Chin']].forEach(([y,t])=>{line(g,300,y,660,y);label(g,t,680,y+7)})}},
+  {t:'Place the eyes on their line, one eye-width apart.',d(g){pen(g);[410,550].forEach(x=>{g.beginPath();g.moveTo(x-38,290);g.quadraticCurveTo(x,266,x+38,290);g.quadraticCurveTo(x,306,x-38,290);g.stroke()})}},
+  {t:'Hang the nose and mouth on their lines, then the ears between brow and nose.',d(g){pen(g);qc(g,455,400,480,414,505,400);line(g,440,455,520,455);ell(g,322,325,16,55);ell(g,638,325,16,55)}}]},
+{id:'expr',u:'figure',title:'Cartoon expressions',N:1,fps:8,
+ intro:['In cartooning, emotion lives in the eyebrows and the mouth. With just those two you can read a face from across a room.','Push each expression further than feels natural. Subtle expressions disappear when a drawing is small or moving.'],
+ key:'Change the brows first: they carry most of the feeling.',
+ parts:[
+  {t:'Draw four circles for heads, all the same size.',d(g){pen(g);const X=[130,370,610,850];X.forEach(x=>ell(g,x,300,95,95));['Happy','Sad','Angry','Surprised'].forEach((t,k)=>label(g,t,X[k],440,'center'))}},
+  {t:'Add the eyes; make the surprised ones bigger.',d(g){pen(g);[130,370,610,850].forEach((x,k)=>{const b=k===3;ell(g,x-32,285,b?14:9,b?20:14);ell(g,x+32,285,b?14:9,b?20:14)})}},
+  {t:'Eyebrows: arched for happy, inner ends up for sad, inner ends down for angry, high for surprised.',d(g){pen(g);const x=[130,370,610,850];qc(g,x[0]-50,248,x[0]-32,226,x[0]-14,248);qc(g,x[0]+14,248,x[0]+32,226,x[0]+50,248);
+   line(g,x[1]-50,252,x[1]-14,234);line(g,x[1]+14,234,x[1]+50,252);line(g,x[2]-50,236,x[2]-12,256);line(g,x[2]+12,256,x[2]+50,236);qc(g,x[3]-52,232,x[3]-32,206,x[3]-12,232);qc(g,x[3]+12,232,x[3]+32,206,x[3]+52,232)}},
+  {t:'Mouths: a smile, a frown, a tight line and an open O.',d(g){pen(g);const x=[130,370,610,850];qc(g,x[0]-40,335,x[0],385,x[0]+40,335);qc(g,x[1]-35,365,x[1],330,x[1]+35,365);line(g,x[2]-30,356,x[2]+30,350);ell(g,x[3],355,18,24)}}]},
+{id:'bounce',u:'anim',title:'Bouncing ball',N:12,fps:12,
+ intro:['The classic first animation. Twelve drawings make one bounce that loops: the ball squashes on impact, stretches when it moves fastest, and hangs at the top.','What sells it is spacing: the distance the ball travels between drawings. Wide gaps read as fast, tight gaps as slow. That is slow-in and slow-out.'],
+ key:'Squash and stretch change the shape but never the volume.',
+ parts:[
+  {t:'Draw the ground line.',d(g){pen(g,false,.6);line(g,200,560,760,560)}},
+  {t:'Draw the ball on every frame. Frame 1 is the squash; the dots show the spacing.',d(g,i,N){const b=ball(i,N),k=i%N;for(let j=0;j<N;j++){const q=ball(j,N);dot(g,q.x+130,q.y,5,j===k?.9:.25)}pen(g);thick(g,3);ell(g,b.x,b.y,b.rx,b.ry);label(g,'Spacing',610,90);label(g,k===0?'Squash':(k===1||k===N-1)?'Stretch':k===N/2?'Hang time':'',b.x-b.rx-16,b.y+8,'right')}}]},
+{id:'weight',u:'anim',title:'Weight and timing',N:16,fps:12,
+ intro:['Timing, the number of frames an action takes, tells the audience how heavy something is. The same bounce drawn with different timing reads as a different material.','A bowling ball barely leaves the ground and never squashes. A beach ball floats up high, hangs, and squashes hard when it lands.'],
+ key:'Heavy things move in fewer frames with small bounces; light things take longer and travel further.',
+ parts:[
+  {t:'Draw the ground line under both balls.',d(g){pen(g,false,.6);line(g,120,560,860,560);label(g,'Heavy: quick and low',270,610,'center');label(g,'Light: floaty and high',690,610,'center')}},
+  {t:'Draw the bowling ball with its finger holes. It bounces twice in this loop.',d(g,i){const b=heavy(i);pen(g);ell(g,b.x,b.y,b.r,b.r);[[-14,-18],[8,-24],[-2,-2]].forEach(([dx,dy])=>ell(g,b.x+dx,b.y+dy,6,6))}},
+  {t:'Draw the beach ball with its stripes. It bounces once, slowly, and squashes.',d(g,i){const b=light(i);pen(g);ell(g,b.x,b.y,b.rx,b.ry);ell(g,b.x,b.y,b.rx*.45,b.ry,0,-Math.PI/2,Math.PI/2);ell(g,b.x,b.y,b.rx*.45,b.ry,0,Math.PI/2,Math.PI*1.5)}}]},
+{id:'pend',u:'anim',title:'Pendulum: ease in and out',N:16,fps:12,
+ intro:['A swinging weight is fastest at the bottom of its arc and slows to a stop at each end before turning back. Animators call this easing in and out.','It also travels on an arc, not a straight line. Almost everything that moves naturally follows arcs.'],
+ key:'Cluster drawings near the extremes and spread them out through the middle.',
+ parts:[
+  {t:'Draw the pivot and the rope.',d(g,i,N){pen(g,true,.35);g.beginPath();g.arc(480,70,418,rad(90-38),rad(90+38));g.stroke();for(let k=0;k<N;k++){const q=pend(k,N);dot(g,480+418*Math.sin(q.a),70+418*Math.cos(q.a),k===i%N?6:3,k===i%N?.9:.4)}
+   const p=pend(i,N);pen(g);thick(g,3);line(g,480,70,p.x,p.y);dot(g,480,70,8);label(g,'Ease out',140,560);label(g,'Ease in',820,560,'right');label(g,'Fast',480,560,'center')}},
+  {t:'Draw the weight at the end of the rope on every frame.',d(g,i,N){const p=pend(i,N);pen(g);thick(g,3);ell(g,p.x,p.y,42,42)}}]},
+{id:'jump',u:'anim',title:'Anticipation: the jump',N:16,fps:12,
+ intro:['Before any big action there is a small one in the opposite direction: a crouch before a jump, a wind-up before a throw. That is anticipation, and it tells the audience what is about to happen.','This bean character crouches, launches with a stretch, flies, then squashes on landing and settles.'],
+ key:'Go down before you go up. Without anticipation, a jump looks like a teleport.',
+ parts:[
+  {t:'Draw the ground line.',d(g){pen(g,false,.6);line(g,220,560,740,560)}},
+  {t:'Draw the bean body. It gets wider when it squashes and thinner when it stretches.',d(g,i){const [w,h,l,t]=JUMP[i%16];pen(g);thick(g,3);ell(g,480,560-h/2-l,w/2,h/2);label(g,t,620,120)}},
+  {t:'Add the two eyes near the top of the body.',d(g,i){const [w,h,l]=JUMP[i%16],top=560-h-l;pen(g);ell(g,480-w*.18,top+h*.3,7,11);ell(g,480+w*.18,top+h*.3,7,11)}}]},
+{id:'tail',u:'anim',title:'Follow-through: the antenna',N:16,fps:12,
+ intro:['Loose parts do not move at the same time as the body. They drag behind when it starts and keep going after it stops. This is follow-through and overlapping action.','Hair, tails, ears, capes and antennas all behave this way. It is the difference between a stiff puppet and something with flexible parts.'],
+ key:'The further a part is from the body, the later it moves.',
+ parts:[
+  {t:'Draw the head: a circle with two eyes looking the way it moves.',d(g,i){const x=headX(i),v=Math.cos(TAU*i/16);pen(g);thick(g,3);ell(g,x,360,72,72);ell(g,x-18+v*14,345,7,11);ell(g,x+18+v*14,345,7,11);pen(g,false,.4);line(g,180,440,780,440)}},
+  {t:'Draw the antenna. Its tip lags behind the head, then overshoots when the head turns.',d(g,i){const pts=[];for(let k=0;k<7;k++)pts.push([headX(i-.85*k),288-32*k]);pen(g);thick(g,3);curve(g,pts);const t=pts[6];ell(g,t[0],t[1]-14,14,14);label(g,Math.abs(Math.cos(TAU*i/16))<.45?'Follow-through: the tip keeps going':'Drag: the tip trails behind',480,610,'center')}}]},
+{id:'walk',u:'anim',title:'Walk cycle',N:8,fps:8,
+ intro:['A walk is a controlled fall, caught by each step. It is built from four key poses, repeated with the legs swapped: contact, down, passing and up.','The hips are lowest on the down pose, just after the foot takes the weight, and highest on the up pose as the body pushes off. Arms swing opposite to the legs.'],
+ key:'Get the hip bounce right and the walk has weight; keep it flat and it slides.',
+ parts:[
+  {t:'Draw the ground line and a light hip line to track the bounce.',d(g,i){const w=walk(i);pen(g,false,.6);line(g,160,560,800,560);pen(g,true,.4);line(g,200,w.hipY,760,w.hipY);label(g,'Hip line',760,w.hipY-10,'right');label(g,`${w.pose} (${i%8+1} of 8)`,180,90)}},
+  {t:'Draw the torso and head, leaning very slightly forward.',d(g,i){const w=walk(i);pen(g);thick(g,6);line(g,480,w.hipY,490,w.nY);thick(g,3);ell(g,494,w.nY-42,32,38)}},
+  {t:'Draw the legs: the darker one is nearer to you.',d(g,i){const w=walk(i);limb(g,w.B,.5);limb(g,w.A,.85)}},
+  {t:'Draw the arms, swinging opposite to the legs.',d(g,i){const w=walk(i);limb(g,w.aB,.5);limb(g,w.aA,.85)}}]}
+];
+const byId=Object.fromEntries(LESSONS.map(l=>[l.id,l]));
+function guide(g,les,i,hl){les.parts.forEach((p,k)=>{if(hl>=0&&k>hl)return;GA=hl<0||k===hl?1:.38;g.save();p.d(g,i,les.N);g.restore()});GA=1}
+
+/* ================= state ================= */
+const KEY='sketch-school.v2';
+const blankDoc=(n=1,fps=12)=>({frames:Array.from({length:n},()=>({s:[],h:1})),fps,cur:0,pp:false});
+let S;
+const dayKey=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+function sampleProject(){const d=blankDoc(12,12);d.frames.forEach((f,i)=>{const b=ball(i,12),p=[];for(let a=0;a<=36;a++){const t=a/36*TAU+.4;p.push([Math.round(b.x+b.rx*Math.cos(t)),Math.round(b.y+b.ry*Math.sin(t))])}f.s.push({c:'#e5484d',w:6,t:'p',p},{c:'#1d1d1f',w:4,t:'p',p:[[200,560],[760,560]]})});return{id:'p'+Date.now(),name:'Sample: bouncing ball',doc:d,upd:Date.now()}}
+function load(saved){
+ let st=saved&&saved.v===2?saved:null;
+ if(!st){try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}}
+ S=Object.assign({v:2,xp:0,days:[],stars:{},best:{},traced:{},lw:{},stage:{},step:{},projects:[],curProj:null,tool:'p',color:COLORS[0],size:5,steady:true,onion:true,onionN:1,guide:true,traceAll:false,warm:[]},st||{});
+ if(!st){S.projects.push(sampleProject());
+  try{const old=JSON.parse(localStorage.getItem('sketch-school.v1'));if(old&&old.works){const cv=s=>({c:s.c,w:s.w,t:s.e?'e':'p',p:s.p});for(const [id,w] of Object.entries(old.works)){const fr=w.frames.map(f=>({s:f.map(cv),h:1}));if(id==='free')S.projects.unshift({id:'p'+(Date.now()+1),name:'My first sketch',doc:{frames:fr,fps:w.fps||8,cur:0,pp:false},upd:Date.now()});else if(byId[id])S.lw[id]={t:{frames:fr,fps:w.fps||byId[id].fps,cur:0,pp:false}}}}}catch(e){}}
+ S.curProj=S.curProj||S.projects[0]?.id||null}
+let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Storage is full: delete a project in the gallery to keep saving.')}},300)}
+const lvlOf=xp=>Math.floor(xp/100)+1;
+const TITLES=['Doodler','Sketcher','Draughtsperson','Illustrator','Animator','Lead animator','Master animator'];
+const titleOf=l=>TITLES[Math.min(l-1,TITLES.length-1)];
+function streak(){const set=new Set(S.days),d=new Date();let n=0;if(!set.has(dayKey(d)))d.setDate(d.getDate()-1);while(set.has(dayKey(d))){n++;d.setDate(d.getDate()-1)}return n}
+function markDay(){const k=dayKey();if(!S.days.includes(k)){S.days.push(k);if(S.days.length>400)S.days.shift()}}
+function addXp(n,why){const before=lvlOf(S.xp);S.xp+=n;const after=lvlOf(S.xp);toast(after>before?`Level up! You are now a ${titleOf(after)}.`:`+${n} XP: ${why}`);chip();save()}
+function chip(){$('lvlChip').textContent=`Level ${lvlOf(S.xp)} · ${S.xp} XP`}
+const starSvg=n=>`<span class="stars" role="img" aria-label="${n} of 3 stars">${[0,1,2].map(k=>`<svg viewBox="0 0 24 24"><path class="${k<n?'on':'off'}" stroke-width="1.5" d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>`).join('')}</span>`;
+const starsFor=s=>s>=85?3:s>=70?2:s>=50?1:0;
+const nextLesson=()=>LESSONS.find(l=>!S.stars[l.id])||LESSONS.find(l=>S.stars[l.id]<3)||LESSONS[0];
+
+/* ================= canvases ================= */
+function setup(c,scale){c.width=Math.round(W*scale);c.height=Math.round(H*scale);const x=c.getContext('2d');x.setTransform(scale,0,0,scale,0,0);return x}
+const gx=setup($('cvGuide'),K),ox=setup($('cvOnion'),K),ix=setup($('cvInk'),K),lx=setup($('cvLive'),K);
+const off=document.createElement('canvas'),fx=setup(off,K);
+const mcv=document.createElement('canvas');mcv.width=W;mcv.height=H;const mx=mcv.getContext('2d',{willReadFrequently:true});
+
+function drawStroke(c,s){const p=s.p;if(!p.length)return;c.save();c.setLineDash([]);c.lineCap=c.lineJoin='round';c.strokeStyle=c.fillStyle=s.c;
+ if(s.t==='e')c.globalCompositeOperation='destination-out';if(s.t==='m')c.globalAlpha=.38;
+ if(p.length<2){c.beginPath();c.arc(p[0][0],p[0][1],s.w/2,0,TAU);c.fill();c.restore();return}
+ if(s.t==='i'){for(let k=1;k<p.length;k++){c.lineWidth=s.w*(.25+(p[k][2]??.6)*1.15);c.beginPath();c.moveTo(p[k-1][0],p[k-1][1]);c.lineTo(p[k][0],p[k][1]);c.stroke()}c.restore();return}
+ c.lineWidth=s.w;c.beginPath();c.moveTo(p[0][0],p[0][1]);for(let k=1;k<p.length-1;k++)c.quadraticCurveTo(p[k][0],p[k][1],(p[k][0]+p[k+1][0])/2,(p[k][1]+p[k+1][1])/2);const l=p[p.length-1];c.lineTo(l[0],l[1]);c.stroke();c.restore()}
+function paint(c,strokes){c.clearRect(0,0,W,H);strokes.forEach(s=>drawStroke(c,s))}
+function tinted(strokes,col,a){paint(fx,strokes);fx.save();fx.globalCompositeOperation='source-in';fx.fillStyle=col;fx.fillRect(0,0,W,H);fx.restore();ox.globalAlpha=a;ox.drawImage(off,0,0,W,H);ox.globalAlpha=1}
+function frameTo(t,f,x,y,w,h){paint(fx,f.s);t.drawImage(off,x,y,w,h)}
+
+/* ================= scoring ================= */
+const CS=6,GW=Math.ceil(W/CS),GH=Math.ceil(H/CS);
+function grid(){const d=mx.getImageData(0,0,W,H).data,G=new Uint8Array(GW*GH);for(let y=0;y<H;y+=2)for(let x=0;x<W;x+=2)if(d[(y*W+x)*4+3]>40)G[(y/CS|0)*GW+(x/CS|0)]=1;return G}
+function dil(G,r=3){const O=new Uint8Array(G.length);for(let y=0;y<GH;y++)for(let x=0;x<GW;x++)if(G[y*GW+x])for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<GW&&Y<GH)O[Y*GW+X]=1}return O}
+function target(draw){MASK=true;mx.setTransform(1,0,0,1,0,0);mx.clearRect(0,0,W,H);mx.save();draw(mx);mx.restore();MASK=false;return grid()}
+function inkGrid(strokes){mx.setTransform(1,0,0,1,0,0);paint(mx,strokes);return grid()}
+function compare(T,I){let nt=0,ni=0,ht=0,hi=0;const Td=dil(T),Id=dil(I);for(let k=0;k<T.length;k++){if(T[k]){nt++;if(Id[k])ht++}if(I[k]){ni++;if(Td[k])hi++}}if(!nt)return null;if(!ni)return{s:0,cov:0,pre:0};const cov=ht/nt,pre=hi/ni;return{s:Math.round(100*Math.min(1,.72*cov+.28*pre)),cov,pre}}
+function scoreLesson(les,d){let s=0,c=0,p=0;for(let i=0;i<les.N;i++){const r=compare(target(g=>les.parts.forEach(pt=>{g.save();pt.d(g,i,les.N);g.restore()})),inkGrid(d.frames[i]?.s||[]))||{s:0,cov:0,pre:0};s+=r.s;c+=r.cov;p+=r.pre}return{s:Math.round(s/les.N),cov:c/les.N,pre:p/les.N}}
+
+/* ================= editor context ================= */
+let ctx={mode:'studio'},result=null,peek=false,playing=null,playSeq=[],playP=0,undoS=[],redoS=[];
+const stageOf=l=>S.stage[l.id]||'learn';
+const stepOf=l=>Math.min(S.step[l.id]||0,l.parts.length-1);
+const demoing=()=>ctx.mode==='lesson'&&stageOf(ctx.les)==='learn';
+function proj(){let p=S.projects.find(p=>p.id===S.curProj);if(!p){p={id:'p'+Date.now(),name:'Untitled animation',doc:blankDoc(1,12),upd:Date.now()};S.projects.unshift(p);S.curProj=p.id}return p}
+function doc(){if(ctx.mode==='lesson'){const l=ctx.les,w=S.lw[l.id]=S.lw[l.id]||{},k=stageOf(l)==='solo'?'o':'t';if(!w[k])w[k]=blankDoc(l.N,l.fps);return w[k]}
+ if(ctx.mode==='warm')return WU.doc;return proj().doc}
+
+function render(){if(demoing())return;const d=doc(),f=d.cur,n=d.frames.length;
+ paint(ix,d.frames[f].s);
+ ox.clearRect(0,0,W,H);if(S.onion&&!playing&&n>1)for(let k=S.onionN;k>=1;k--){const a=.34/k;if(f-k>=0)tinted(d.frames[f-k].s,'#e5484d',a);if(f+k<n)tinted(d.frames[f+k].s,'#2fa36b',a*.7)}
+ gx.clearRect(0,0,W,H);
+ if(ctx.mode==='lesson'){const l=ctx.les,st=stageOf(l);if(st==='trace'&&S.guide)guide(gx,l,f,S.traceAll?-1:stepOf(l));else if(st==='solo'&&(peek||result))guide(gx,l,f,-1)}
+ else if(ctx.mode==='warm'&&WU.i<WU.list.length){GA=.6;gx.save();WU.list[WU.i].d(gx);gx.restore();GA=1}
+ $('badge').textContent=n>1?`${f+1} / ${n}`:''}
+
+/* ---------- timeline ---------- */
+function thumb(i){const el=document.querySelector(`.thumb[data-i="${i}"] canvas`);if(!el)return;const t=el.getContext('2d'),f=doc().frames[i];t.clearRect(0,0,el.width,el.height);frameTo(t,f,0,0,el.width,el.height);el.parentNode.querySelector('em').textContent=f.h>1?'×'+f.h:''}
+function strip(){const d=doc();$('frames').innerHTML=d.frames.map((_,i)=>`<button class="thumb" data-i="${i}" aria-label="Frame ${i+1}" aria-current="${i===d.cur}"><canvas width="156" height="104"></canvas><span>${i+1}</span><em></em></button>`).join('');d.frames.forEach((_,i)=>thumb(i));mark()}
+function mark(){const d=doc();document.querySelectorAll('.thumb').forEach(b=>{const on=+b.dataset.i===d.cur;b.setAttribute('aria-current',on);if(on)b.scrollIntoView({block:'nearest',inline:'nearest'})});$('holdBtn').textContent='Hold ×'+d.frames[d.cur].h}
+function go(i){const d=doc();d.cur=(i+d.frames.length)%d.frames.length;render();mark();if(ctx.mode==='lesson')stepbar();save()}
+
+/* ---------- undo ---------- */
+const snap=()=>{const d=doc();return{fr:d.frames.map(f=>({s:f.s.slice(),h:f.h})),cur:d.cur}};
+function commit(){undoS.push(snap());if(undoS.length>100)undoS.shift();redoS=[]}
+function restore(from,to){if(!from.length)return;to.push(snap());const s=from.pop(),d=doc();d.frames=s.fr;d.cur=Math.min(s.cur,s.fr.length-1);render();strip();save()}
+
+/* ---------- drawing input ---------- */
+const live=$('cvLive');let cur=null,last=null,lastT=0;
+function pt(e){const r=live.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]}
+live.addEventListener('pointerdown',e=>{if(e.button>0||demoing())return;if(ctx.mode==='warm'&&(WU.wait||WU.i>=WU.list.length))return;if(playing)stop();
+ live.setPointerCapture(e.pointerId);commit();const p=pt(e);last=p;lastT=e.timeStamp;
+ cur={c:S.color,w:S.tool==='e'?S.size*3:S.tool==='m'?S.size*2.5:S.size,t:S.tool,p:[[Math.round(p[0]),Math.round(p[1]),.6]]};
+ if(S.tool==='e')drawStroke(ix,cur);else{lx.clearRect(0,0,W,H);drawStroke(lx,cur)}});
+live.addEventListener('pointermove',e=>{if(!cur)return;const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+ for(const v of evs.length?evs:[e]){let p=pt(v);if(S.steady&&cur.t!=='e')p=[last[0]+(p[0]-last[0])*.45,last[1]+(p[1]-last[1])*.45];
+  const dist=Math.hypot(p[0]-last[0],p[1]-last[1]);if(dist<.8)continue;const dt=Math.max(1,v.timeStamp-lastT);
+  const pr=v.pointerType==='pen'&&v.pressure>0?v.pressure:Math.max(.2,Math.min(1,1.15-dist/dt/3));
+  const prev=cur.p[cur.p.length-1];cur.p.push([Math.round(p[0]*10)/10,Math.round(p[1]*10)/10,Math.round(((prev[2]??.6)*.6+pr*.4)*100)/100]);last=p;lastT=v.timeStamp}
+ if(cur.t==='e'){const d=doc();paint(ix,d.frames[d.cur].s);drawStroke(ix,cur)}else{lx.clearRect(0,0,W,H);drawStroke(lx,cur)}});
+function endStroke(){if(!cur)return;const d=doc(),s=cur;cur=null;if(s.t!=='i')s.p=s.p.map(q=>[Math.round(q[0]),Math.round(q[1])]);d.frames[d.cur].s.push(s);lx.clearRect(0,0,W,H);render();thumb(d.cur);markDay();
+ if(ctx.mode==='studio')proj().upd=Date.now();if(ctx.mode==='warm')warmStroke();save()}
+live.addEventListener('pointerup',endStroke);live.addEventListener('pointercancel',endStroke);
+
+/* ---------- playback ---------- */
+function seqOf(d){const s=[];d.frames.forEach((f,i)=>{for(let k=0;k<(f.h||1);k++)s.push(i)});if(d.pp&&d.frames.length>2)for(let i=d.frames.length-2;i>0;i--)for(let k=0;k<(d.frames[i].h||1);k++)s.push(i);return s}
+function play(){if(playing)return stop();const d=doc();if(d.frames.length<2||demoing())return;playSeq=seqOf(d);playP=Math.max(0,playSeq.indexOf(d.cur));
+ playing=setInterval(()=>{playP=(playP+1)%playSeq.length;doc().cur=playSeq[playP];render();mark()},1000/d.fps);
+ $('playTx').textContent='Stop';$('playIco').innerHTML='<rect x="6" y="6" width="12" height="12" fill="currentColor"/>';render()}
+function stop(){clearInterval(playing);playing=null;$('playTx').textContent='Play';$('playIco').innerHTML='<path d="M7 5l12 7-12 7z" fill="currentColor"/>';if(!$('vEdit').hidden){render();mark()}save()}
+
+/* ================= demo engine (learn stage + home showcase) ================= */
+const demos=new Map(),demoT0=performance.now(),reduce=matchMedia('(prefers-reduced-motion: reduce)');
+function demoAt(g,les,t){t=Math.max(0,t);g.clearRect(0,0,W,H);if(les.N>1){const i=Math.floor(t*les.fps/1000)%les.N;guide(g,les,i,-1);return`Watch the loop: frame ${i+1} of ${les.N}`}
+ const P=les.parts.length,step=1400,cyc=P*step+2600,k=Math.floor((t%cyc)/step);if(k<P){guide(g,les,0,k);return`Step ${k+1}: ${les.parts[k].t}`}guide(g,les,0,-1);return'All the steps together'}
+function tick(now){for(const [g,o] of demos){const tx=demoAt(g,o.les,reduce.matches?1e9:now-demoT0);if(o.cap&&o.cap.textContent!==tx)o.cap.textContent=tx}requestAnimationFrame(tick)}
+requestAnimationFrame(tick);
+
+/* ================= side panels ================= */
+function sideLesson(){const l=ctx.les,st=stageOf(l),k=stepOf(l),i=LESSONS.indexOf(l),u=UNITS.find(u=>u.id===l.u),best=S.best[l.id];
+ const steps=cls=>`<ol class="steps ${cls||''}">${l.parts.map((p,j)=>`<li data-step="${j}" class="${st==='trace'?(j<k?'done':j===k?'cur':''):''}">${esc(p.t)}</li>`).join('')}</ol>`;
+ let body='';
+ if(st==='learn')body=`${l.intro.map(p=>`<p>${esc(p)}</p>`).join('')}<div class="key"><b>Key idea</b>${esc(l.key)}</div><h3>What you will draw</h3>${steps('plain')}<button class="btn primary big" data-act="stage-trace">Start tracing</button>`;
+ else if(st==='trace')body=`<p class="soft">Trace each blue step in order. ${l.N>1?`This is a ${l.N}-frame animation: trace every frame (the › button under the paper, or the . key), then press Play.`:'Tap a step to jump to it.'}</p>${steps()}
+  <div class="row"><button class="btn" data-act="trace-all" aria-pressed="${!!S.traceAll}">Show every step</button></div>
+  <div class="row">${k<l.parts.length-1?'<button class="btn primary big" data-act="step+1">Next step</button>':'<button class="btn primary big" data-act="stage-solo">Now draw it on your own</button>'}</div>`;
+ else if(result){const r=result,n=starsFor(r.s);body=`<div class="score"><b>${r.s}</b><div>${starSvg(n)}<div class="small soft">Best ${Math.max(best||0,r.s)}</div></div></div>
+   <p>${esc(r.s>=85?'Excellent. Your lines land where they should.':r.s>=70?'Solid work. Compare with the blue overlay, fix what you missed, and go again.':r.s>=50?'A good start. Trace it once more, then retry on your own.':'Keep going: trace the guide again and focus on one step at a time.')}</p>
+   <div class="meter"><span>Coverage</span><i><span style="width:${Math.round(r.cov*100)}%"></span></i><em>${Math.round(r.cov*100)}%</em></div>
+   <div class="meter"><span>Neatness</span><i><span style="width:${Math.round(r.pre*100)}%"></span></i><em>${Math.round(r.pre*100)}%</em></div>
+   <p class="small soft">Coverage is how much of the target you drew; neatness is how much of your ink sits near it. 50 earns one star, 70 two, 85 three.</p>
+   <div class="row"><button class="btn" data-act="retry">Try again</button>${i<LESSONS.length-1?`<a class="btn primary" href="#lesson-${LESSONS[i+1].id}">Next lesson</a>`:'<a class="btn primary" href="#studio">Open the studio</a>'}</div>`}
+ else body=`<p>The guide is hidden. Draw the whole thing from memory${l.N>1?`, on all ${l.N} frames`:''}. Light construction lines are fine.</p><h3>Remember</h3>${steps('plain')}
+   <div class="row"><button class="btn" data-act="peek" title="Press and hold to see the guide">Hold to peek</button><button class="btn primary big" data-act="check">Check my drawing</button></div>${best!=null?`<p class="small soft">Best score ${best} ${starSvg(starsFor(best))}</p>`:''}`;
+ $('side').innerHTML=`<div class="kind">${esc(u.t)} · Lesson ${i+1} of ${LESSONS.length}</div><h2>${esc(l.title)}</h2>
+  <div class="stages" role="group" aria-label="Lesson stage">${['learn','trace','solo'].map((s,j)=>`<button data-act="stage-${s}" aria-pressed="${st===s}">${j+1} ${['Learn','Trace','Solo'][j]}</button>`).join('')}</div>${body}
+  <div class="row" style="justify-content:space-between;margin-top:6px">${i>0?`<a class="btn" href="#lesson-${LESSONS[i-1].id}">Previous lesson</a>`:'<span></span>'}<a class="btn" href="#home">All lessons</a></div>`}
+function stepbar(){const sb=$('stepbar');if(ctx.mode==='studio'){sb.hidden=true;return}sb.hidden=false;const pb=sb.querySelector('[data-act="step-1"]'),nb=sb.querySelector('[data-act="step+1"]');
+ if(ctx.mode==='warm'){pb.hidden=nb.hidden=true;const done=WU.i>=WU.list.length;$('sbN').textContent=done?'Done':`${WU.i+1}/${WU.list.length}`;$('sbTx').textContent=done?'Warm-up complete. Your results are below.':WU.list[WU.i].t;return}
+ const l=ctx.les,st=stageOf(l);pb.hidden=nb.hidden=st!=='trace';
+ if(st==='learn'){$('sbN').textContent='Demo'}
+ else if(st==='trace'){const k=stepOf(l);$('sbN').textContent=`${k+1}/${l.parts.length}`;$('sbTx').textContent=l.parts[k].t+(l.N>1?` Frame ${doc().cur+1} of ${l.N}.`:'');pb.disabled=k===0;nb.disabled=k>=l.parts.length-1}
+ else{$('sbN').textContent=result?result.s:'Solo';$('sbTx').textContent=result?'Blue shows the target. Compare, then try again.':`Draw it from memory${l.N>1?`: frame ${doc().cur+1} of ${l.N}`:''}.`}}
+function sideStudio(){const p=proj(),d=p.doc,fr=seqOf(d).length;
+ $('side').innerHTML=`<div class="kind">Studio</div><h2>Your flipbook</h2>
+  <label class="field" for="projName">Name<input id="projName" value="${esc(p.name)}" maxlength="60"></label>
+  <p class="small soft">${d.frames.length} drawing${d.frames.length>1?'s':''} · ${fr} frame${fr>1?'s':''} at ${d.fps} fps · ${(fr/d.fps).toFixed(1)} s loop</p>
+  <div class="row"><button class="btn" data-act="proj-new">New</button><a class="btn" href="#gallery">Gallery</a></div>
+  <h3>Export</h3><div class="row"><button class="btn primary" data-act="exp-video">Video</button><button class="btn" data-act="exp-png">This frame</button><button class="btn" data-act="exp-sheet">Sprite sheet</button></div>
+  <h3>Studio tips</h3><ul class="tips"><li>Draw the key poses first (start, end, extremes), then fill in the in-betweens.</li><li>Hold ×2 on every drawing ("shooting on twos") gives the classic hand-drawn feel with half the drawings.</li><li>Keep onion skin on so shapes stay the same size from frame to frame.</li><li>Ping-pong turns a 6-drawing swing into a seamless loop.</li></ul>`}
+
+/* ================= warm-up ================= */
+let WU={doc:blankDoc(1,12),list:[],res:[],i:0,t0:0,wait:false};
+function rng(seed){let s=seed%2147483647||7;return()=>(s=s*16807%2147483647)/2147483647}
+function makeWarm(){const r=rng(Date.now()%2147483647),R=(a,b)=>a+(b-a)*r(),L=[];
+ for(let k=0;k<10;k++){const ty=['line','circle','ellipse','curve','line'][k%5];
+  if(ty==='line'){const a=[R(120,840),R(110,540)];let b;do{b=[R(120,840),R(110,540)]}while(Math.hypot(b[0]-a[0],b[1]-a[1])<300);L.push({t:'One straight stroke from dot to dot.',d(g){dot(g,...a,8);dot(g,...b,8);pen(g,true);line(g,...a,...b)}})}
+  else if(ty==='circle'){const c=[R(260,700),R(230,410)],rr=R(80,150);L.push({t:'A circle, in one motion.',d(g){dot(g,...c,4);pen(g,true);ell(g,...c,rr,rr)}})}
+  else if(ty==='ellipse'){const c=[R(280,680),R(230,410)],a=R(110,200),b=R(35,90),ro=R(-.8,.8);L.push({t:'An ellipse, following its tilt.',d(g){dot(g,...c,4);pen(g,true);ell(g,...c,a,b,ro)}})}
+  else{const y=R(220,420),a=R(70,140);L.push({t:'A smooth S-curve from left dot to right dot.',d(g){dot(g,150,y,8);dot(g,810,y,8);pen(g,true);g.beginPath();g.moveTo(150,y);g.bezierCurveTo(390,y-a*2,570,y+a*2,810,y);g.stroke()}})}}
+ return L}
+function warmStart(){WU={doc:blankDoc(1,12),list:makeWarm(),res:[],i:0,t0:0,wait:false};undoS=[];redoS=[];sideWarm();stepbar();render()}
+function warmStroke(){if(WU.wait||WU.i>=WU.list.length)return;if(!WU.t0)WU.t0=Date.now();const it=WU.list[WU.i];
+ SOLID=true;const T=target(g=>it.d(g));SOLID=false;const r=compare(T,inkGrid(WU.doc.frames[0].s))||{s:0};WU.res.push(r.s);flash(r.s);WU.wait=true;sideWarm();
+ setTimeout(()=>{WU.wait=false;WU.i++;WU.doc.frames[0].s=[];undoS=[];redoS=[];if(WU.i>=WU.list.length)warmDone();if(ctx.mode==='warm'){sideWarm();stepbar();render()}},700)}
+function warmDone(){const avg=Math.round(WU.res.reduce((a,b)=>a+b,0)/WU.res.length),secs=Math.round((Date.now()-WU.t0)/1000);S.warm.push({d:dayKey(),avg,secs});if(S.warm.length>60)S.warm.shift();markDay();addXp(15,'daily warm-up')}
+function sideWarm(){const done=WU.i>=WU.list.length,avg=WU.res.length?Math.round(WU.res.reduce((a,b)=>a+b,0)/WU.res.length):0,h=S.warm.slice(-10);
+ $('side').innerHTML=`<div class="kind">Daily warm-up</div><h2>${done?'Nice work':'Ten quick shapes'}</h2>
+  ${done?`<div class="score"><b>${avg}</b><div>${starSvg(starsFor(avg))}<div class="small soft">average, in ${S.warm.at(-1)?.secs??0} s</div></div></div>`:'<p>Trace each faint shape in <b>one confident stroke</b>. It is scored the moment you lift your pen, then the next one appears.</p>'}
+  <div class="res" aria-label="Scores so far">${WU.list.map((_,k)=>`<span>${WU.res[k]??'·'}</span>`).join('')}</div>
+  ${done?'<button class="btn primary big" data-act="warm-start">Go again</button>':''}
+  <h3>Your last warm-ups</h3>${h.length?`<div class="hist">${h.map(w=>`<div><i style="height:${Math.max(4,w.avg)}%"></i>${w.avg}</div>`).join('')}</div>`:'<p class="small soft">Your average scores will chart here, so you can watch your hand get steadier.</p>'}
+  <p class="small soft">A few minutes a day beats an hour once a week. Warm-ups count toward your streak.</p>`}
+function flash(t){const f=$('flash');f.textContent=t;f.classList.add('on');setTimeout(()=>f.classList.remove('on'),600)}
+
+/* ================= views & routing ================= */
+function show(id){['vHome','vEdit','vGal'].forEach(v=>$(v).hidden=v!==id)}
+function tabs(t){document.querySelectorAll('[data-tab]').forEach(a=>{if(a.dataset.tab===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
+function route(){if(playing)stop();demos.clear();result=null;peek=false;const h=location.hash.slice(1)||'home';
+ if(h.startsWith('lesson-')&&byId[h.slice(7)]){ctx={mode:'lesson',les:byId[h.slice(7)]};show('vEdit');tabs('home');undoS=[];redoS=[];lessonStage()}
+ else if(h==='warmup'){ctx={mode:'warm'};show('vEdit');tabs('warmup');editorChrome();warmStart()}
+ else if(h==='studio'){ctx={mode:'studio'};show('vEdit');tabs('studio');undoS=[];redoS=[];editorChrome();sideStudio();strip();stepbar();render()}
+ else if(h==='gallery'){show('vGal');tabs('gallery');gallery()}
+ else{show('vHome');tabs('home');home()}
+ window.scrollTo(0,0)}
+function lessonStage(){const l=ctx.les,st=stageOf(l);demos.clear();result=null;editorChrome();sideLesson();
+ if(st==='learn'){ix.clearRect(0,0,W,H);ox.clearRect(0,0,W,H);lx.clearRect(0,0,W,H);demos.set(gx,{les:l,cap:$('sbTx')});$('badge').textContent=''}
+ else{strip();render()}stepbar()}
+function editorChrome(){const m=ctx.mode,l=ctx.les,st=l?stageOf(l):'',learn=m==='lesson'&&st==='learn',anim=m==='studio'||(m==='lesson'&&l.N>1&&!learn);
+ $('paper').classList.toggle('demo',learn);$('toolRow').hidden=learn;$('tGuide').hidden=!(m==='lesson'&&st==='trace');
+ $('strip').hidden=!anim;$('animRow').hidden=!anim;$('frameOps').hidden=m!=='studio';$('tPP').hidden=m!=='studio';$('legend').hidden=m==='warm'||learn;
+ if(!learn){const d=doc();$('fps').value=d.fps;$('fpsV').textContent=d.fps+' fps';$('tPP').setAttribute('aria-pressed',!!d.pp)}toolsUI()}
+
+/* ---------- home ---------- */
+function home(){const l=lvlOf(S.xp),into=S.xp%100,stars=Object.values(S.stars).reduce((a,b)=>a+b,0),passed=Object.values(S.stars).filter(n=>n>0).length,nx=nextLesson();
+ $('hLevel').textContent=`Level ${l}: ${titleOf(l)}`;$('hXp').textContent=`${into} / 100 XP`;$('hXpBar').style.width=into+'%';
+ $('sStreak').textContent=streak();$('sStars').textContent=stars;$('sDone').textContent=passed;
+ $('hGreet').textContent=passed?`Welcome back. Next up: ${nx.title}`:'Learn to draw, then make it move';
+ $('hGo').href='#lesson-'+nx.id;$('hGo').textContent=passed?'Continue':'Start lesson 1';
+ demos.set(setup($('heroCv'),K),{les:nx,cap:$('heroStep')});$('heroCap').textContent=`Up next: lesson ${LESSONS.indexOf(nx)+1}, ${nx.title}`;
+ $('units').innerHTML=UNITS.map(u=>{const ls=LESSONS.filter(x=>x.u===u.id),got=ls.reduce((a,x)=>a+(S.stars[x.id]||0),0);
+  return`<section class="unit"><header><div><h2>${esc(u.t)}</h2><p>${esc(u.d)}</p></div><span class="chip">${got} / ${ls.length*3} stars</span></header>
+  <div class="lgrid">${ls.map(x=>`<a class="lc${x===nx?' next':''}" href="#lesson-${x.id}"><canvas data-th="${x.id}"></canvas><div><b>${LESSONS.indexOf(x)+1}. ${esc(x.title)}</b><small><span>${x.N>1?`Animation · ${x.N} frames`:'Drawing'}</span>${starSvg(S.stars[x.id]||0)}</small></div></a>`).join('')}</div></section>`}).join('');
+ document.querySelectorAll('[data-th]').forEach(c=>{const les=byId[c.dataset.th],g=setup(c,.25*K);NOLAB=true;guide(g,les,les.N>1?Math.floor(les.N/4):0,-1);NOLAB=false});installUI()}
+
+/* ---------- gallery ---------- */
+function gallery(){const ps=[...S.projects].sort((a,b)=>b.upd-a.upd);
+ $('ggrid').innerHTML=ps.length?ps.map(p=>`<div class="gc"><canvas width="460" height="306" data-open="${esc(p.id)}" role="button" aria-label="Open ${esc(p.name)}"></canvas><div><span><b>${esc(p.name)}</b><br><span class="small soft">${p.doc.frames.length} drawing${p.doc.frames.length>1?'s':''}</span></span><span class="row"><button class="btn" data-open="${esc(p.id)}">Open</button><button class="btn" data-del="${esc(p.id)}" aria-label="Delete ${esc(p.name)}">Delete</button></span></div></div>`).join(''):'<p class="soft">No animations yet. Start a new one.</p>';
+ document.querySelectorAll('.gc canvas').forEach(c=>{const p=S.projects.find(p=>p.id===c.dataset.open),t=c.getContext('2d');t.fillStyle='#fff';t.fillRect(0,0,c.width,c.height);frameTo(t,p.doc.frames[0],0,0,c.width,c.height)})}
+$('ggrid').addEventListener('click',e=>{const o=e.target.closest('[data-open]'),d=e.target.closest('[data-del]');
+ if(o){S.curProj=o.dataset.open;save();location.hash='studio'}
+ if(d){if(d.dataset.sure){S.projects=S.projects.filter(p=>p.id!==d.dataset.del);if(S.curProj===d.dataset.del)S.curProj=S.projects[0]?.id||null;save();gallery()}else{d.dataset.sure=1;d.textContent='Sure?';setTimeout(()=>{if(d.isConnected){delete d.dataset.sure;d.textContent='Delete'}},2500)}}});
+
+/* ---------- export ---------- */
+let DL=null;try{window.claude?.use?.('downloads')?.then(d=>{DL=d},()=>{})}catch(e){}
+async function saveFile(blob,name){if(DL){try{await DL.save({filename:name,data:blob});toast('Saved '+name)}catch(e){toast(e?.code==='declined'?'Save cancelled.':'This view cannot save files. Use the installed app to export.')}return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Saved '+name)}
+const fname=()=>(proj().name||'animation').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')||'animation';
+function flat(f){const c=document.createElement('canvas');c.width=W;c.height=H;const t=c.getContext('2d');t.fillStyle='#fff';t.fillRect(0,0,W,H);frameTo(t,f,0,0,W,H);return c}
+function expPng(){const d=doc();flat(d.frames[d.cur]).toBlob(b=>saveFile(b,`${fname()}-frame-${d.cur+1}.png`))}
+function expSheet(){const d=doc(),n=d.frames.length,cols=Math.min(n,6),rows=Math.ceil(n/cols),s=.5,c=document.createElement('canvas');c.width=cols*W*s;c.height=rows*H*s;const t=c.getContext('2d');t.fillStyle='#fff';t.fillRect(0,0,c.width,c.height);t.strokeStyle='#ddd';
+ d.frames.forEach((f,i)=>{const x=(i%cols)*W*s,y=Math.floor(i/cols)*H*s;frameTo(t,f,x,y,W*s,H*s);t.strokeRect(x,y,W*s,H*s)});c.toBlob(b=>saveFile(b,`${fname()}-sheet.png`))}
+function expVideo(){const d=doc();if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)return toast('Video export is not supported in this browser. Try the sprite sheet.');
+ const mime=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));if(!mime)return toast('Video export is not supported here. Try the sprite sheet.');
+ const c=document.createElement('canvas');c.width=W;c.height=H;const t=c.getContext('2d'),rec=new MediaRecorder(c.captureStream(30),{mimeType:mime,videoBitsPerSecond:4e6}),chunks=[];
+ const seq=seqOf(d),loops=Math.max(2,Math.ceil(3*d.fps/seq.length)),all=Array.from({length:loops},()=>seq).flat();let k=0;
+ const drawK=()=>{t.fillStyle='#fff';t.fillRect(0,0,W,H);frameTo(t,d.frames[all[k]],0,0,W,H)};drawK();
+ rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onstop=()=>saveFile(new Blob(chunks,{type:mime}),`${fname()}.${mime.includes('mp4')?'mp4':'webm'}`);
+ rec.start();toast(`Recording ${(all.length/d.fps).toFixed(1)} s of video…`);const iv=setInterval(()=>{k++;if(k>=all.length){clearInterval(iv);setTimeout(()=>rec.stop(),150);return}drawK()},1000/d.fps)}
+
+/* ================= controls ================= */
+function toolsUI(){document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',S.tool===b.dataset.tool));
+ $('sw').innerHTML=COLORS.map(c=>`<button class="sw" style="background:${c}" data-c="${c}" aria-label="Colour ${c}" aria-pressed="${S.tool!=='e'&&S.color===c}"></button>`).join('')+`<label class="pick" title="Any colour"><input type="color" id="pick" value="${esc(S.color)}" aria-label="Pick any colour"></label>`;
+ $('size').value=S.size;$('sizeV').textContent=S.size;$('steady').setAttribute('aria-pressed',S.steady);$('tOnion').setAttribute('aria-pressed',S.onion);$('onionN').value=S.onionN;$('tGuide').setAttribute('aria-pressed',S.guide)}
+$('toolRow').addEventListener('click',e=>{const t=e.target.closest('[data-tool]'),c=e.target.closest('.sw');if(t){S.tool=t.dataset.tool;toolsUI();save()}if(c){S.color=c.dataset.c;if(S.tool==='e')S.tool='p';toolsUI();save()}});
+$('sw').addEventListener('input',e=>{if(e.target.id==='pick'){S.color=e.target.value;if(S.tool==='e')S.tool='p';document.querySelectorAll('.sw').forEach(b=>b.setAttribute('aria-pressed',false));document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',S.tool===b.dataset.tool));save()}});
+$('size').oninput=e=>{S.size=+e.target.value;$('sizeV').textContent=S.size;save()};
+$('steady').onclick=()=>{S.steady=!S.steady;toolsUI();save()};
+$('tGuide').onclick=()=>{S.guide=!S.guide;toolsUI();render();save()};
+$('tOnion').onclick=()=>{S.onion=!S.onion;toolsUI();render();save()};
+$('onionN').onchange=e=>{S.onionN=+e.target.value;render();save()};
+$('tPP').onclick=()=>{const d=doc();d.pp=!d.pp;$('tPP').setAttribute('aria-pressed',d.pp);if(playing){stop();play()}if(ctx.mode==='studio')sideStudio();save()};
+$('fps').oninput=e=>{const d=doc();d.fps=+e.target.value;$('fpsV').textContent=d.fps+' fps';if(playing){stop();play()}if(ctx.mode==='studio')sideStudio();save()};
+$('frames').addEventListener('click',e=>{const b=e.target.closest('.thumb');if(b){if(playing)stop();go(+b.dataset.i)}});
+$('side').addEventListener('click',e=>{const li=e.target.closest('[data-step]');if(li&&ctx.mode==='lesson'&&stageOf(ctx.les)==='trace'){S.step[ctx.les.id]=+li.dataset.step;sideLesson();stepbar();render();save()}});
+$('side').addEventListener('input',e=>{if(e.target.id==='projName'){proj().name=e.target.value.slice(0,60)||'Untitled';save()}});
+$('side').addEventListener('pointerdown',e=>{if(e.target.closest('[data-act="peek"]')){peek=true;render()}});
+addEventListener('pointerup',()=>{if(peek){peek=false;render()}});
+
+const ACT={
+ undo:()=>restore(undoS,redoS),redo:()=>restore(redoS,undoS),
+ clear(){const d=doc();if(!d.frames[d.cur].s.length)return;commit();d.frames[d.cur].s=[];render();thumb(d.cur);save()},
+ prev(){if(playing)stop();go(doc().cur-1)},next(){if(playing)stop();go(doc().cur+1)},play,
+ add(){commit();const d=doc();d.frames.splice(d.cur+1,0,{s:[],h:1});d.cur++;strip();render();sideStudio();save()},
+ dup(){commit();const d=doc(),f=d.frames[d.cur];d.frames.splice(d.cur+1,0,{s:f.s.slice(),h:f.h});d.cur++;strip();render();sideStudio();save()},
+ del(){const d=doc();if(d.frames.length<2)return ACT.clear();commit();d.frames.splice(d.cur,1);d.cur=Math.min(d.cur,d.frames.length-1);strip();render();sideStudio();save()},
+ hold(){const d=doc(),f=d.frames[d.cur];f.h=f.h%4+1;mark();thumb(d.cur);sideStudio();save()},
+ 'step+1'(){const l=ctx.les;if(!l)return;S.step[l.id]=Math.min(stepOf(l)+1,l.parts.length-1);sideLesson();stepbar();render();save()},
+ 'step-1'(){const l=ctx.les;if(!l)return;S.step[l.id]=Math.max(stepOf(l)-1,0);sideLesson();stepbar();render();save()},
+ 'trace-all'(){S.traceAll=!S.traceAll;sideLesson();render();save()},
+ check(){const l=ctx.les,r=scoreLesson(l,doc()),old=S.stars[l.id]||0,n=starsFor(r.s);result=r;S.best[l.id]=Math.max(S.best[l.id]||0,r.s);if(n>old){S.stars[l.id]=n;addXp((n-old)*10,`${n} star${n>1?'s':''} on ${l.title}`)}markDay();sideLesson();stepbar();render();flash(r.s);save()},
+ retry(){commit();const d=doc();d.frames.forEach(f=>f.s=[]);d.cur=0;result=null;sideLesson();stepbar();strip();render();save()},
+ 'warm-start':warmStart,
+ 'proj-new'(){const p={id:'p'+Date.now(),name:'Untitled animation',doc:blankDoc(1,12),upd:Date.now()};S.projects.unshift(p);S.curProj=p.id;save();if(location.hash==='#studio')route();else location.hash='studio'},
+ 'exp-video':expVideo,'exp-png':expPng,'exp-sheet':expSheet};
+['learn','trace','solo'].forEach(s=>ACT['stage-'+s]=()=>{const l=ctx.les;if(s==='solo'&&!S.traced[l.id]){S.traced[l.id]=1;addXp(5,'finished tracing')}S.stage[l.id]=s;if(playing)stop();undoS=[];redoS=[];lessonStage();save();if(innerWidth<1060)$('stepbar').scrollIntoView({block:'start',behavior:'smooth'})});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.dataset.act==='peek')return;const f=ACT[b.dataset.act];if(f){e.preventDefault();f()}});
+document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select')||$('vEdit').hidden)return;const k=e.key.toLowerCase(),m=e.ctrlKey||e.metaKey;
+ if(m&&k==='z'){e.preventDefault();e.shiftKey?ACT.redo():ACT.undo()}else if(m&&k==='y'){e.preventDefault();ACT.redo()}
+ else if(m)return;else if('bime'.includes(k)&&k.length===1&&!$('toolRow').hidden){S.tool=k==='b'?'p':k;toolsUI()}
+ else if((k===','||k==='arrowleft')&&!$('strip').hidden)ACT.prev();else if((k==='.'||k==='arrowright')&&!$('strip').hidden)ACT.next();
+ else if(k===' '&&!e.target.matches('button,a')&&!$('strip').hidden){e.preventDefault();play()}});
+
+/* ================= install / offline ================= */
+let deferred=null;const inFrame=window.self!==window.top,standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;installUI()});
+addEventListener('appinstalled',()=>{deferred=null;toast('Installed. Find Sketch school on your home screen.');installUI()});
+function installUI(){const c=$('installCard');if(standalone){c.hidden=true;return}c.hidden=false;const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ $('installBtn').hidden=!deferred;
+ $('installTx').textContent=deferred?'It opens full screen like an app and works offline.':inFrame?'Open Sketch school at its own web address in Safari or Chrome, then choose Add to Home Screen. Progress is saved on each device.':ios?'In Safari, tap the Share button, then Add to Home Screen. It opens full screen and works offline.':'In your browser menu, choose Install app or Add to Home screen. It opens full screen and works offline.'}
+$('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice.catch(()=>{});deferred=null;installUI()};
+if('serviceWorker' in navigator&&!inFrame&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+let toastT;function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,2600)}
+
+function start(saved){load(saved);chip();toolsUI();route()}
+addEventListener('hashchange',route);
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
