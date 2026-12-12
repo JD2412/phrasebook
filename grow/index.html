@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Grow</title>
-<meta name="claude:search" content="Grow is a daily workout app with a body figure that lights up the muscles each exercise and workout hits and gets visibly more muscular as you train. It builds an adaptive plan every day, guides you through sets, reps, timers and rest, and has over 120 exercises, most needing no equipment, plus dumbbell, pull-up bar, kettlebell, band and barbell moves. Like a home workout tracker and muscle map.">
+<meta name="claude:search" content="Grow is a daily workout app with a body figure that lights up the muscles each exercise and workout hits and gets visibly more muscular as you train. It builds an adaptive plan every day, guides you through sets, reps, timers and rest, and has 118 exercises, each with an animated step-by-step demo, breathing cues, common mistakes and easier or harder versions, most needing no equipment, plus dumbbell, pull-up bar, kettlebell, band and barbell moves. Like a home workout tracker and muscle map.">
 <meta name="theme-color" content="#f4f3ef" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -22,7 +22,7 @@
    COLOUR chalk ground (night: rubber black), ink, bumper-plate red for muscles hit, plate blue for growth
    TYPE Archivo condensed heavy for titles and numbers, Archivo for text
    LAYOUT phone: title, figure, plan, bottom tabs; laptop: figure column left (sticky), lists right */
-:root{color-scheme:light dark;--bg:light-dark(#f4f3ef,#111214);--panel:light-dark(#fff,#1b1d21);--panel2:light-dark(#ecebe6,#24272c);--ink:light-dark(#17181c,#f2f1ee);--soft:light-dark(#5f6168,#a3a5ab);--line:light-dark(#e0ddd6,#2e3137);--skin:light-dark(#e6e1db,#2a2d33);--mus:light-dark(#cfc6be,#3d4149);--hit:#e5402a;--hit2:light-dark(#f4a596,#8a3b30);--grow:light-dark(#2b59c3,#6b93f2);--ok:#1f9d63}
+:root{color-scheme:light dark;--bg:light-dark(#f4f3ef,#111214);--panel:light-dark(#fff,#1b1d21);--panel2:light-dark(#ecebe6,#24272c);--ink:light-dark(#17181c,#f2f1ee);--soft:light-dark(#5f6168,#a3a5ab);--line:light-dark(#e0ddd6,#2e3137);--skin:light-dark(#e6e1db,#2a2d33);--mus:light-dark(#cfc6be,#3d4149);--hit:#e5402a;--hit2:light-dark(#f4a596,#8a3b30);--grow:light-dark(#2b59c3,#6b93f2);--ok:#1f9d63;--body:light-dark(#3b3f47,#d3cec7);--body2:light-dark(#858993,#7f7b76)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -121,6 +121,26 @@ input[type=range]{accent-color:var(--grow);width:100%;height:40px}
 .opt{display:grid;gap:6px;margin:14px 0}
 .opt>b{font-size:15px}
 .checks{display:flex;flex-wrap:wrap;gap:6px}
+/* demos */
+.demo{display:block;width:100%;height:auto}
+.demo line{stroke-linecap:round}
+.demo .dfl{stroke:var(--line);stroke-width:3;stroke-linecap:round}
+.demo .pb,.demo .pw{fill:var(--panel2);stroke:var(--line);stroke-width:1.5}
+.demo .pk{fill:var(--grow)}.demo .pl{stroke:var(--soft);stroke-width:2.5;fill:none}
+.demo .pt{stroke:#c39b55;stroke-width:4;fill:none;stroke-linecap:round}
+.demo .pband{stroke:#25a065;stroke-width:2.5;fill:none;stroke-linecap:round}
+.dcap{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+.dcap b{font-size:17px;line-height:1.3;min-height:2.6em;display:flex;align-items:center;flex:1 1 220px}
+.dsteps{margin:8px 0;padding-left:24px;display:grid;gap:4px}
+.dsteps li{color:var(--soft);padding:4px 6px;border-radius:8px;transition:background .2s,color .2s}
+.dsteps li.on{color:var(--ink);background:color-mix(in srgb,var(--hit) 12%,transparent);font-weight:700}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin:10px 0}
+.tip{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.tip b{display:block;font-size:14px;text-transform:uppercase;letter-spacing:.04em;color:var(--soft);margin-bottom:2px}
+.tip ul{margin:0;padding-left:18px}
+.pfig{position:relative}
+.pfig .demo{height:100%;width:auto;max-width:100%}
+.pmini{position:absolute;top:0;right:0;width:84px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:3px}
 /* player */
 .player{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom))}
 .ptop{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
@@ -451,12 +471,17 @@ function vBody(){const G=preview?(()=>preview/20):grow,ms=[...MUS].sort((a,b)=>(
 /* ================= sheets ================= */
 function sheet(html){document.body.style.overflow='hidden';$('layer').innerHTML=`<div class="scrim" data-close><div class="sheet" role="dialog" aria-modal="true"><button class="btn ghost x" data-close aria-label="Close">${IC.x}</button>${html}</div></div>`}
 function closeSheet(){$('layer').innerHTML='';document.body.style.overflow=''}
-function exSheet(id){const e=EX[id],h=hitsOf([id]);sheet(`<h2 style="padding-right:50px">${esc(e.name)}</h2><p class="soft">${esc(eqLabel(e))} · ${['','Beginner','Intermediate','Advanced'][e.diff]} · ${doseTx(e)} a set${S.bump[id]?` (+${S.bump[id]}${e.type==='t'?' s':''} since you started)`:''}</p>
+function exSheet(id){const e=EX[id],h=hitsOf([id]),an=ANIM[id],dt=DET[id];sheet(`<h2 style="padding-right:50px">${esc(e.name)}</h2><p class="soft">${esc(eqLabel(e))} · ${['','Beginner','Intermediate','Advanced'][e.diff]} · ${doseTx(e)} a set${S.bump[id]?` (+${S.bump[id]}${e.type==='t'?' s':''} since you started)`:''}</p>
+ ${an?`<div class="stage" style="margin:10px 0;padding:8px">${demoSVG(id)}<div class="dcap"><b data-dlbl="${id}" aria-live="polite">${esc(an.k[0].tx)}</b><div class="row"><button class="btn" data-dpause="${id}">${demoPaused[id]?'Play':'Pause'}</button><button class="btn" data-dslow="${id}" aria-pressed="${!!demoSlow[id]}">Slow motion</button></div></div></div>
+ <p class="small soft" style="margin:0 0 4px">Red on the figure shows the muscles doing the work${an.top?'. This move is shown from above':''}.</p>
+ <h3 style="margin-top:14px">Step by step</h3>${demoSteps(id)}`:''}
+ <h3 style="margin-top:14px">Key points</h3><ol class="cues">${e.cues.map(c=>`<li>${esc(c)}</li>`).join('')}</ol>
+ ${dt?`<div class="tips"><div class="tip"><b>Breathing</b>${esc(dt.br)}</div><div class="tip"><b>Avoid these mistakes</b><ul>${dt.mi.map(m=>`<li>${esc(m)}</li>`).join('')}</ul></div><div class="tip"><b>Make it easier</b>${esc(dt.ea)}</div><div class="tip"><b>Make it harder</b>${esc(dt.ha)}</div><div class="tip"><b>Do</b>${doseTx(e)} a set at a steady pace. ${e.type==='t'?'Keep good form for the whole time and stop early if it breaks.':'Control the way down: about 2 seconds lowering, 1 second up.'}</div><div class="tip"><b>You should feel it in</b>${esc(e.p.map(m=>MN[m]).join(', '))}. Sharp pain in a joint means stop.</div></div>`:''}
+ <h3 style="margin-top:14px">What it hits</h3>
  <div class="stage" style="margin:10px 0">${fig(hitFill(h),{aria:'Muscles '+e.name+' hits'})}</div>
- <b>What it hits</b><div class="hits">${e.p.map(m=>`<span class="tag p">${MN[m]}</span>`).join('')}${e.s.map(m=>`<span class="tag s">${MN[m]}</span>`).join('')}</div><div class="legend"><span><i style="background:var(--hit)"></i>Main muscles</span><span><i style="background:var(--hit2)"></i>Also working</span></div>
- <h3 style="margin-top:14px">How to do it</h3><ol class="cues">${e.cues.map(c=>`<li>${esc(c)}</li>`).join('')}</ol>
+ <div class="hits">${e.p.map(m=>`<span class="tag p">${MN[m]}</span>`).join('')}${e.s.map(m=>`<span class="tag s">${MN[m]}</span>`).join('')}</div><div class="legend"><span><i style="background:var(--hit)"></i>Main muscles</span><span><i style="background:var(--hit2)"></i>Also working</span></div>
  ${eqOK(e)?'':`<p class="small" style="color:var(--hit)">Needs ${esc(eqLabel(e))}. Add it in settings if you have it.</p>`}
- <div class="row" style="margin-top:12px"><button class="btn main" data-now="${id}">${IC.play} Do 3 sets now</button><button class="btn" data-addtoday="${id}">Add to today</button></div>`)}
+ <div class="row" style="margin-top:12px"><button class="btn main" data-now="${id}">${IC.play} Do 3 sets now</button><button class="btn" data-addtoday="${id}">Add to today</button></div>`);demos()}
 function progItems(p){return p.ex.map(id=>p.mode==='circuit'?{id,sets:p.rounds,work:p.work,rest:p.rest}:{id,sets:p.sets})}
 function progSheet(pid){const p=PROGRAMS.find(x=>x.id===pid),h=hitsOf(p.ex),mx=Math.max(...Object.values(h));
  sheet(`<h2 style="padding-right:50px">${esc(p.name)}</h2><p class="soft">${esc(p.d)}</p><div class="stage" style="margin:10px 0">${fig(heatFill(h),{aria:'Muscles '+p.name+' hits'})}</div>
@@ -508,9 +533,9 @@ function drawP(){const s=P.steps[P.idx],works=P.steps.filter(x=>x.kind==='work')
  const label=P.phase==='rest'?`Rest · next: ${esc(e.name)}`:P.phase==='prep'?'Get ready':`Set ${showW.set+1} of ${it.sets}${it.warm?' · warm-up':''}`;
  $('layer').innerHTML=`<div class="player" role="dialog" aria-modal="true" aria-label="Workout"><div class="ptop"><button class="btn ghost" data-p="quit" aria-label="End workout">${IC.x}</button><div class="bars">${works.map((_,k)=>`<i class="${k<wi?'d':k===wi?'c':''}"></i>`).join('')}</div><span class="small soft num" style="font-size:18px" id="pel"></span></div>
  ${P.quit?`<div class="card" style="margin:12px auto;max-width:640px;width:100%"><b>End this workout?</b><p class="small soft">Sets you finished still count toward your growth.</p><div class="row"><button class="btn main" data-p="end">Save and end</button><button class="btn" data-p="cancelquit">Keep going</button></div></div>`:''}
- <div class="pbody"><div class="pfig">${fig(hitFill(h),{aria:'Muscles '+e.name+' hits'})}</div>
- <div class="pname"><p>${label}</p><h2>${esc(e.name)}</h2><p>${esc(e.p.map(m=>MN[m]).join(', '))}${e.s.length?' <span style="opacity:.7">+ '+esc(e.s.map(m=>MN[m]).join(', '))+'</span>':''}</p><p class="small">${esc(e.cues[0])}</p></div>${mid}</div>
- <div class="pact">${act}</div></div>`;updRing();elapsed()}
+ <div class="pbody"><div class="pfig">${ANIM[e.id]?demoSVG(e.id)+`<div class="pmini">${fig(hitFill(h),{labels:false,aria:'Muscles '+e.name+' hits'})}</div>`:fig(hitFill(h),{aria:'Muscles '+e.name+' hits'})}</div>
+ <div class="pname"><p>${label}</p><h2>${esc(e.name)}</h2><p>${esc(e.p.map(m=>MN[m]).join(', '))}${e.s.length?' <span style="opacity:.7">+ '+esc(e.s.map(m=>MN[m]).join(', '))+'</span>':''}</p><p class="small" data-dlbl="${e.id}" style="font-weight:700;color:var(--ink)">${esc(ANIM[e.id]?.k[DT[e.id]?.i||0].tx||e.cues[0])}</p></div>${mid}</div>
+ <div class="pact">${act}</div></div>`;updRing();elapsed();demos()}
 function elapsed(){const el=$('pel');if(!el||!P)return;const s=Math.floor((Date.now()-P.t0)/1000);el.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`}
 setInterval(elapsed,1000);
 function pAct(a){const s=P.steps[P.idx];
@@ -543,8 +568,395 @@ function beep(f,d){if(!S.sound||!AC)return;try{const o=AC.createOscillator(),g=A
 function vib(ms){if(S.sound)try{navigator.vibrate?.(ms)}catch(e){}}
 function say(t){if(!S.voice||!t||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=1.05;speechSynthesis.speak(u)}catch(e){}}
 
+/* ================= how-to demos: an animated figure for every move ================= */
+const D2R=Math.PI/180,sn=a=>Math.sin(a*D2R),cs=a=>Math.cos(a*D2R);
+const two=(v,def)=>v==null?[def,def]:Array.isArray(v[0])?v:[v,v];
+const pair=(v,def)=>v==null?[def,def]:Array.isArray(v)?v:[v,v];
+const SH=(h,t,k=1)=>[h[0]+52*k*sn(t),h[1]-52*k*cs(t)];
+/* pose: h hip, t torso angle (0 up, 90 forward, 180 down), a hands, l ankles, p toe point, as/ls limb scale (foreshortening), q prop value */
+function mk(o={}){const h=o.h||[120,117],t=o.t??0,tk=o.tk??1,s=SH(h,t,tk);
+ const hand=sp=>[s[0]+sp[1]*sn(sp[0]),s[1]-sp[1]*cs(sp[0])],foot=sp=>[h[0]+sp[1]*sn(sp[0]),h[1]-sp[1]*cs(sp[0])];
+ let a=o.a?two(o.a):two(o.ar,[180,54]).map(hand);if(o.bh){const c=[s[0]+13*sn(t),s[1]-13*cs(t)],f=[cs(t),sn(t)];a=[[c[0]-8*f[0],c[1]-8*f[1]],[c[0]-10*f[0],c[1]-10*f[1]]]}
+ const l=o.l?two(o.l):two(o.lr,[180,78]).map(foot);
+ return{h:[...h],t,tk,n:o.hd!=null?o.hd-t:(o.n||0),a,l,p:pair(o.p,0),as:pair(o.as,1),ls:pair(o.ls,1),q:o.q||0}}
+const LN=(ax,ay,deg)=>({h:[ax+78*cs(deg),ay-78*sn(deg)],t:90-deg});       // straight body, prone, head right
+const LNb=(ax,ay,deg)=>({h:[ax-78*cs(deg),ay-78*sn(deg)],t:deg-90});      // straight body, supine, head left
+const HS=(h,s)=>{const dx=s[0]-h[0],dy=s[1]-h[1];return{h,t:Math.atan2(dx,-dy)/D2R,tk:Math.hypot(dx,dy)/52}};
+const K=(o,tx,m=700,hd=250)=>({p:mk(o),tx,m,hd});
+const far=(a,dx=-3)=>[a,[a[0]+dx,a[1]]];
+/* props */
+const PR={
+ wallL:x=>`<rect class="pw" x="${x-14}" y="0" width="14" height="200"/>`,
+ wallR:x=>`<rect class="pw" x="${x}" y="0" width="14" height="200"/>`,
+ box:(x,y,w)=>`<rect class="pb" x="${x}" y="${y}" width="${w}" height="${200-y}" rx="3"/>`,
+ bench:(x,y,w)=>`<rect class="pb" x="${x}" y="${y}" width="${w}" height="8" rx="3"/><rect class="pb" x="${x+6}" y="${y+8}" width="7" height="${192-y}"/><rect class="pb" x="${x+w-13}" y="${y+8}" width="7" height="${192-y}"/>`,
+ chair:(x,y,w)=>`<rect class="pb" x="${x}" y="${y}" width="${w}" height="7" rx="2"/><rect class="pb" x="${x+3}" y="${y+7}" width="6" height="${193-y}"/><rect class="pb" x="${x+w-9}" y="${y+7}" width="6" height="${193-y}"/>`,
+ table:(x,y,w)=>`<rect class="pb" x="${x}" y="${y}" width="${w}" height="8" rx="2"/><rect class="pb" x="${x+4}" y="${y+8}" width="7" height="${192-y}"/><rect class="pb" x="${x+w-11}" y="${y+8}" width="7" height="${192-y}"/>`,
+ bar:(x,y)=>`<line class="pl" x1="${x-60}" y1="${y}" x2="${x+60}" y2="${y}" style="stroke-width:3;opacity:.5"/><line class="pl" x1="${x-60}" y1="${y}" x2="${x-60}" y2="0"/><line class="pl" x1="${x+60}" y1="${y}" x2="${x+60}" y2="0"/><circle class="pk" cx="${x}" cy="${y}" r="4"/>`,
+ door:x=>`<rect class="pw" x="${x}" y="0" width="9" height="200"/>`,
+ couch:(x,y,w)=>`<rect class="pb" x="${x}" y="${y}" width="${w}" height="${200-y}" rx="8"/>`
+};
+/* dynamic props draw from joints */
+function dyn(k,J,P){const [hn,hf]=J.arm.map(a=>a[1]),mid=[(hn[0]+hf[0])/2,(hn[1]+hf[1])/2];
+ const fd=J.arm[0],fx=fd[1][0]-fd[0][0],fy=fd[1][1]-fd[0][1],fl=Math.hypot(fx,fy)||1;
+ if(k==='db')return[hf,hn].map(p=>`<rect class="pk" x="${(p[0]-7).toFixed(1)}" y="${(p[1]-4).toFixed(1)}" width="14" height="8" rx="3"/>`).join('');
+ if(k==='db1')return`<rect class="pk" x="${(mid[0]-6).toFixed(1)}" y="${(mid[1]-8).toFixed(1)}" width="12" height="16" rx="3"/>`;
+ if(k==='kb'){const c=[mid[0]+fx/fl*9,mid[1]+fy/fl*9];return`<circle class="pk" cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="8"/>`}
+ if(k==='bb')return`<circle class="pk" cx="${hn[0].toFixed(1)}" cy="${hn[1].toFixed(1)}" r="17" style="opacity:.85"/><circle cx="${hn[0].toFixed(1)}" cy="${hn[1].toFixed(1)}" r="3" fill="var(--panel)"/>`;
+ if(k==='bbs'){const s=J.s,f=J.pp;const c=[s[0]-f[0]*7,s[1]-f[1]*7];return`<circle class="pk" cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="17" style="opacity:.85"/><circle cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="3" fill="var(--panel)"/>`}
+ if(k==='towel'){const f=J.feet[0];return`<path class="pt" d="M${f[0].toFixed(1)} ${(f[1]+2).toFixed(1)}L${hn[0].toFixed(1)} ${hn[1].toFixed(1)}"/>`}
+ if(k==='towelH')return`<path class="pt" d="M${(hf[0]-10).toFixed(1)} ${hf[1].toFixed(1)}L${(hn[0]+10).toFixed(1)} ${hn[1].toFixed(1)}"/>`;
+ if(k==='bandH')return`<path class="pband" d="M${hf[0].toFixed(1)} ${hf[1].toFixed(1)}L${hn[0].toFixed(1)} ${hn[1].toFixed(1)}"/>`;
+ if(k==='bandF'){const f=J.feet[0];return`<path class="pband" d="M${f[0].toFixed(1)} ${(f[1]).toFixed(1)}L${hn[0].toFixed(1)} ${hn[1].toFixed(1)}"/>`}
+ if(k==='bandL'){const a=J.leg[0][1],b=J.leg[1][1];return`<path class="pband" d="M${a[0].toFixed(1)} ${(a[1]-6).toFixed(1)}L${b[0].toFixed(1)} ${(b[1]-6).toFixed(1)}"/>`}
+ if(k==='bandB'){const s=J.s,f=J.pp,b=[s[0]-f[0]*11,s[1]-f[1]*11];return`<path class="pband" d="M${hn[0].toFixed(1)} ${hn[1].toFixed(1)}L${b[0].toFixed(1)} ${b[1].toFixed(1)}"/>`}
+ if(k.startsWith('bandA')){const [x,y]=k.slice(6).split(',').map(Number);return`<path class="pband" d="M${x} ${y}L${hn[0].toFixed(1)} ${hn[1].toFixed(1)}"/><circle class="pk" cx="${x}" cy="${y}" r="3"/>`}
+ if(k==='rope'){const y=P.q>0?205:-40+P.q*0;const cy=120+P.q*95;return`<path class="pband" style="stroke:var(--soft)" d="M${hf[0].toFixed(1)} ${hf[1].toFixed(1)}Q120 ${cy.toFixed(1)} ${hn[0].toFixed(1)} ${hn[1].toFixed(1)}"/>`}
+ return''}
+/* two-bone inverse kinematics; sg=+1 knee, -1 elbow (bend direction); hint for front views */
+function ik(r,tg,a,b,sg,hint){const dx=tg[0]-r[0],dy=tg[1]-r[1],d=Math.hypot(dx,dy)||1e-6,dd=Math.min(Math.max(d,Math.abs(a-b)+.5),a+b-.01);
+ const base=Math.atan2(dy,dx),A=Math.acos(Math.max(-1,Math.min(1,(a*a+dd*dd-b*b)/(2*a*dd))));
+ const c=[base+A,base-A].map(an=>[r[0]+a*Math.cos(an),r[1]+a*Math.sin(an)]);
+ let j;if(hint){j=c.reduce((p,q)=>((q[0]-r[0])*hint[0]+(q[1]-r[1])*hint[1])>((p[0]-r[0])*hint[0]+(p[1]-r[1])*hint[1])?q:p)}
+ else j=c.find(q=>{const ux=q[0]-r[0],uy=q[1]-r[1],vx=tg[0]-q[0],vy=tg[1]-q[1];return Math.sign(ux*vy-uy*vx)===sg})||c[0];
+ const ex=tg[0]-j[0],ey=tg[1]-j[1],el=Math.hypot(ex,ey)||1;return[j,[j[0]+ex/el*b,j[1]+ey/el*b]]}
+function solve(P,fv){const t=P.t,d=[sn(t),-cs(t)],pp=[-d[1],d[0]],h=P.h,L=52*P.tk,s=[h[0]+L*d[0],h[1]+L*d[1]];
+ const off=(p,k)=>[p[0]+pp[0]*k,p[1]+pp[1]*k],SR=fv?[off(s,13),off(s,-13)]:[s,s],HR=fv?[off(h,8),off(h,-8)]:[h,h];
+ const hint=i=>fv?[pp[0]*(i?-1:1),pp[1]*(i?-1:1)]:null;
+ const arm=[0,1].map(i=>ik(SR[i],P.a[i],28*P.as[i],27*P.as[i],-1,hint(i)));
+ const leg=[0,1].map(i=>ik(HR[i],P.l[i],40*P.ls[i],38*P.ls[i],1,hint(i)));
+ const ht=t+P.n,hc=[s[0]+18*sn(ht),s[1]-18*cs(ht)];
+ const feet=leg.map(([k,a],i)=>{const ux=a[0]-k[0],uy=a[1]-k[1],ul=Math.hypot(ux,uy)||1;
+  if(fv){const sd=i?-1:1;return[a[0]+pp[0]*5*sd+ux/ul*3,a[1]+pp[1]*5*sd+uy/ul*3]}
+  const vx=uy/ul,vy=-ux/ul,an=P.p[i]*D2R,c=Math.cos(an),si=Math.sin(an);return[a[0]+14*(vx*c-vy*si),a[1]+14*(vx*si+vy*c)]});
+ return{s,h,d,pp,SR,HR,arm,leg,hc,feet}}
+const F=n=>n.toFixed(1);
+function drawRig(J,ex,A){const fv=A.fv,lv=ms=>ms.some(m=>ex.p.includes(m))?2:ms.some(m=>ex.s.includes(m))?1:0;
+ const C=(v,farL)=>v===2?'var(--hit)':v===1?'var(--hit2)':farL?'var(--body2)':'var(--body)';
+ const ln=(a,b,w,c,x='')=>`<line x1="${F(a[0])}" y1="${F(a[1])}" x2="${F(b[0])}" y2="${F(b[1])}" stroke="${c}" stroke-width="${w}"${x}/>`;
+ const vArmU=lv(['biceps','triceps']),vArmF=lv(['forearms']),vSh=lv(['shoulders']),vTh=lv(['quads','hamstrings','adductors']),vSn=lv(['calves']),vGl=lv(['glutes']);
+ const limbA=i=>{const [e,w]=J.arm[i],r=J.SR[i],fl=!fv&&i===1;return ln(r,e,10,C(vArmU,fl))+ln(e,w,8,C(vArmF,fl))+`<circle cx="${F(w[0])}" cy="${F(w[1])}" r="4.6" fill="${fl?'var(--body2)':'var(--body)'}"/>`};
+ const limbL=i=>{const [k,a]=J.leg[i],r=J.HR[i],fl=!fv&&i===1,f=J.feet[i];return ln(r,k,15,C(vTh,fl))+ln(k,a,11,C(vSn,fl))+ln(a,f,6,fl?'var(--body2)':'var(--body)')};
+ const {s,h,d,pp}=J,at=(u,o)=>[h[0]+d[0]*52*u+pp[0]*o,h[1]+d[1]*52*u+pp[1]*o];
+ let tor=`<g>${ln(h,s,fv?30:22,'var(--body)')}`;
+ const strip=(u1,u2,o,w,v)=>v?ln(at(u1,o),at(u2,o),w,C(v)):'';
+ if(!fv){tor+=strip(.58,.9,5,9,lv(['chest']))+strip(.14,.5,6,8,lv(['abs','obliques']))+strip(.5,.92,-5,9,lv(['upperback','lats','traps']))+strip(.1,.42,-5,8,lv(['lowerback']));
+  if(vGl)tor+=`<circle cx="${F(h[0]-pp[0]*5)}" cy="${F(h[1]-pp[1]*5)}" r="9" fill="${C(vGl)}"/>`}
+ else if(A.back){tor+=strip(.55,.92,0,14,lv(['upperback','traps']))+strip(.5,.75,10,5,lv(['lats']))+strip(.5,.75,-10,5,lv(['lats']))+strip(.1,.4,0,12,lv(['lowerback']));
+  if(vGl)tor+=`<circle cx="${F(h[0]+pp[0]*7)}" cy="${F(h[1]+pp[1]*7)}" r="7" fill="${C(vGl)}"/><circle cx="${F(h[0]-pp[0]*7)}" cy="${F(h[1]-pp[1]*7)}" r="7" fill="${C(vGl)}"/>`}
+ else{const vc=lv(['chest']);if(vc)tor+=ln(at(.8,-8),at(.8,8),9,C(vc));tor+=strip(.15,.55,0,9,lv(['abs']))+strip(.18,.5,10,4,lv(['obliques']))+strip(.18,.5,-10,4,lv(['obliques']))}
+ const shc=(i)=>vSh?`<circle cx="${F(J.SR[i][0])}" cy="${F(J.SR[i][1])}" r="6.5" fill="${C(vSh,!fv&&i===1)}"/>`:'';
+ tor+=`</g>`;const head=`<circle cx="${F(J.hc[0])}" cy="${F(J.hc[1])}" r="11" fill="var(--body)"/>`+(fv?'':(()=>{const ht=Math.atan2(J.hc[0]-s[0],-(J.hc[1]-s[1])),fx=Math.cos(ht),fy=Math.sin(ht);return`<circle cx="${F(J.hc[0]+fx*7)}" cy="${F(J.hc[1]+fy*7)}" r="2.2" fill="var(--panel)"/>`})());
+ if(fv)return limbL(1)+limbL(0)+tor+head+limbA(1)+shc(1)+limbA(0)+shc(0);
+ return limbA(1)+shc(1)+limbL(1)+tor+head+limbL(0)+limbA(0)+shc(0)}
+const lerp=(a,b,u)=>typeof a==='number'?a+(b-a)*u:a.map((x,i)=>lerp(x,b[i],u));
+function poseAt(A,ms){const ks=A.k,tot=ks.reduce((x,k)=>x+k.m+k.hd,0);let t=ms%tot,i=0;
+ for(;i<ks.length;i++){const k=ks[i];if(t<k.m+k.hd)break;t-=k.m+k.hd}
+ const k=ks[i],prev=ks[(i-1+ks.length)%ks.length],u=t>=k.m?1:.5-.5*Math.cos(Math.PI*t/k.m);
+ const P={};for(const key in k.p)P[key]=lerp(prev.p[key],k.p[key],u);return{P,i}}
+/* ---------- the moves ---------- */
+const STAND=mk({}),stand=(o={})=>({...o});
+const HIP=(dx=0,dy=0)=>[[128+dx,113+dy],[124+dx,113+dy]];
+const pu=(ax,deg,hx=177)=>({...LN(ax,187,deg),a:far([hx,197]),l:far([ax,187])});
+const quad=(o={})=>({h:[95,145],t:90,a:far([149,197]),l:far([58,191]),...o});
+const sup=(o={})=>({h:[120,190],t:-90,hd:-90,a:far([118,196]),l:far([160,195]),...o});
+const prone=(o={})=>({h:[100,190],t:90,hd:90,a:far([205,192]),l:far([22,192]),...o});
+const hang=(o={})=>({h:[120,119],t:-2,a:far([125,14],-4),l:far([94,178]),...o});
+const fvS=(o={})=>({h:[120,117],t:0,a:[[137,121],[103,121]],l:[[129,195],[111,195]],...o});
+const top=(o={})=>({h:[95,110],t:90,hd:90,a:[[152,126],[152,94]],as:.4,l:[[22,116],[22,104]],...o});
+const sq=(o={})=>({h:[93,152],t:38,ar:[88,54],l:far([124,195]),...o});
+const hinge=(o={})=>({h:[98,122],t:75,l:far([122,195]),...o});
+const A={};
+const def=(ids,o)=>ids.split(' ').forEach(id=>A[id]=o);
+// push-ups
+def('pushup widepush diamond archer',{k:[K(pu(55,20),'Hands under shoulders, body in one straight line',600,500),K(pu(55,6),'Lower for 2 seconds, elbows about 45°',1800,250),K(pu(55,20),'Press the floor away',900,400)]});
+{const kn=(h,t)=>({h,t,a:far([170,197]),l:far([53,184])});
+ A.kneepush={k:[K(kn([124.6,174],60),'Knees down, hips in line with shoulders',600,400),K(kn([129.4,187],80),'Lower your chest between your hands',1500,200),K(kn([124.6,174],60),'Push back up',800,400)]};}
+A.inclinepush={props:PR.box(158,152,58),k:[K({...LN(40,192,40),a:far([174,150]),l:far([40,192])},'Hands on the bench, straight line',600,400),K({...LN(40,192,30),a:far([174,150]),l:far([40,192])},'Lower your chest to the edge',1500,200),K({...LN(40,192,40),a:far([174,150]),l:far([40,192])},'Press away',800,400)]};
+A.declinepush={props:PR.box(18,150,54),k:[K({...LN(45,140,-3),a:far([177,197]),l:far([45,140]),p:20},'Feet up, abs braced',600,400),K({...LN(45,140,-13),a:far([177,197]),l:far([45,140]),p:20},'Lower slowly',1600,200),K({...LN(45,140,-3),a:far([177,197]),l:far([45,140]),p:20},'Press up',800,400)]};
+{const pk=(h,t)=>({h,t,a:far([165,197]),l:far([62,193])});
+ A.pikepush={k:[K(pk([92,122],136),'Hips high in an upside-down V',600,400),K(pk([100,128],150),'Lower the top of your head toward the floor',1600,200),K(pk([92,122],136),'Press back up',800,400)]};
+ A.divebomb={k:[K(pk([92,122],136),'Start in a pike',500,300),K(pk([118,170],105),'Swoop your chest low between your hands',900,0),K({...pk([136,188],40),hd:20,l:far([58,192])},'Finish chest up, looking forward',700,400),K(pk([118,170],105),'Reverse the swoop',800,0),K(pk([92,122],136),'Back to the pike',700,200)]};}
+A.pseudo={k:[K({...LN(45,187,20.7),a:far([152,194]),l:far([45,187])},'Hands by your waist, lean forward',700,400),K({...LN(45,187,7),a:far([152,194]),l:far([45,187])},'Lower, keeping the lean',1600,200),K({...LN(45,187,20.7),a:far([152,194]),l:far([45,187])},'Press up',900,400)]};
+A.wallhs={props:PR.wallL(40),k:[K({h:[72,91],t:178,a:far([74,197]),l:far([48,16]),p:20},'Arms locked, push tall through your shoulders',800,1400),K({h:[72,93],t:178,a:far([74,197]),l:far([48,18]),p:20},'Breathe steadily and hold',800,1400)]};
+A.shouldertap={k:[K(pu(55,20),'High plank, feet wide',400,200),K({...pu(55,20),a:[[176,150],[174,197]]},'Tap your other shoulder',450,150),K(pu(55,20),'Hand back down, hips still',400,150),K({...pu(55,20),a:[[177,197],[176,150]]},'Switch hands',450,150)]};
+A.dips={props:PR.chair(40,138,52),k:[K({h:[96,138],t:-4.4,a:far([90,139]),l:far([140,195])},'Hands on the chair edge, arms straight',600,400),K({h:[96,170],t:-3.3,a:far([90,139]),l:far([140,195])},'Bend elbows straight back to 90°',1500,200),K({h:[96,138],t:-4.4,a:far([90,139]),l:far([140,195])},'Press back up',800,400)]};
+{const pl=deg=>({...LN(50,187,deg),a:far([205,196]),l:far([50,187])});
+ A.plank={k:[K(pl(7.5),'Elbows under shoulders, squeeze glutes',800,1600),K(pl(8.3),'Brace your belly and breathe',800,1600)]};
+ A.updown={k:[K(pl(7.5),'Start in a forearm plank',500,200),K({...LN(50,187,14),a:[[174,197],[204,196]],l:far([50,187])},'Press up onto one hand',600,100),K({...LN(50,187,20),a:far([172,197]),l:far([50,187])},'Then the other: high plank',600,250),K({...LN(50,187,14),a:[[204,196],[172,197]],l:far([50,187])},'Lower one arm at a time',600,100),K(pl(7.5),'Back on both forearms',600,250)]};}
+{const spl=(h,t,tk=1)=>({h,t,tk,a:[[170,197],[158,85]],as:[.6,1],l:[[40,193],[40,185]]});const s0=LN(40,190,17);
+ A.sideplank={fv:1,k:[K(spl(s0.h,s0.t),'Elbow under shoulder, hips lifted in a line',800,1600),K(spl([s0.h[0],s0.h[1]+2],s0.t+1),'Hold, then switch sides halfway',800,1600)]};
+ const dip=HS([114.6,182],[164.3,152]);A.spdip={fv:1,k:[K(spl(s0.h,s0.t),'Side plank on your forearm',600,300),K(spl(dip.h,dip.t,dip.tk),'Dip your hip toward the floor',900,150),K(spl(s0.h,s0.t),'Lift it back up high',800,300)]};}
+A.mountain={k:[K({...pu(55,20),l:[[112,182],[55,187]]},'Drive one knee to your chest',260,40),K({...pu(55,20),l:[[55,187],[112,182]]},'Switch fast, hips low',260,40)]};
+A.burpee={k:[K(stand({ar:[180,54]}),'Stand tall',400,200),K({h:[100,165],t:70,a:far([152,197]),l:far([122,195])},'Squat, hands down',500,100),K(pu(45,20,167),'Jump your feet back',350,100),K(pu(45,6,167),'Push-up',600,50),K(pu(45,20,167),'Press up',500,50),K({h:[100,165],t:70,a:far([152,197]),l:far([122,195])},'Jump your feet in',350,100),K({h:[120,104],ar:[10,54],l:far([120,182]),p:45},'Jump up, arms overhead',400,100)]};
+A.jacks={fv:1,k:[K(fvS(),'Feet together, arms down',280,40),K({h:[120,112],ar:[[25,54],[-25,54]],l:[[156,188],[84,188]]},'Jump wide, arms overhead',280,40)]};
+{const hk=(n)=>({h:[120,113],l:n?[[154,150],[118,193]]:[[118,193],[154,150]],ar:n?[[-130,50],[60,44]]:[[60,44],[-130,50]],p:n?[30,20]:[20,30]});
+ A.highknees={k:[K(hk(1),'Drive your knee to hip height',220,30),K(hk(0),'Switch, pump your arms',220,30)]};
+ A.sprint={k:[K(hk(1),'Run on the spot',170,10),K(hk(0),'As fast as you can',170,10)]};
+ const bk=n=>({h:[120,115],l:n?[[98,138],[120,193]]:[[120,193],[98,138]],ar:n?[[-110,40],[70,40]]:[[70,40],[-110,40]],p:n?[50,20]:[20,50]});
+ A.buttkicks={k:[K(bk(1),'Kick your heel to your glutes',230,30),K(bk(0),'Switch, stay tall',230,30)]};}
+A.squat={k:[K({l:far([124,195])},'Feet shoulder-width, chest up',600,300),K(sq(),'Sit back and down for 2 seconds',1600,200),K({l:far([124,195])},'Drive up through your whole foot',900,300)]};
+A.jumpsquat={k:[K(sq(),'Squat down',700,100),K({h:[120,98],ar:[15,54],l:far([121,178]),p:45},'Explode up',300,100),K({l:far([124,195]),ar:[100,50]},'Land softly',300,0),K(sq(),'Sink straight into the next one',500,100)]};
+{const sm=(y)=>({h:[120,y],a:[[124,y-42],[116,y-42]],l:[[165,195],[75,195]]});
+ A.sumo={fv:1,k:[K(sm(125),'Feet wide, toes turned out',600,300),K(sm(158),'Lower, knees out over your toes',1500,200),K(sm(125),'Squeeze your inner thighs to stand',900,300)]};}
+{const ss=y=>({h:[118,y],t:y>130?6:0,a:HIP(-2,y-120),l:[[150,195],[86,190]],p:[0,45]});
+ A.splitsq={k:[K(ss(120),'Long stance, back heel up',600,300),K(ss(152),'Drop your back knee toward the floor',1400,200),K(ss(120),'Drive up through the front heel',900,300)]};}
+{const bs=(h,t)=>({h,t,a:HIP(h[0]-120,h[1]-120),l:[[155,195],[72,146]],p:[0,60]});
+ A.bulgarian={props:PR.bench(40,150,52),k:[K(bs([128,120],4),'Rear foot on the chair',600,300),K(bs([118,152],14),'Lower straight down on the front leg',1500,200),K(bs([128,120],4),'Stand up through the front heel',900,300)]};}
+{const lg=(n,h,t=5)=>({h,t,a:HIP(h[0]-120,h[1]-117),l:n?[[165,195],[100,193]]:[[100,193],[165,195]],p:n?[0,45]:[45,0]});
+ const st=()=>({a:HIP(),l:far([121,195])});
+ A.lunge={k:[K(st(),'Stand tall',500,200),K(lg(1,[132,152]),'Step forward, both knees to 90°',800,250),K(st(),'Push back to standing',700,200),K(lg(0,[132,152]),'Other leg',800,250)]};
+ A.dblunge={k:[K(st(),'Stand tall, weights at your sides',500,200),K(lg(1,[132,152]),'Step forward and lower',800,250),K(st(),'Step through',700,200),K(lg(0,[132,152]),'Next step',800,250)],dyn:['db']};
+ A.dblunge.k.forEach(k=>{k.p.a=[[k.p.h[0]+2,k.p.h[1]+2],[k.p.h[0]-1,k.p.h[1]+2]]});
+ const rl=(n)=>({h:[96,152],t:4,a:HIP(-24,35),l:n?[[125,195],[60,192]]:[[60,192],[125,195]],p:n?[0,45]:[45,0]});
+ A.revlunge={k:[K({a:HIP(),l:far([123,195])},'Stand tall',500,200),K(rl(1),'Step back into a lunge',800,250),K({a:HIP(),l:far([123,195])},'Push through the front foot to stand',700,200),K(rl(0),'Other leg',800,250)]};
+ A.jumplunge={k:[K(lg(1,[132,152]),'Start in a lunge',500,150),K({h:[128,106],a:HIP(8,-11),l:[[140,180],[112,180]],p:30},'Jump and switch legs',300,0),K(lg(0,[132,152]),'Land softly in the next lunge',300,150),K({h:[128,106],a:HIP(8,-11),l:[[112,180],[140,180]],p:30},'Jump and switch',300,0)]};}
+{const sl=(h,n)=>({h,a:[[h[0]+5,h[1]-40],[h[0]-5,h[1]-40]],l:[[178,195],[62,195]]});
+ A.sidelunge={fv:1,k:[K(sl([120,128]),'Wide stance, toes forward',500,200),K(sl([146,158]),'Sit into one hip, other leg straight',900,250),K(sl([120,128]),'Push back to the middle',700,200),K(sl([94,158]),'Other side',900,250)]};}
+{const cu=(n)=>({h:[n?115:125,150],a:[[n?123:133,108],[n?107:117,108]],l:n?[[98,190],[112,195]]:[[128,195],[142,190]]});
+ A.curtsy={fv:1,k:[K(fvS({a:[[128,92],[112,92]]}),'Stand tall, hands at your chest',500,200),K(cu(1),'Step one leg behind and across',900,250),K(fvS({a:[[128,92],[112,92]]}),'Back to standing',700,200),K(cu(0),'Other side',900,250)]};}
+{const sk=(n)=>n?{h:[150,148],t:8,a:[[178,140],[118,120]],l:[[165,195],[128,184]]}:{h:[90,148],t:-8,a:[[122,120],[62,140]],l:[[112,184],[75,195]]};
+ A.skater={fv:1,k:[K(sk(1),'Land softly on one foot',300,200),K({h:[120,118],a:[[140,110],[100,110]],l:[[128,182],[112,182]]},'Leap sideways',300,0),K(sk(0),'Land on the other foot',300,200),K({h:[120,118],a:[[140,110],[100,110]],l:[[128,182],[112,182]]},'Bound back',300,0)]};}
+A.wallsit={props:PR.wallL(66),k:[K({h:[80,150],a:far([114,146]),l:far([120,195])},'Back flat on the wall, thighs level',800,1600),K({h:[80,151],a:far([114,147]),l:far([120,195])},'Knees over ankles, keep breathing',800,1600)]};
+{const br=up=>up?{...HS([104,163],[60,190]),hd:-60,a:far([108,196]),l:far([150,195])}:{h:[112,188],t:-90,hd:-90,a:far([110,196]),l:far([150,195])};
+ A.bridge={k:[K(br(0),'Feet flat near your hips',600,300),K(br(1),'Drive your hips up, squeeze glutes',900,500),K(br(0),'Lower with control',900,200)]};
+ A.slbridge={k:[K({...br(0),l:[[150,195],[140,115]]},'One foot down, other leg up',600,300),K({...br(1),l:[[150,195],[176,140]]},'Lift your hips level',900,500),K({...br(0),l:[[150,195],[140,115]]},'Lower slowly',900,200)]};
+ A.hamwalk={k:[K({...br(1)},'Start in a glute bridge',600,200),K({...br(1),...HS([110,170],[60,190]),hd:-70,l:[[172,195],[150,195]]},'Walk one heel out',500,100),K({...HS([110,170],[60,190]),hd:-70,a:far([95,196]),l:far([172,195])},'Then the other',500,100),K({...HS([114,176],[60,190]),hd:-75,a:far([95,196]),l:[[190,196],[172,195]]},'Keep walking out, hips up',500,100),K({...HS([114,176],[60,190]),hd:-75,a:far([95,196]),l:far([190,196])},'Then walk them back in',500,200),K({...br(1)},'Hips stay up the whole time',1100,200)]};}
+A.hipthrust={props:PR.couch(0,160,62),k:[K({...HS([96,186],[60,158]),hd:-70,a:far([14,158]),l:far([150,195])},'Upper back on the couch edge',600,300),K({...HS([110,150],[60,158]),hd:-100,a:far([14,158]),l:far([150,195])},'Drive your hips to the ceiling',900,500),K({...HS([96,186],[60,158]),hd:-70,a:far([14,158]),l:far([150,195])},'Lower with control',900,200)]};
+A.donkey={k:[K(quad(),'On hands and knees, back flat',500,250),K(quad({l:[[57,107],[58,191]]}),'Kick your bent leg up',700,300),K(quad(),'Lower, then repeat',700,250)]};
+A.birddog={k:[K(quad(),'On hands and knees',500,250),K(quad({a:[[200,140],[147,197]],l:[[58,191],[18,148]]}),'Reach one arm and the opposite leg long',900,600),K(quad(),'Back to the start',700,200),K(quad({a:[[149,197],[200,140]],l:[[18,148],[58,191]]}),'Switch sides',900,600)]};
+A.hydrant={fv:1,back:1,top:1,k:[K(top({l:[[60,118],[60,102]],ls:.7}),'On hands and knees (seen from above)',500,250),K(top({l:[[90,160],[60,102]],ls:[1,.7]}),'Lift one bent knee out to the side',800,300),K(top({l:[[60,118],[60,102]],ls:.7}),'Lower with control',700,250)]};
+{const cl=(o)=>({h:[120,182],t:-90,hd:-90,a:[[104,170],[40,182]],l:[[176,179],[176,190]],ls:[.62,.62],...o});
+ A.clamshell={fv:1,k:[K(cl(),'Lie on your side, knees bent, feet together',500,250),K(cl({ls:[1,.62]}),'Open your top knee like a clamshell',800,300),K(cl(),'Close slowly',800,200)]};
+ A.sidelegraise={fv:1,k:[K(cl({ls:1,l:[[196,179],[197,190]]}),'Lie on your side, legs long',500,250),K(cl({ls:1,l:[[190,130],[197,190]]}),'Raise the top leg',800,300),K(cl({ls:1,l:[[196,179],[197,190]]}),'Lower slowly',900,200)]};}
+{const cr=(up,o={})=>up?{h:[120,107],ar:[70,54],l:far([120,185]),p:50,...o}:{ar:[70,54],...o};
+ A.calfraise={props:PR.wallR(176),k:[K(cr(0),'Stand tall, hand on the wall',500,250),K(cr(1),'Rise onto the balls of your feet',700,400),K(cr(0),'Lower slowly',1000,250)]};
+ A.dbcalf={k:[K({a:far([122,120])},'Weights at your sides',500,250),K({h:[120,107],a:far([122,110]),l:far([120,185]),p:50},'Rise high onto your toes',700,400),K({a:far([122,120])},'Lower slowly',1000,250)],dyn:['db']};
+ A.slcalf={props:PR.box(108,181,62)+PR.wallR(190),k:[K({h:[100,108],ar:[60,54],l:[[100,186],[88,156]],p:[-25,20]},'Heel drops below the step',700,300),K({h:[101,92],ar:[60,54],l:[[101,170],[89,140]],p:[45,20]},'Rise all the way up',800,400),K({h:[100,108],ar:[60,54],l:[[100,186],[88,156]],p:[-25,20]},'Lower slowly',1100,200)]};}
+A.stepup={props:PR.box(138,152,58),k:[K({h:[110,117],l:far([110,195])},'Stand facing the step',400,200),K({h:[118,118],t:12,l:[[150,147],[110,195]]},'Foot up on the step',600,150),K({h:[152,72],t:6,l:[[152,148],[140,128]]},'Drive through the top foot to stand',800,300),K({h:[118,118],t:12,l:[[150,147],[110,195]]},'Step down with control',700,150),K({h:[110,117],l:far([110,195])},'Switch legs',400,200)]};
+A.tuckjump={k:[K({l:far([122,195])},'Stand ready',400,100),K(sq({ar:[-140,50]}),'Dip',400,0),K({h:[120,80],t:10,ar:[80,50],l:far([140,112])},'Jump and pull your knees up',350,100),K(sq({ar:[100,54]}),'Land softly',350,200)]};
+A.plankjack={fv:1,back:1,top:1,k:[K(top({h:[100,110],a:[[156,126],[156,94]]}),'High plank (seen from above)',250,40),K(top({h:[100,110],a:[[156,126],[156,94]],l:[[28,140],[28,80]]}),'Jump your feet wide',250,40)]};
+{const cr=(up)=>up?{...sup({t:-60,hd:-45,a:[[66,156],[64,156]]}),}:sup({a:[[56,186],[54,186]]});
+ A.crunch={k:[K(cr(0),'Knees bent, hands by your ears',600,250),K(cr(1),'Curl your shoulders up',700,300),K(cr(0),'Lower slowly',900,200)]};
+ A.situp={k:[K(cr(0),'Knees bent, feet flat',600,250),K(sup({t:8,hd:15,a:[[128,124],[126,124]]}),'Roll up to sitting',1100,300),K(cr(0),'Lower one vertebra at a time',1400,200)]};
+ A.heeltap={fv:1,top:1,k:[K({h:[130,110],t:-90,hd:-90,a:[[100,92],[100,128]],l:[[165,92],[165,128]],ls:.65},'Shoulders lifted (seen from above)',400,100),K({h:[130,110],t:-80,hd:-80,a:[[160,86],[100,128]],l:[[165,92],[165,128]],ls:.65},'Reach to one heel',400,100),K({h:[130,110],t:-90,hd:-90,a:[[100,92],[100,128]],l:[[165,92],[165,128]],ls:.65},'Back to the middle',300,0),K({h:[130,110],t:-100,hd:-100,a:[[100,92],[160,134]],l:[[165,92],[165,128]],ls:.65},'Reach to the other heel',400,100)]};}
+A.bicycle={k:[K(sup({t:-65,hd:-50,a:[[66,154],[64,154]],l:[[128,150],[196,175]]}),'Elbow toward the opposite knee',450,100),K(sup({t:-65,hd:-50,a:[[66,154],[64,154]],l:[[196,175],[128,150]]}),'Extend that leg, switch',450,100)]};
+A.revcrunch={k:[K(sup({l:far([158,152])}),'Knees up at 90°',600,250),K(sup({h:[118,182],t:-100,hd:-95,l:far([128,128])}),'Curl your hips toward your chest',700,300),K(sup({l:far([158,152])}),'Lower with control',1000,200)]};
+A.legraise={k:[K(sup({l:far([196,182])}),'Lower back pressed into the floor',600,250),K(sup({l:far([128,113])}),'Raise straight legs up',900,300),K(sup({l:far([196,182])}),'Lower slowly, do not touch down',1400,200)]};
+A.flutter={k:[K(sup({l:[[194,166],[196,184]]}),'Legs just off the floor',230,30),K(sup({l:[[196,184],[194,166]]}),'Kick small and fast',230,30)]};
+A.vup={k:[K(sup({ar:[-90,54],l:far([196,186])}),'Lie flat, arms overhead',500,250),K({h:[122,192],t:-35,hd:-20,a:far([152,124]),l:far([165,124])},'Lift arms and legs into a V',700,300),K(sup({ar:[-90,54],l:far([196,186])}),'Lower with control',1000,200)]};
+A.russian={fv:1,k:[K({h:[120,182],t:18,a:far([172,175],-8),l:[[140,192],[100,192]],ls:.5},'Lean back, rotate to one side',600,150),K({h:[120,182],t:0,a:[[126,140],[114,140]],l:[[140,192],[100,192]],ls:.5},'Through the middle',400,0),K({h:[120,182],t:-18,a:far([68,175],8),l:[[140,192],[100,192]],ls:.5},'Touch the floor on the other side',600,150),K({h:[120,182],t:0,a:[[126,140],[114,140]],l:[[140,192],[100,192]],ls:.5},'Back through the middle',400,0)]};
+{const wp=(l,ls)=>({h:[125,110],t:-90,hd:-90,a:[[60,48],[60,172]],l,ls});
+ A.wipers={fv:1,top:1,k:[K(wp([[140,104],[140,116]],.22),'Legs straight up (seen from above)',500,250),K(wp([[178,48],[185,60]],1),'Lower both legs to one side',1000,200),K(wp([[140,104],[140,116]],.22),'Back up to the middle',800,150),K(wp([[185,160],[178,172]],1),'Then the other side',1000,200)]};}
+A.deadbug={k:[K(sup({a:far([70,136]),l:far([158,152])}),'Arms up, knees up at 90°',500,250),K(sup({a:[[14,180],[70,136]],l:[[158,152],[196,182]]}),'Lower one arm and the opposite leg',900,300),K(sup({a:far([70,136]),l:far([158,152])}),'Back to the start',700,150),K(sup({a:[[70,136],[14,180]],l:[[196,182],[158,152]]}),'Switch sides',900,300)]};
+A.hollow={k:[K({h:[120,192],t:-70,hd:-60,a:far([18,160]),l:far([196,170])},'Lower back flat, shoulders and legs up',800,1600),K({h:[120,192],t:-72,hd:-62,a:far([18,163]),l:far([196,173])},'Hold the banana shape and breathe',800,1600)]};
+A.superman={k:[K(prone(),'Lie face down, arms long',600,200),K(prone({t:78,hd:82,a:far([204,166]),l:far([24,172])}),'Lift arms, chest and legs',800,1500),K(prone(),'Lower gently',800,250)]};
+A.ytw={fv:1,back:1,top:1,k:[K(top({h:[95,110],as:1,a:[[196,154],[196,66]]}),'Y: arms up at an angle (seen from above)',700,500),K(top({h:[95,110],as:1,a:[[150,176],[150,44]]}),'T: arms straight out',700,500),K(top({h:[95,110],as:1,a:[[156,146],[156,74]]}),'W: elbows bent, squeeze your shoulder blades',700,500)]};
+A.snowangel={fv:1,back:1,top:1,k:[K(top({as:1,a:[[100,128],[100,92]]}),'Arms by your sides, lifted (seen from above)',600,200),K(top({as:1,a:[[150,176],[150,44]]}),'Sweep them out wide',800,0),K(top({as:1,a:[[200,118],[200,102]]}),'All the way overhead',800,300),K(top({as:1,a:[[150,176],[150,44]]}),'Sweep back',800,0)]};
+A.tablerow={props:PR.table(-10,95,90),k:[K({...LNb(195,193,14.7),hd:-90,a:far([76,104]),l:far([195,193])},'Lie under the table, grip the edge',600,300),K({...LNb(195,193,31),hd:-110,a:far([76,104]),l:far([195,193])},'Pull your chest up to the table',800,400),K({...LNb(195,193,14.7),hd:-90,a:far([76,104]),l:far([195,193])},'Lower slowly, body straight',1200,200)]};
+{const dr=(lean,hand)=>({h:[185-78*sn(lean),193-78*cs(lean)],t:-lean,a:far(hand),l:far([185,193]),p:-15});
+ A.doorrow={props:PR.door(192),k:[K(dr(20,[191,90]),'Grip the frame, lean back, arms straight',600,300),K(dr(8,[191,90]),'Pull your chest to the frame',800,400),K(dr(20,[191,90]),'Lower slowly',1100,200)]};
+ A.doorcurl={props:PR.door(192),k:[K(dr(18,[191,110]),'Palms up, lean back, arms straight',600,300),K(dr(6,[191,110]),'Curl yourself in with your arms only',800,400),K(dr(18,[191,110]),'Lower slowly',1100,200)]};}
+A.towelcurl={dyn:['towel'],k:[K({a:far([147,94]),l:far([122,195])},'Stand on the towel, elbows at 90°',600,1500),K({a:far([147,92]),l:far([122,195])},'Curl up hard against it and hold',600,1500)]};
+A.towelwring={fv:1,dyn:['towelH'],k:[K(fvS({a:[[128,96],[112,104]]}),'Wring the towel hard one way',600,400),K(fvS({a:[[128,104],[112,96]]}),'Then the other way',600,400)]};
+A.inchworm={k:[K({h:[70,117],l:far([70,195])},'Stand tall',500,200),K({h:[62,117],t:155,a:far([90,197]),l:far([70,195])},'Fold forward, hands down',800,150),K({h:[95,125],t:125,a:far([140,197]),l:far([70,193])},'Walk your hands out',700,100),K({...LN(70,187,20),a:far([192,197]),l:far([70,187])},'All the way to a plank',700,300),K({h:[95,125],t:125,a:far([140,197]),l:far([70,193])},'Walk them back',700,100),K({h:[62,117],t:155,a:far([90,197]),l:far([70,195])},'Hands to your feet',700,100),K({h:[70,117],l:far([70,195])},'Roll up to stand',800,200)]};
+{const bc=n=>({h:[95,160],t:90,hd:95,a:n?[[160,197],[142,197]]:[[142,197],[160,197]],l:n?[[64,193],[80,193]]:[[80,193],[64,193]],p:30});
+ A.bearcrawl={k:[K(bc(1),'Knees just off the floor, back flat',350,80),K(bc(0),'Opposite hand and foot step together',350,80)]};}
+{const cw=n=>({h:[117,165],t:-70,hd:-55,a:n?[[64,197],[52,197]]:[[52,197],[64,197]],l:n?[[168,195],[155,195]]:[[155,195],[168,195]]});
+ A.crabwalk={k:[K(cw(1),'Hips up, hands behind you',350,80),K(cw(0),'Walk on hands and feet',350,80)]};}
+A.goodmorning={k:[K({bh:1,l:far([122,195])},'Hands behind your head, soft knees',600,250),K(hinge({t:80,h:[104,120],bh:1}),'Hinge your hips back, back flat',1300,250),K({bh:1,l:far([122,195])},'Drive your hips forward to stand',900,250)]};
+A.slrdl={k:[K({l:[[122,195],[116,190]],p:[0,20]},'Balance on one leg',600,250),K({h:[110,118],t:85,ar:[180,54],l:[[122,195],[33,125]]},'Hinge forward, free leg reaching back',1300,300),K({l:[[122,195],[116,190]],p:[0,20]},'Squeeze your glute to stand',1000,250)]};
+{const nd=(th,o={})=>({h:[90+40*sn(th),197-40*cs(th)],t:th,ar:[150,50],l:far([50,190]),...o});
+ A.nordic={props:PR.couch(0,168,52),fg:1,k:[K(nd(0,{ar:[150,40]}),'Kneel tall, heels hooked',600,300),K(nd(55),'Lower forward as slowly as you can',2600,0),K(nd(70,{a:far([192,197])}),'Catch yourself with your hands',500,300),K(nd(0,{ar:[150,40]}),'Push back up to kneeling',1100,300)]};}
+{const r=50,ac=[];for(let i=0;i<8;i++){const an=i*45*D2R;ac.push(K({a:[[133+r+6*Math.sin(an),65-6*Math.cos(an)],[107-r-6*Math.sin(an),65-6*Math.cos(an)]]},i<4?'Small circles, arms straight out':'Growing bigger, then reverse',130,0))}
+ A.armcircle={fv:1,k:ac};}
+// dumbbells
+{const bp=(up)=>sup({h:[125,190],a:up?far([73,137]):far([78,168]),l:far([165,195])});
+ A.dbpress={dyn:['db'],k:[K(bp(1),'Weights over your chest',500,250),K(bp(0),'Lower until your upper arms touch the floor',1500,200),K(bp(1),'Press up together',800,250)]};
+ const bn=(up)=>({h:[120,142],t:-90,hd:-90,a:up?far([68,89]):far([74,124]),l:far([150,195])});
+ A.dbbench={dyn:['db'],props:PR.bench(45,150,105),k:[K(bn(1),'Lie on the bench, feet planted',500,250),K(bn(0),'Lower to chest level',1500,200),K(bn(1),'Press up and slightly in',800,250)]};
+ A.bbbench={dyn:['bb'],props:PR.bench(45,150,105),k:[K(bn(1),'Eyes under the bar, feet planted',500,250),K(bn(0),'Lower to mid-chest',1500,200),K(bn(1),'Press up and back',800,250)]};}
+A.dbfly={fv:1,top:1,dyn:['db'],k:[K({h:[130,110],t:-90,hd:-90,a:[[82,100],[82,120]],as:.25,l:[[180,103],[180,117]],ls:.7},'Weights above your chest (seen from above)',500,250),K({h:[130,110],t:-90,hd:-90,a:[[84,52],[84,168]],as:1,l:[[180,103],[180,117]],ls:.7},'Open your arms wide, soft elbows',1400,200),K({h:[130,110],t:-90,hd:-90,a:[[82,100],[82,120]],as:.25,l:[[180,103],[180,117]],ls:.7},'Hug them back together',900,250)]};
+A.dbshoulder={fv:1,dyn:['db'],k:[K(fvS({a:[[144,58],[96,58]]}),'Weights at shoulder height',500,250),K(fvS({a:[[128,12],[112,12]]}),'Press straight overhead',800,300),K(fvS({a:[[144,58],[96,58]]}),'Lower with control',1100,200)]};
+A.arnold={fv:1,dyn:['db'],k:[K(fvS({a:[[126,58],[114,58]]}),'Palms facing you, in front',500,250),K(fvS({a:[[146,56],[94,56]]}),'Rotate your palms out',600,0),K(fvS({a:[[128,12],[112,12]]}),'Press up',600,300),K(fvS({a:[[146,56],[94,56]]}),'Lower and rotate back',800,0),K(fvS({a:[[126,58],[114,58]]}),'Palms facing you again',500,200)]};
+A.lateral={fv:1,dyn:['db'],k:[K(fvS(),'Light weights at your sides',500,250),K(fvS({a:[[185,70],[55,70]]}),'Raise out to shoulder height',800,300),K(fvS(),'Lower slowly',1100,200)]};
+A.frontraise={dyn:['db'],k:[K({ar:[170,54]},'Weights in front of your thighs',500,250),K({ar:[92,54]},'Raise to shoulder height',800,300),K({ar:[170,54]},'Lower slowly',1100,200)]};
+A.ohext={dyn:['db1'],k:[K({a:far([122,12])},'One weight overhead, both hands',500,250),K({a:far([100,42])},'Lower it behind your head',1300,200),K({a:far([122,12])},'Straighten your arms',800,250)]};
+A.kickback={dyn:['db'],k:[K(hinge({h:[108,120],t:70,a:far([131,138])}),'Hinge forward, elbow tucked high',500,250),K(hinge({h:[108,120],t:70,a:far([106,116])}),'Straighten your arm back',700,400),K(hinge({h:[108,120],t:70,a:far([131,138])}),'Bend back with control',900,200)]};
+A.dbrow={dyn:['db'],props:PR.bench(160,150,56),k:[K({h:[100,122],t:85,a:[[153,170],[178,150]],l:[[95,195],[112,195]]},'Hand on the bench, back flat',500,250),K({h:[100,122],t:85,a:[[124,126],[178,150]],l:[[95,195],[112,195]]},'Pull the weight to your hip',700,400),K({h:[100,122],t:85,a:[[153,170],[178,150]],l:[[95,195],[112,195]]},'Lower all the way',1000,200)]};
+A.bentrow={dyn:['db'],k:[K(hinge({h:[100,125],t:60,a:far([147,152]),l:far([120,195])}),'Hinge forward, flat back',500,250),K(hinge({h:[100,125],t:60,a:far([124,118]),l:far([120,195])}),'Row both weights to your ribs',700,400),K(hinge({h:[100,125],t:60,a:far([147,152]),l:far([120,195])}),'Lower with control',1000,200)]};
+A.bbrow={dyn:['bb'],k:[K(hinge({h:[102,124],t:50,a:far([143,144]),l:far([122,195])}),'Hinge to about 45°',500,250),K(hinge({h:[102,124],t:50,a:far([128,113]),l:far([122,195])}),'Row the bar to your lower ribs',700,400),K(hinge({h:[102,124],t:50,a:far([143,144]),l:far([122,195])}),'Lower with control',1000,200)]};
+A.reardelt={fv:1,dyn:['db'],k:[K({h:[120,128],t:0,tk:.55,a:[[128,152],[112,152]],l:[[128,195],[112,195]]},'Hinge forward, weights hanging',500,250),K({h:[120,128],t:0,tk:.55,a:[[182,104],[58,104]],l:[[128,195],[112,195]]},'Raise them out wide',800,400),K({h:[120,128],t:0,tk:.55,a:[[128,152],[112,152]],l:[[128,195],[112,195]]},'Lower slowly',1000,200)]};
+A.shrug={fv:1,dyn:['db'],k:[K(fvS(),'Heavy weights at your sides',500,250),K(fvS({tk:1.12,a:[[137,115],[103,115]]}),'Lift your shoulders to your ears',600,700),K(fvS(),'Lower slowly',800,200)]};
+A.curl={dyn:['db'],k:[K({a:far([122,119])},'Elbows pinned to your sides',500,250),K({a:far([140,68])},'Curl up, palms to the ceiling',800,300),K({a:far([122,119])},'Lower all the way',1200,200)]};
+A.hammer={dyn:['db'],k:[K({a:far([122,119])},'Palms face each other',500,250),K({a:far([140,68])},'Curl up without swinging',800,300),K({a:far([122,119])},'Lower slowly',1200,200)]};
+A.bandcurl={dyn:['bandF'],k:[K({a:far([122,119]),l:far([122,195])},'Stand on the band',500,250),K({a:far([140,68]),l:far([122,195])},'Curl the handles up',800,300),K({a:far([122,119]),l:far([122,195])},'Lower slowly',1200,200)]};
+{const fw=n=>({h:[120,118],a:far([121,120]),l:n?[[140,195],[100,193]]:[[100,193],[140,195]],p:n?[0,20]:[20,0]});
+ A.farmer={dyn:['db'],k:[K(fw(1),'Walk tall, shoulders back',400,50),K(fw(0),'Short quick steps',400,50)]};}
+A.goblet={dyn:['db1'],k:[K({a:far([134,84]),l:far([124,195])},'Hold the weight at your chest',500,250),K(sq({a:far([140,128])}),'Squat between your knees',1500,200),K({a:far([134,84]),l:far([124,195])},'Drive up, chest tall',900,250)]};
+A.dbrdl={dyn:['db'],k:[K({a:far([125,120]),l:far([122,195])},'Weights in front of your thighs',500,250),K(hinge({a:far([150,160])}),'Push your hips back, weights slide down',1400,200),K({a:far([125,120]),l:far([122,195])},'Stand by squeezing your glutes',900,250)]};
+A.deadlift={dyn:['bb'],k:[K({h:[100,152],t:60,a:far([147,180]),l:far([122,195])},'Bar over mid-foot, flat back',600,400),K({a:far([124,119]),l:far([122,195])},'Push the floor away to stand',1100,400),K({h:[100,152],t:60,a:far([147,180]),l:far([122,195])},'Hinge your hips to lower',1200,200)]};
+A.backsquat={dyn:['bbs'],k:[K({a:far([116,62]),l:far([124,195])},'Bar on your upper back',600,300),K(sq({a:far([120,108])}),'Squat to at least parallel',1600,200),K({a:far([116,62]),l:far([124,195])},'Drive up, chest tall',900,300)]};
+A.ohp={dyn:['bb'],k:[K({a:far([136,66])},'Bar at your collarbones',500,250),K({a:far([122,12])},'Press overhead, head through',800,300),K({a:far([136,66])},'Lower to your collarbones',1100,200)]};
+// pull-up bar
+const BAR=PR.bar(125,12);
+A.pullup=A.chinup={props:BAR,nofloor:1,k:[K(hang(),'Hang, arms straight',600,300),K(hang({h:[124,80],l:far([98,141])}),'Pull until your chin passes the bar',900,300),K(hang(),'Lower all the way',1300,200)]};
+A.negpull={props:BAR,nofloor:1,k:[K(hang({h:[124,80],l:far([98,141])}),'Start at the top',500,400),K(hang(),'Lower as slowly as you can (4 to 5 s)',4200,300)]};
+A.hangknee={props:BAR,nofloor:1,k:[K(hang({l:far([121,195])}),'Hang with straight arms',500,250),K(hang({l:far([156,150])}),'Pull your knees to your chest',800,300),K(hang({l:far([121,195])}),'Lower without swinging',1000,200)]};
+A.hangleg={props:BAR,nofloor:1,k:[K(hang({l:far([121,195])}),'Hang with straight arms',500,250),K(hang({l:far([196,124])}),'Raise straight legs to hip height',900,300),K(hang({l:far([121,195])}),'Lower slowly',1200,200)]};
+A.deadhang={props:BAR,nofloor:1,k:[K(hang({l:far([121,192])}),'Grip the bar, arms straight',800,1500),K(hang({h:[121,119],l:far([122,192])}),'Relax and hang',800,1500)]};
+// kettlebell
+A.swing={dyn:['kb'],k:[K(hinge({h:[96,125],t:70,a:far([112,150])}),'Hinge and hike the bell back',600,100),K({t:-3,a:far([172,72]),l:far([122,195])},'Snap your hips forward',450,150),K(hinge({h:[96,125],t:70,a:far([112,150])}),'Let it fall and hinge again',500,100)]};
+A.kbclean={dyn:['kb'],k:[K(hinge({h:[98,125],t:60,a:far([118,160])}),'Bell between your feet',500,200),K({a:far([138,74])},'Swing it into the rack at your chest',600,300),K({a:far([124,12])},'Press it overhead',700,300),K({a:far([138,74])},'Back to the rack',700,200)]};
+A.kbhalo={fv:1,dyn:['kb'],k:[['Circle the bell around your head',[142,40]],['Keep your core tight',[120,14]],['Around the other side',[98,40]],['And back in front',[120,62]]].map(([t,p])=>K(fvS({a:[[p[0]+3,p[1]],[p[0]-3,p[1]]]}),t,500,0))};
+A.getup={dyn:['kb'],k:[K(sup({h:[120,190],a:[[68,136],[40,196]],l:[[160,195],[196,190]]}),'Lie down, bell locked out overhead',500,400),K({h:[120,190],t:-55,hd:-40,a:[[80,106],[60,196]],l:[[160,195],[196,190]]},'Roll up onto your elbow',900,200),K({h:[120,190],t:-30,hd:-15,a:[[96,92],[70,197]],l:[[160,195],[196,190]]},'Up onto your hand',800,200),K({h:[112,150],t:0,a:[[114,44],[108,120]],l:[[150,195],[76,192]],p:[0,40]},'Sweep the leg back to kneel',1000,200),K({h:[120,117],a:[[122,12],[118,120]],l:far([122,195])},'Stand up, eyes on the bell',900,500),K({h:[112,150],t:0,a:[[114,44],[108,120]],l:[[150,195],[76,192]],p:[0,40]},'Reverse to kneel',900,200),K({h:[120,190],t:-30,hd:-15,a:[[96,92],[70,197]],l:[[160,195],[196,190]]},'Hand down',1000,200),K(sup({h:[120,190],a:[[68,136],[40,196]],l:[[160,195],[196,190]]}),'Lie back down, switch sides',900,300)]};
+// bands
+A.pullapart={fv:1,dyn:['bandH'],k:[K(fvS({a:[[127,70],[113,70]],as:.32}),'Band at shoulder height, arms straight',500,250),K(fvS({a:[[186,68],[54,68]]}),'Pull it apart to your chest',800,300),K(fvS({a:[[127,70],[113,70]],as:.32}),'Return slowly',1000,200)]};
+A.facepull={dyn:['bandA:214,55'],props:PR.wallR(214),k:[K({a:far([172,60])},'Band anchored at face height',500,250),K({a:far([134,48])},'Pull toward your eyes, elbows high',800,400),K({a:far([172,60])},'Release slowly',1000,200)]};
+A.bandrow={dyn:['bandA:214,110'],props:PR.wallR(214),k:[K({a:far([172,100]),l:far([122,195])},'Band anchored in front',500,250),K({a:far([128,104]),l:far([122,195])},'Row your hands to your ribs',800,400),K({a:far([172,100]),l:far([122,195])},'Return slowly',1000,200)]};
+A.bandpress={dyn:['bandB'],k:[K({a:far([136,80])},'Band around your back, hands at chest',500,250),K({a:far([174,70])},'Press forward to straight arms',800,300),K({a:far([136,80])},'Return slowly',1000,200)]};
+A.bandwalk={fv:1,dyn:['bandL'],k:[K({h:[115,145],a:[[130,108],[100,108]],l:[[135,195],[97,195]]},'Band around your legs, half squat',400,150),K({h:[125,145],a:[[140,108],[110,108]],l:[[160,195],[97,195]]},'Step sideways',500,100),K({h:[135,145],a:[[150,108],[120,108]],l:[[160,195],[122,195]]},'Follow with the other foot, keep tension',500,150),K({h:[125,145],a:[[140,108],[110,108]],l:[[160,195],[97,195]]},'Step back the other way',500,100)]};
+A.jumprope={dyn:['rope'],k:[K({ar:[160,46],q:1},'Small quick jump',180,0),K({h:[120,110],ar:[160,46],l:far([120,188]),p:40,q:0},'Turn the rope with your wrists',180,0),K({ar:[160,46],q:-1},'Land on the balls of your feet',180,0),K({h:[120,110],ar:[160,46],l:far([120,188]),p:40,q:0},'Keep it light',180,0)]};
+A.rope=A.jumprope;
+const ANIM=A;
+/* ---------- demo player ---------- */
+const DT={};let demoRaf=0,demoPaused={},demoSlow={};
+function demoSVG(id,cls=''){const an=ANIM[id];if(!an)return'';
+ if(an.vy==null){let m=200;an.k.forEach(k=>{const J=solve(k.p,an.fv);[J.hc,...J.arm.flat(),...J.leg.flat(),...J.feet,J.s].forEach(q=>m=Math.min(m,q[1]))});an.vy=an.nofloor?0:Math.max(0,Math.min(m-22,90))}
+ return`<svg class="demo ${cls}" viewBox="0 ${an.vy} 240 ${212-an.vy}" data-demo="${id}" role="img" aria-label="Animated demo of ${esc(EX[id].name)}"><g class="dpr">${an.nofloor||an.top?'':'<line class="dfl" x1="4" y1="200" x2="236" y2="200"/>'}${an.top?'':''}${an.fg?'':an.props||''}</g><g class="dfig"></g>${an.fg?`<g>${an.props}</g>`:''}</svg>`}
+function demoFrame(now){demoRaf=0;const els=document.querySelectorAll('svg[data-demo]');if(!els.length)return;
+ els.forEach(el=>{const id=el.dataset.demo,an=ANIM[id],ex=EX[id];if(!an)return;if(DT[id]==null)DT[id]={t0:now,last:now,ms:0};const st=DT[id];
+  const dt=now-st.last;st.last=now;if(!demoPaused[id])st.ms+=dt*(demoSlow[id]?.4:1);
+  const {P,i}=poseAt(an,st.ms),J=solve(P,an.fv);
+  const dyns=(an.dyn||[]).map(k=>dyn(k,J,P)).join('');
+  el.querySelector('.dfig').innerHTML=(an.dyn&&an.dyn[0]?.startsWith('band')?dyns:'')+drawRig(J,ex,an)+(an.dyn&&!an.dyn[0]?.startsWith('band')?dyns:'');
+  st.i=i;document.querySelectorAll(`[data-dlbl="${id}"]`).forEach(l=>{if(l.textContent!==an.k[i].tx)l.textContent=an.k[i].tx});
+  document.querySelectorAll(`[data-dsteps="${id}"] li`).forEach((li,j)=>{if(li.classList.contains('on')!==(j===i))li.classList.toggle('on',j===i)})});
+ demoRaf=requestAnimationFrame(demoFrame)}
+function demos(){if(!demoRaf)demoRaf=requestAnimationFrame(demoFrame)}
+function demoSteps(id){const an=ANIM[id];if(!an)return'';const seen=new Set();return`<ol class="dsteps" data-dsteps="${id}">${an.k.map(k=>`<li>${esc(k.tx)}</li>`).join('')}</ol>`}
+
+const DET=Object.fromEntries(`pushup|In as you lower, out as you press up|Hips sagging or piking up;Elbows flared straight out to the sides;Half reps that stop far from the floor|Knee push-ups, or hands on a bench or counter|Slow 3-second lowering, or feet up on a chair
+kneepush|In as you lower, out as you push|Bending at the hips instead of keeping a line from knees to head;Hands too far forward|Hands on a counter or wall|Full push-ups for your first few reps, then switch to knees
+inclinepush|In as you lower, out as you press|Letting the hips drop;Hands too wide or too far forward|Use a higher surface like a kitchen counter or a wall|Use a lower surface, like a step or the bottom of the sofa
+widepush|In on the way down, out on the way up|Hands so wide your shoulders pinch;Losing the straight body line|Do them from your knees|Add a pause at the bottom
+diamond|In as you lower, out as you press|Elbows flaring out;Hips sagging|Do them from your knees or with hands on a bench|Lower for 3 seconds
+declinepush|In as you lower, out as you press|Hips dropping toward the floor;Looking up and straining your neck|Use a lower step for your feet|Raise your feet higher
+pikepush|In as you lower, out as you press|Hips dropping so it turns into a normal push-up;Head landing behind your hands instead of in front|Bend your knees a little and keep the range short|Feet up on a chair
+archer|In as you lower, out as you press|Bending the straight arm;Twisting the hips|Keep both arms bent a little and do a smaller shift|Slow the lowering to 3 seconds per side
+pseudo|In as you lower, out as you press|Losing the forward lean at the bottom;Bending at the hips|Less lean, hands a little further forward|More lean, so your shoulders pass further over your hands
+divebomb|In as you swoop down, out as you push up|Rushing and dropping the hips first;Bending the arms only, with no swoop|Do pike push-ups and up-dogs separately|Reverse the whole swoop with control
+wallhs|Short calm breaths through your nose|Arching your lower back;Bent elbows|Walk only partway up the wall, or do a pike hold on a chair|Walk your hands closer to the wall
+shouldertap|Steady breathing, do not hold your breath|Hips rocking side to side;Feet too close together|Do them from your knees|Bring your feet closer together and go slower
+dips|In as you lower, out as you press|Shoulders shrugging up to your ears;Going too deep and straining the shoulders|Bend your knees more and bring your feet closer|Straight legs, or feet up on another chair
+plank|Slow, steady breaths into your belly|Hips sagging toward the floor;Hips piked high;Holding your breath|Drop to your knees and keep a straight line from knees to head|Reach one arm forward, or lift one foot
+sideplank|Slow, steady breaths|Hips dropping;Rolling the chest toward the floor|Bottom knee down|Raise your top leg, or reach your top arm overhead
+updown|Breathe out each time you press up|Hips rocking side to side;Rushing|Do them from your knees|Go faster while keeping your hips still
+mountain|Quick rhythmic breaths|Hips bouncing up high;Hands drifting forward of your shoulders|Step the knees in slowly|Go faster, or bring each knee toward the opposite elbow
+burpee|Breathe out as you jump; keep a rhythm|Back sagging when you land in the plank;Landing heavily|Step back and forward instead of jumping, and skip the push-up|Add a tuck jump at the top
+jacks|Easy rhythmic breathing|Landing on flat heels;Bending your arms only half way|Step one foot out at a time instead of jumping|Go faster, or squat a little lower each time your feet land wide
+highknees|Quick rhythmic breaths|Leaning back;Knees only half way up|March in place, lifting your knees high|Go faster, or hold each knee up for a moment
+buttkicks|Quick rhythmic breaths|Leaning forward;Landing on flat heels|Walk in place and kick back gently|Go faster
+squat|In as you lower, out as you stand|Knees caving in;Heels lifting;Rounding your back at the bottom|Squat down to sit on a chair, then stand|Add a 3-second pause at the bottom, or go to jump squats
+jumpsquat|In as you lower, out as you jump|Landing with straight stiff legs;Knees caving in on landing|Regular squats with a rise onto your toes|Jump higher, or land and hold the bottom for 2 seconds
+sumo|In as you lower, out as you stand|Knees falling in past your toes;Leaning far forward|Hold a chair or counter in front of you|Hold the bottom for 3 seconds each rep
+splitsq|In as you lower, out as you stand|Front knee caving in;Leaning far forward|Hold a wall or chair for balance|Hold the bottom for 2 seconds, or raise your back foot
+bulgarian|In as you lower, out as you drive up|Front foot too close to the chair;Pushing off the back foot instead of the front|Lower rear surface, or hold a wall|Slow 3-second lowering, or hold weights
+lunge|In as you lower, out as you push back|Front knee caving in;Short steps that push the knee far past your toes;Back knee slamming down|Reverse lunges, or hold a wall|Pause at the bottom, or add a jump between reps
+revlunge|In as you step back, out as you return|Leaning far forward;Back knee slamming the floor|Smaller step and a shorter range|Hold the bottom for 2 seconds
+sidelunge|In as you sit into the hip, out as you push back|Bending the straight leg;Knee caving inward|Do a smaller range|Hold the bottom for 2 seconds
+curtsy|In as you lower, out as you stand|Front knee caving in;Twisting the hips|Hold a chair for balance|Add a kick to the side as you stand
+jumplunge|Breathe out as you jump|Landing with the front knee caving in;Back knee hitting the floor|Step back into a reverse lunge instead of jumping|Jump higher, or pause in each lunge
+wallsit|Slow steady breaths|Knees pushed forward past your toes;Hands pushing on your thighs|Sit a little higher up the wall|Sit lower, or lift one foot for a few seconds
+bridge|Out as you lift, in as you lower|Arching your lower back instead of using your glutes;Pushing through your toes|Smaller range|Single-leg bridges, or hold 3 seconds at the top
+slbridge|Out as you lift, in as you lower|Hips tilting to one side;Pushing from the lower back|Two-leg bridge with a slow lowering|Pause 3 seconds at the top
+hipthrust|Out as you lift, in as you lower|Over-arching your lower back at the top;Feet too close to the couch|Glute bridges on the floor|Single-leg thrusts, or a weight on your hips
+donkey|Out as you kick, in as you lower|Arching your lower back;Swinging the leg|Smaller range|Pause at the top, or add a band
+hydrant|Out as you lift, in as you lower|Leaning the whole body to one side;Rushing|Smaller range|Hold the top for 2 seconds
+clamshell|Out as you open, in as you close|Rolling your hips back;Feet coming apart|Smaller range|Add a band above your knees
+sidelegraise|Out as you lift, in as you lower|Rolling back onto your bum;Swinging the leg up|Bend the bottom knee for balance|Pause at the top, or add a band
+calfraise|Out as you rise, in as you lower|Bouncing quickly;Only rising half way|Both feet, holding a wall|One foot at a time, or on a step
+slcalf|Out as you rise, in as you lower|Bouncing at the bottom;Bending the knee to help|Two feet on the step|Hold a weight, or pause 2 seconds at the top
+stepup|Out as you step up, in as you step down|Pushing off the bottom foot;Knee caving in on the step|Use a lower step|Use a higher step, or hold weights
+skater|Rhythmic breathing|Landing on a stiff leg;Knee caving in on landing|Step side to side instead of jumping|Jump further, and touch the floor on each landing
+tuckjump|Breathe out as you jump|Landing heavily with straight legs;Rounding your back to reach the knees|Squat jumps without the tuck|Do several in a row without pausing
+plankjack|Quick rhythmic breaths|Hips bouncing up;Hands drifting forward|Step the feet out one at a time|Go faster
+sprint|Fast rhythmic breaths|Leaning back;Shuffling with low knees|High knees at a steady pace|Go flat out for short bursts
+crunch|Out as you curl up, in as you lower|Pulling your head with your hands;Using momentum|Arms crossed on your chest|Hold for 2 seconds at the top
+bicycle|Out as you twist, in as you switch|Moving only your elbows, not your shoulders;Rushing|Keep your feet higher and go slower|Slow down, and lower your straight leg closer to the floor
+revcrunch|Out as you curl, in as you lower|Swinging the legs;Dropping the legs quickly|Smaller range|Pause at the top, or straighten the legs a little
+legraise|Out as you lift, in as you lower|Lower back arching off the floor;Dropping the legs fast|Bend your knees|Lower slower, and keep the legs straight
+flutter|Short steady breaths|Lower back arching;Kicks that are too big|Raise your legs higher|Keep your legs closer to the floor
+vup|Out as you lift, in as you lower|Bending the knees and back a lot;Crashing down|Tuck-ups with bent knees|Hold the V for 2 seconds
+situp|Out as you rise, in as you lower|Yanking your neck;Feet lifting|Crunches, or arms reaching forward|Arms crossed on your chest, slow lowering
+russian|Out as you twist, in through the middle|Rounding your back;Turning only your arms, not your chest|Feet on the floor|Feet lifted, or hold a weight
+heeltap|Short breaths, out on each reach|Dropping your shoulders to the floor;Pulling your neck|Smaller reach|Feet further from your hips
+wipers|Out as you lower, in as you lift|Shoulders lifting off the floor;Going too far|Bent knees and a smaller range|Straight legs and lower closer to the floor
+spdip|Out as you lift, in as you dip|Rolling forward;Letting the shoulder sink|Knees down|Slow 2-second dip
+deadbug|Out as you extend, in as you return|Lower back arching;Rushing|Move only the leg or only the arm|Slower, and reach further
+birddog|Out as you reach, in as you return|Arching the back;Hips twisting|Move only the arm or only the leg|Hold 3 seconds at the reach
+hollow|Short steady breaths|Lower back lifting off the floor;Holding your breath|Bend your knees and keep your arms by your sides|Arms overhead and legs lower
+superman|Steady breaths while holding|Cranking your neck up;Lifting too high|Lift only arms or only legs|Pulse at the top
+ytw|Out as you lift, in as you lower|Shrugging your shoulders up;Using your lower back|Lift your arms lower|Hold each shape for 2 seconds
+snowangel|Steady breaths|Arms touching down between reps;Shrugging|Smaller sweep|Slower sweep with a pause overhead
+tablerow|Out as you pull, in as you lower|Hips sagging;Pulling with the neck|Bend your knees, feet closer|Straight legs, feet on a chair
+doorrow|Out as you pull, in as you lower|Shrugging up;Letting the hips bend|Stand more upright|Walk your feet closer to the frame
+doorcurl|Out as you curl, in as you lower|Pulling with the back instead of the arms;Hips bending|Stand more upright|Walk your feet closer to the frame
+towelcurl|Steady breathing while you squeeze|Holding your breath;Leaning back|Squeeze at 70% effort|Squeeze as hard as you can
+towelwring|Steady breathing|Holding your breath;Shrugging your shoulders|Use a thinner towel|Wet the towel and wring it out
+inchworm|Breathe out as you walk out|Bending the knees a lot;Hips sagging in the plank|Bend the knees more|Add a push-up at the plank
+bearcrawl|Steady breaths|Hips high in the air;Knees touching down|Hold the hover instead of moving|Go further, or crawl backwards
+crabwalk|Steady breaths|Hips sagging;Hands too close|Hold the position without moving|Go faster, or walk backwards too
+goodmorning|In as you hinge, out as you stand|Rounding your back;Bending the knees into a squat|Smaller range|Slow 3-second hinge, or hold a weight
+slrdl|In as you hinge, out as you stand|Hips opening to the side;Rounding your back|Touch the back toe down for balance|Hold a weight
+hamwalk|Steady breaths|Hips dropping as you walk;Rushing|Smaller steps out|Walk further out
+nordic|In as you lower, out as you push back|Bending at the hips;Dropping fast|Use your hands to push back up straight away|Lower slower and further each week
+armcircle|Easy breathing|Shrugging;Bending the elbows|Smaller circles|Bigger circles, or hold light weights
+dbpress|In as you lower, out as you press|Elbows flared straight out;Bouncing off the floor|Lighter weights|Pause with elbows on the floor
+dbbench|In as you lower, out as you press|Feet off the floor;Bouncing the weights|Lighter weights|Slow 3-second lowering
+dbfly|In as you open, out as you close|Bending the elbows too much;Going too deep|Lighter weights|Pause at the stretch
+dbshoulder|Out as you press, in as you lower|Leaning back;Elbows flared behind you|Sit on a chair with a back|Stand and press one arm at a time
+arnold|Out as you press, in as you lower|Rushing the turn;Leaning back|Lighter weights|Slow 3-second lowering
+lateral|Out as you raise, in as you lower|Swinging the body;Lifting above shoulder height|Lighter weights or a bent elbow|Pause at the top
+frontraise|Out as you raise, in as you lower|Swinging;Leaning back|Lighter weights|Pause at the top
+ohext|In as you lower, out as you straighten|Elbows flaring wide;Arching your back|Sit down and use a lighter weight|Slower lowering
+kickback|Out as you straighten, in as you bend|Swinging the upper arm;Dropping the elbow|Lighter weight|Pause with the arm straight
+dbrow|Out as you pull, in as you lower|Twisting your body;Shrugging|Lighter weight|Pause at the top
+bentrow|Out as you row, in as you lower|Rounding your back;Standing up as you row|Lighter weights|Pause at the top
+reardelt|Out as you raise, in as you lower|Swinging;Shrugging|Lighter weights|Pause at the top
+shrug|Out as you lift, in as you lower|Rolling the shoulders;Bending the elbows|Lighter weights|Hold the top for 2 seconds
+curl|Out as you curl, in as you lower|Swinging your body;Elbows drifting forward|Lighter weights|Slow 3-second lowering
+hammer|Out as you curl, in as you lower|Swinging;Elbows drifting forward|Lighter weights|Slow 3-second lowering
+farmer|Steady breaths|Leaning to one side;Shrugging|Lighter weights|Heavier weights, or walk further
+goblet|In as you lower, out as you stand|Heels lifting;Rounding your back|Lighter weight|Pause at the bottom
+dbrdl|In as you hinge, out as you stand|Rounding your back;Squatting down|Lighter weights|Slow 3-second lowering
+dblunge|In as you lower, out as you step|Short steps;Front knee caving in|No weights|Heavier weights
+dbcalf|Out as you rise, in as you lower|Bouncing;Half range|No weights|One leg at a time
+pullup|Out as you pull, in as you lower|Kicking your legs;Half reps|Negative pull-ups or a band|Pause at the top
+chinup|Out as you pull, in as you lower|Swinging;Half reps|Negatives or a band|Pause at the top
+negpull|Steady breaths as you lower|Dropping fast;Shrugging|Lower for 2 to 3 seconds|Lower for 6 seconds or more
+hangknee|Out as you lift, in as you lower|Swinging;Leaning back|Smaller range|Straight legs
+hangleg|Out as you lift, in as you lower|Swinging;Bending the knees|Bent knees|Toes to the bar
+deadhang|Slow steady breaths|Shrugging;Swinging|Keep your feet on a box|One hand at a time
+swing|Sharp breath out as your hips snap|Squatting instead of hinging;Lifting with your arms|Lighter bell|Heavier bell
+getup|Steady breaths, never hold them|Taking your eyes off the bell;Bent elbow|Practise with no weight|Heavier bell
+kbclean|Out as you press, in as you lower|Bell flipping and banging your wrist;Leaning back|Lighter bell|Heavier bell
+kbhalo|Steady breaths|Arching your back;Bell too far from your head|Lighter bell|Heavier bell
+pullapart|Out as you pull, in as you return|Shrugging;Bending the elbows|Lighter band|Heavier band
+facepull|Out as you pull, in as you release|Elbows dropping;Leaning back|Lighter band|Heavier band
+bandrow|Out as you row, in as you return|Shrugging;Leaning back|Lighter band|Heavier band
+bandpress|Out as you press, in as you return|Shrugging;Arching your back|Lighter band|Heavier band
+bandcurl|Out as you curl, in as you lower|Swinging;Elbows drifting|Lighter band|Heavier band
+bandwalk|Steady breaths|Standing up tall;Feet coming together|Band higher on your thighs|Band at your ankles
+backsquat|In as you lower, out as you stand|Knees caving in;Heels lifting|Lighter weight|Pause at the bottom
+deadlift|Big breath and brace before you lift, out at the top|Rounding your back;Bar drifting away from your legs|Lighter weight|Pause just below the knee
+bbbench|In as you lower, out as you press|Bouncing the bar;Feet up|Lighter weight|Pause on your chest
+ohp|Out as you press, in as you lower|Leaning back;Bar going forward|Lighter weight|Strict, slow reps
+bbrow|Out as you row, in as you lower|Standing up as you row;Rounding your back|Lighter weight|Pause at the top
+jumprope|Easy rhythmic breathing|Jumping too high;Swinging with whole arms|Do the footwork without a rope|Double unders`.split('\n').map(l=>{const [id,br,mi,ea,ha]=l.split('|');return[id,{br,mi:mi.split(';'),ea,ha}]}));
 /* ================= events ================= */
 document.addEventListener('click',e=>{const t=e.target;
+ const dpb=t.closest('[data-dpause],[data-dslow]');if(dpb){const id=dpb.dataset.dpause||dpb.dataset.dslow;if(dpb.dataset.dpause){demoPaused[id]=!demoPaused[id];dpb.textContent=demoPaused[id]?'Play':'Pause'}else{demoSlow[id]=!demoSlow[id];dpb.setAttribute('aria-pressed',demoSlow[id])}return}
  const pb=t.closest('[data-p]');if(pb&&P){pAct(pb.dataset.p);return}
  if(t.closest('[data-close]')&&(t.matches('[data-close]')||t.closest('button[data-close]'))){closeSheet();return}
  const sw=t.closest('[data-swap]');if(sw){e.stopPropagation();swap(+sw.dataset.swap);return}
